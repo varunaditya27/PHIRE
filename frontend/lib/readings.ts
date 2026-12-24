@@ -1,24 +1,260 @@
-// Helpers for presenting observations: the backend's `value` already contains the unit ("138 mg/dL"),
-// so rendering value + unit side by side printed it twice.
+// Turns the flat list of observations into the rows of the timeline: one per metric, medication or condition,
+// grouped into panels a patient would recognise.
 
-import type { ObservationRead } from "@/lib/api";
+import type { DocumentRead, ObservationRead } from "@/lib/api";
+import { toDay } from "@/lib/dates";
 
-/** Big number and small unit for a reading, without repeating the unit. */
+export interface Range {
+  lo: number | null;
+  hi: number | null;
+}
+
+export interface Reading {
+  id: string;
+  date: string;
+  day: number;
+  /** What to print, without the unit. */
+  value: string;
+  /** Where to plot it. Blood pressure also has `low`, its diastolic half. */
+  num: number | null;
+  low: number | null;
+  rangeText: string | null;
+  flag: string | null;
+  documentId: string | null;
+  /** The record had no date of its own yet, so this sits at the upload date. */
+  provisional: boolean;
+}
+
+export interface Row {
+  key: string;
+  name: string;
+  kind: "number" | "text" | "span";
+  unit: string;
+  readings: Reading[];
+  range: Range | null;
+  rangeText: string | null;
+}
+
+export interface Panel {
+  name: string;
+  rows: Row[];
+}
+
+/** Big value and small unit for a reading: the backend's `value` already ends with the unit ("138 mg/dL"). */
 export function splitReading(obs: ObservationRead): { main: string; unit: string } {
   const unit = obs.unit ?? "";
-  const value = obs.value ?? obs.status ?? "\u2014"; // conditions/medications show their status
+  const value = obs.value ?? obs.status ?? "—";
   const main = unit && value.endsWith(unit) ? value.slice(0, -unit.length).trim() : value;
   return { main: main || value, unit };
 }
 
-/** The most recent reading per metric name, newest first -- a "latest readings" view, not the full history. */
-export function latestPerMetric(observations: ObservationRead[]): ObservationRead[] {
-  const byName = new Map<string, ObservationRead>();
-  for (const obs of observations) {
-    const current = byName.get(obs.name);
-    if (!current || (obs.observed_date ?? "") >= (current.observed_date ?? "")) byName.set(obs.name, obs);
+const NUMBER = String.raw`(\d+(?:\.\d+)?)`;
+const BETWEEN = new RegExp(`${NUMBER}\\s*(?:-|to)\\s*${NUMBER}`, "i");
+const BELOW = new RegExp(`(?:<\\s*=?|≤|under|below|less than|up to)\\s*${NUMBER}`, "i");
+const ABOVE = new RegExp(`(?:>\\s*=?|≥|over|above|more than|greater than|at least)\\s*${NUMBER}`, "i");
+
+/** Bounds from a range as printed by the lab: "0 - 100", "< 200", ">40 mg/dL". Null when it isn't one interval. */
+export function parseRange(text: string | null): Range | null {
+  if (!text || /\d\s*\/\s*\d/.test(text)) return null;
+  const clean = text.replace(/,(?=\d{3})/g, "").replace(/[–—−]/g, "-");
+  const between = BETWEEN.exec(clean);
+  if (between) return { lo: Number(between[1]), hi: Number(between[2]) };
+  const below = BELOW.exec(clean);
+  if (below) return { lo: null, hi: Number(below[1]) };
+  const above = ABOVE.exec(clean);
+  if (above) return { lo: Number(above[1]), hi: null };
+  return null;
+}
+
+const figure = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+
+/** "under 100", "over 40", "70 to 99"; whatever can't be read as an interval stays as printed. */
+export function describeRange(range: Range | null, raw: string | null): string | null {
+  if (!range) return raw?.replace(/^<\s*/, "under ").replace(/^>\s*/, "over ") ?? null;
+  if (range.hi === null) return `over ${figure(range.lo!)}`;
+  return range.lo ? `${figure(range.lo)} to ${figure(range.hi)}` : `under ${figure(range.hi)}`;
+}
+
+const PANELS: [name: string, pattern: RegExp][] = [
+  ["Cholesterol", /cholesterol|triglycerid|\bldl\b|\bhdl\b|lipid|lipoprotein/i],
+  ["Blood sugar", /a1c|glucose|sugar|insulin/i],
+  ["Heart", /blood pressure|systolic|diastolic|heart rate|pulse|troponin/i],
+  [
+    "Kidney and salts",
+    /creatinine|\bbun\b|urea|egfr|uric|sodium|potassium|chloride|co2|bicarb|calcium|magnesium|phosph|albumin.*ratio/i,
+  ],
+  [
+    "Blood count",
+    /h(a)?emoglobin|h(a)?ematocrit|\b[rw]bc\b|platelet|\bmc[vh]c?\b|\brdw\b|neutrophil|lymphocyte|ferritin|\biron\b/i,
+  ],
+  ["Thyroid", /\btsh\b|\bt[34]\b|thyro/i],
+  ["Liver", /\balt\b|\bast\b|\balp\b|sgot|sgpt|bilirubin|albumin|phosphatase|total protein/i],
+  ["Vitamins", /vitamin|\bb12\b|folate/i],
+  ["Body", /height|weight|\bbmi\b|temperature|spo2|oxygen|respirat|vision|visual/i],
+];
+const OTHER = "Other results";
+const PANEL_ORDER = [...PANELS.map(([name]) => name), OTHER, "Medications", "Conditions"];
+
+function panelFor(obs: ObservationRead): string {
+  if (obs.type === "medication") return "Medications";
+  if (obs.type === "condition") return "Conditions";
+  return PANELS.find(([, pattern]) => pattern.test(obs.name))?.[0] ?? OTHER;
+}
+
+const PRESSURE = /systolic|diastolic/i;
+/** "Blood Pressure (Systolic, sitting)" and its diastolic twin share a stem: "Blood Pressure (sitting)". */
+const pressureStem = (name: string) =>
+  name
+    .replace(PRESSURE, "")
+    .replace(/\(\s*,?\s*/, "(")
+    .replace(/\(\s*\)/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+function toReading(obs: ObservationRead, undatedDocs: Set<string>): Reading {
+  const date = obs.observed_date ?? "";
+  return {
+    id: obs.id,
+    date,
+    day: date ? toDay(date) : NaN,
+    value: splitReading(obs).main,
+    num: obs.value_numeric,
+    low: null,
+    rangeText: obs.reference_range,
+    flag: obs.type === "medication" || obs.type === "condition" ? obs.status : obs.interpretation,
+    documentId: obs.document_id,
+    provisional: obs.document_id !== null && undatedDocs.has(obs.document_id),
+  };
+}
+
+export function buildPanels(observations: ObservationRead[], documents: DocumentRead[]): Panel[] {
+  const undated = new Set(documents.filter((d) => d.needs_date).map((d) => d.id));
+  const rows = new Map<string, { panel: string; row: Row }>();
+
+  // The backend stores "148/92" three times: as written, and as a systolic and a diastolic number.
+  // The two numbers become one row, and the written one only lends its range and flag.
+  const halves = new Map<string, { high?: ObservationRead; low?: ObservationRead }>();
+  const slot = (o: ObservationRead) => `${pressureStem(o.name).toLowerCase()}|${o.document_id}|${o.observed_date}`;
+  for (const o of observations) {
+    if (!PRESSURE.test(o.name)) continue;
+    const pair = halves.get(slot(o)) ?? {};
+    pair[/systolic/i.test(o.name) ? "high" : "low"] = o;
+    halves.set(slot(o), pair);
   }
-  return [...byName.values()].sort(
-    (a, b) => (b.observed_date ?? "").localeCompare(a.observed_date ?? "") || a.name.localeCompare(b.name)
-  );
+  const written = new Map<string, ObservationRead>();
+  for (const o of observations) if (!PRESSURE.test(o.name) && halves.has(slot(o))) written.set(slot(o), o);
+
+  const add = (obs: ObservationRead, reading: Reading, name: string) => {
+    const key = `${obs.type}:${name.toLowerCase()}`;
+    const entry = rows.get(key) ?? {
+      panel: panelFor(obs),
+      row: { key, name, kind: "text", unit: "", readings: [], range: null, rangeText: null },
+    };
+    entry.row.readings.push(reading);
+    if (obs.unit) entry.row.unit = obs.unit;
+    rows.set(key, entry);
+  };
+
+  for (const obs of observations) {
+    const pair = halves.get(slot(obs));
+    if (!PRESSURE.test(obs.name)) {
+      if (!pair) add(obs, toReading(obs, undated), obs.name);
+      continue;
+    }
+    if (!pair?.high || !pair.low) {
+      add(obs, toReading(obs, undated), obs.name);
+      continue;
+    }
+    if (obs !== pair.high) continue;
+    const source = written.get(slot(obs));
+    const reading = toReading(obs, undated);
+    add(
+      obs,
+      {
+        ...reading,
+        value: `${splitReading(pair.high).main}/${splitReading(pair.low).main}`,
+        low: pair.low.value_numeric,
+        rangeText: source?.reference_range ?? obs.reference_range,
+        flag: source?.interpretation ?? obs.interpretation,
+      },
+      pressureStem(obs.name) || "Blood Pressure",
+    );
+  }
+
+  const panels = new Map<string, Row[]>();
+  for (const { panel, row } of rows.values()) {
+    row.readings.sort((a, b) => a.date.localeCompare(b.date));
+    const isSpan = panel === "Medications" || panel === "Conditions";
+    row.kind = isSpan ? "span" : row.readings.some((r) => r.num !== null) ? "number" : "text";
+    const printed = row.readings.findLast((r) => r.rangeText)?.rangeText ?? null;
+    row.range = row.kind === "number" ? parseRange(printed) : null;
+    row.rangeText = describeRange(row.range, printed);
+    panels.set(panel, [...(panels.get(panel) ?? []), row]);
+  }
+  return PANEL_ORDER.filter((name) => panels.has(name)).map((name) => ({
+    name,
+    // Most history first; among equals, whatever moved most.
+    rows: panels
+      .get(name)!
+      .sort(
+        (a, b) => b.readings.length - a.readings.length || movement(b) - movement(a) || a.name.localeCompare(b.name),
+      ),
+  }));
+}
+
+function movement(row: Row): number {
+  const values = row.readings.map((r) => r.num).filter((n): n is number => n !== null);
+  return values.length > 1 && values[0] ? Math.abs((values[values.length - 1] - values[0]) / values[0]) : 0;
+}
+
+/** How far the latest reading moved from the first one, or null when there is nothing to compare. */
+export function changeSince(row: Row): { delta: string; since: string } | null {
+  const numeric = row.readings.filter((r) => r.num !== null && r.date);
+  if (row.kind !== "number" || numeric.length < 2) return null;
+  const [first, last] = [numeric[0], numeric[numeric.length - 1]];
+  if (first.date === last.date) return null;
+  const decimals = Math.min(2, Math.max(...numeric.map((r) => String(r.num).split(".")[1]?.length ?? 0)));
+  const part = (a: number, b: number) => {
+    const d = Number((b - a).toFixed(decimals));
+    return d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "0";
+  };
+  const high = part(first.num!, last.num!);
+  const delta = first.low !== null && last.low !== null ? `${high}/${part(first.low, last.low)}` : high;
+  return { delta: /^0(\/0)?$/.test(delta) ? "No change" : delta, since: first.date };
+}
+
+/** What a record put on the timeline: "14 results, 2 medications". */
+export function describeContents(observations: ObservationRead[]): string {
+  const count = (n: number, one: string, many = `${one}s`) => (n ? `${n} ${n === 1 ? one : many}` : null);
+  const of = (type: ObservationRead["type"]) => observations.filter((o) => o.type === type).length;
+  const results = contentsOf(observations).length - of("medication") - of("condition");
+  return [count(results, "result"), count(of("medication"), "medication"), count(of("condition"), "condition")]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** A record's facts as printed on it: without the systolic and diastolic numbers split out of "148/92". */
+export function contentsOf(observations: ObservationRead[]): ObservationRead[] {
+  const names = new Set(observations.map((o) => o.name.toLowerCase()));
+  return observations.filter((o) => !PRESSURE.test(o.name) || !names.has(pressureStem(o.name).toLowerCase()));
+}
+
+/** The lab's own flag ("high"), when it says something. */
+export const notableFlag = (flag: string | null) =>
+  flag && !/^(normal|unspecified|unknown)$/i.test(flag) ? flag : null;
+
+export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export function questionFor(row: Row): string {
+  if (row.kind === "span") return `What do my records say about ${row.name}?`;
+  return row.readings.length > 1 ? `How has my ${row.name} changed?` : `What was my ${row.name} result?`;
+}
+
+/** Openers for an empty conversation: the best-documented row of each panel. */
+export function openers(panels: Panel[], limit = 4): string[] {
+  return panels
+    .map((p) => p.rows[0])
+    .sort((a, b) => b.readings.length - a.readings.length)
+    .slice(0, limit)
+    .map(questionFor);
 }

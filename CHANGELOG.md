@@ -545,6 +545,36 @@ Remaining frontend gaps and ideas are listed in `docs/BACKLOG.md` §1 (reference
 
 ---
 
+## [0.10.0] - 2026-12-25
+
+### Frontend redesign
+
+A new visual identity, layout and motion system for all of `frontend/`. No backend, `ml/` or API change. The reasons, and the
+rules that replace the old ones, are in `DESIGN.md` (change record in §68).
+
+**Added**
+- Brand: a mark, lockups, favicon and app icons, web manifest, README banner and social preview, with rules in `docs/BRAND.md`.
+
+**Changed**
+- **Timeline** (was Dashboard): every result, medication and condition on one time axis with a crosshair, instead of one chart per unit beside a list of cards. Rows are grouped into panels a patient would recognise, show the lab's printed range, and open to every reading with its source record. Time range filter.
+- **Ask** (was Chat): each sentence of an answer is numbered to its source; statements the verifier rejected are listed with the reason. Openers come from the person's own records. Timestamps, copy with sources, retry, and the stream is aborted on leaving the page.
+- **Records** (was Documents): what each record contributed, several uploads at once, drop anywhere, retry for failed records. Citations link here.
+- **Evidence** (was Search): matched words are marked; five more results at a time.
+- Navigation moved from a sidebar to the top, and to a bottom bar on phones. A notice names any local service that is down.
+- Interface text cut and rewritten in plain words throughout.
+
+**Fixed**
+- Backend error messages were shown wrapped in quotation marks; a stopped backend read "Failed to fetch".
+- The first click on the theme switch did nothing when the system theme was dark.
+- All ESLint errors. An axe audit reports no violations on any page, in both themes, at 1440px and 390px.
+
+**Removed**
+- `recharts` and `framer-motion` (unused); create-next-app leftovers. Fonts are now committed, so the build no longer contacts Google Fonts.
+
+**Not yet verified** against the live Docker stack with real records.
+
+---
+
 ## Future Versions
 
 See `docs/AGGRESSIVE_ROADMAP.md` for the extended-phase checklist beyond core scope.
