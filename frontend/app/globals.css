@@ -207,6 +207,9 @@
     grid-template-areas: "name plot value";
     column-gap: 2rem;
   }
+  @media (width >= 64rem) {
+    grid-template-columns: 13.5rem minmax(0, 1fr) 11rem;
+  }
 }
 
 /* A thin bar that sweeps while the current step is running. */
@@ -505,6 +508,11 @@
   }
 }
 
+/* A placeholder only shows itself if the wait is long enough to notice. */
+@utility late {
+  animation: appear var(--settle) ease-out 250ms backwards;
+}
+
 @utility breathe {
   animation: breathe 1.8s ease-in-out infinite alternate;
 }
@@ -578,6 +586,10 @@ dialog {
 ::view-transition-old(.page) {
   animation-duration: var(--quick);
 }
+::view-transition-group(.axis) {
+  background: var(--band);
+}
+::view-transition-new(.axis),
 ::view-transition-new(.page) {
   animation-duration: var(--settle);
   animation-delay: 60ms;

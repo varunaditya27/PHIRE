@@ -563,10 +563,13 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 - Navigation moved from a sidebar to the top, and to a bottom bar on phones. A notice names any local service that is down.
 - Interface text cut and rewritten in plain words throughout.
 
+- Timeline: an "outside range" filter; when two records disagree about a day, both values are named; the same test in two units is kept on two rows.
+- `npm test`: unit tests for reading printed ranges, flags, change and citations. A range with several tiers ("Deficient <20; Insufficient 20-29; Sufficient 30-100") is shown as printed and never drawn as one band.
+
 **Fixed**
 - Backend error messages were shown wrapped in quotation marks; a stopped backend read "Failed to fetch".
 - The first click on the theme switch did nothing when the system theme was dark.
-- All ESLint errors. An axe audit reports no violations on any page, in both themes, at 1440px and 390px.
+- All ESLint errors. An axe audit reports no violations on any page, in both themes, at 1440px and 390px. Checked in Chrome, Firefox and the Safari engine.
 
 **Removed**
 - `recharts` and `framer-motion` (unused); create-next-app leftovers. Fonts are now committed, so the build no longer contacts Google Fonts.

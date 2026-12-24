@@ -4,6 +4,7 @@ import { useState } from "react";
 import { api, type Claim, type EvidenceCitation } from "@/lib/api";
 import { readableDates } from "@/lib/dates";
 import { percent, verdict } from "@/lib/claims";
+import { cn } from "@/lib/utils";
 import { messageOf } from "@/lib/use-load";
 import { Sources } from "@/components/ask/answer";
 import { Band, Body, Footer } from "@/components/shell";
@@ -50,6 +51,29 @@ function Passage({ text, query }: { text: string; query: string }) {
     ) : (
       part
     ),
+  );
+}
+
+/** A passage, folded to a few lines when it runs long. */
+function Excerpt({ text, query }: { text: string; query: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 520;
+  return (
+    <div className="max-w-3xl">
+      <p className={cn("text-pretty whitespace-pre-line", long && !open && "line-clamp-5")}>
+        <Passage text={text} query={query} />
+      </p>
+      {long && (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="textlink mt-2 text-sm text-ink-muted"
+        >
+          {open ? "Show less" : "Show the whole passage"}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -157,9 +181,7 @@ function Results({
             key={`${query}-${r.evidence_passage_id}`}
             className="grid gap-x-12 gap-y-3 border-t border-line py-6 md:grid-cols-[minmax(0,1fr)_15rem]"
           >
-            <p className="max-w-3xl text-pretty">
-              <Passage text={readableDates(r.text)} query={query} />
-            </p>
+            <Excerpt text={readableDates(r.text)} query={query} />
             <div className="text-sm md:row-start-1 md:col-start-2">
               <Sources
                 claim={{

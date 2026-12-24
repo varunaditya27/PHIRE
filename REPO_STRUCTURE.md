@@ -113,6 +113,7 @@ phire/
 │   │   ├── api.ts                  # Typed backend client (+ chat.stream, documents.watch)
 │   │   ├── sse.ts                  # fetch-based Server-Sent Events reader (works for POST)
 │   │   ├── readings.ts             # Observations → timeline rows, panels, printed ranges
+│   │   ├── readings.test.ts        # npm test
 │   │   ├── claims.ts               # Verdict wording; splits an answer back into its claims
 │   │   ├── stages.ts               # Wording of pipeline stages
 │   │   ├── dates.ts                # Date formats and axis ticks

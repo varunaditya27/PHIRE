@@ -165,7 +165,7 @@ export function Choice<T extends string>({
       {options.map((option) => (
         <label
           key={option.value}
-          className="relative grid cursor-pointer place-items-center whitespace-nowrap px-4 text-band-muted transition-colors hover:text-band-ink has-checked:text-band-ink"
+          className="relative grid cursor-pointer place-items-center whitespace-nowrap px-4 text-band-muted max-md:px-3 transition-colors hover:text-band-ink has-checked:text-band-ink"
         >
           <input
             type="radio"

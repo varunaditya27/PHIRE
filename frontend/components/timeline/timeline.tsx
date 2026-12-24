@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import { api, type DocumentRead, type ObservationRead } from "@/lib/api";
 import { formatDay, ticksBetween, toDay } from "@/lib/dates";
-import { buildPanels } from "@/lib/readings";
+import { buildPanels, isOutside } from "@/lib/readings";
 import { useLoad } from "@/lib/use-load";
 import { cn } from "@/lib/utils";
 import { Band, Body, Footer } from "@/components/shell";
@@ -15,12 +15,20 @@ import { useSpan } from "./use-span";
 const load = () => Promise.all([api.observations.list(), api.documents.list()]);
 
 export function Timeline() {
-  const { data, error, retry } = useLoad(load);
+  const { data, error, retry } = useLoad(load, { keep: true });
 
   if (data?.[0].length) return <Chart observations={data[0]} documents={data[1]} />;
   return (
     <>
-      <Band title="Timeline" />
+      <Band title="Timeline" className="pb-5 md:pb-6" />
+      {/* Holds the axis's place, so nothing moves when it arrives. */}
+      {!data && !error && (
+        <div className="bg-band">
+          <div className="gutter">
+            <div className="h-[5.75rem] border-t border-band-raised md:h-[4.0625rem]" />
+          </div>
+        </div>
+      )}
       <Body className="pt-8">
         {error ? (
           <Problem message={error} action="Try again" onAction={retry} />
@@ -84,14 +92,16 @@ function Empty({ waiting }: { waiting: boolean }) {
 
 function Skeleton() {
   return (
-    <div role="status" aria-label="Loading your timeline" className="breathe">
-      {[70, 52, 60, 44, 66].map((width, i) => (
-        <div key={i} className="track h-[4.75rem] items-center border-t border-line">
-          <span className="h-3 rounded-sm bg-line [grid-area:name]" style={{ width: `${width}%` }} />
-          <span className="h-px bg-line-strong [grid-area:plot]" />
-          <span className="h-6 w-16 rounded-sm bg-line [grid-area:value]" />
-        </div>
-      ))}
+    <div role="status" aria-label="Loading your timeline" className="late">
+      <div className="breathe pt-12">
+        {[70, 52, 60, 44, 66].map((width, i) => (
+          <div key={i} className="track h-[4.75rem] items-center border-t border-line">
+            <span className="h-3 rounded-sm bg-line [grid-area:name]" style={{ width: `${width}%` }} />
+            <span className="h-px bg-line-strong [grid-area:plot]" />
+            <span className="h-6 w-16 rounded-sm bg-line [grid-area:value]" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -104,6 +114,9 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
   const panels = useMemo(() => buildPanels(observations, documents), [observations, documents]);
   const [scope, setScope] = useState<Scope>("all");
   const [at, setAt] = useState<string | null>(null);
+  const [onlyOutside, setOnlyOutside] = useState(false);
+  const outside = useMemo(() => new Set(panels.flatMap((p) => p.rows.filter(isOutside).map((r) => r.key))), [panels]);
+  const hides = (key: string) => onlyOutside && !outside.has(key);
   const axis = useRef<HTMLDivElement>(null);
 
   // The opening sweep plays once per visit, not every time this page is reopened.
@@ -163,18 +176,28 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
   return (
     <>
       <Band title="Timeline" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pb-5 md:pb-6">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 max-md:gap-x-3">
           {undated > 0 && (
-            <Link href="/documents" className="textlink text-sm text-band-stain">
+            <Link href="/documents" className="textlink text-sm text-band-stain max-md:order-last">
               {undated === 1 ? "1 record needs a date" : `${undated} records need a date`}
             </Link>
+          )}
+          {outside.size > 0 && (
+            <button
+              type="button"
+              aria-pressed={onlyOutside}
+              onClick={() => setOnlyOutside(!onlyOutside)}
+              className="press h-11 rounded border border-band-raised px-4 text-sm text-band-muted max-md:px-3 hover:text-band-ink aria-pressed:bg-band-ink aria-pressed:text-band"
+            >
+              {outside.size} outside range
+            </button>
           )}
           {scopes.length > 1 && <Choice label="Show" options={scopes} value={scope} onChange={setScope} />}
         </div>
       </Band>
 
       {/* The axis stays in view: every row below is read against it. */}
-      <ViewTransition enter="page" exit="page" default="none">
+      <ViewTransition enter="axis" exit="page" default="none">
         <div data-axis className="sticky top-0 z-20 bg-band text-band-ink md:top-16">
           <div className="gutter">
             <div className="track items-end border-t border-band-raised pb-2 pt-3 text-xs">
@@ -268,22 +291,29 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
           </div>
 
           {panels.map((panel) => (
-            <section key={panel.name} className="relative pt-10">
-              <h2 className="pb-3 font-display text-xl font-semibold">{panel.name}</h2>
-              <ul>
-                {panel.rows.map((row) => (
-                  <TimelineRow
-                    key={row.key}
-                    row={row}
-                    visible={row.readings.filter((r) => r.date && inScope(r.date))}
-                    x={x}
-                    at={at}
-                    intro={intro}
-                    years={years}
-                    filenames={filenames}
-                  />
-                ))}
-              </ul>
+            <section
+              key={panel.name}
+              className="unfold relative -mx-4"
+              data-open={panel.rows.some((r) => !hides(r.key))}
+            >
+              <div className="px-4">
+                <h2 className="pb-3 pt-10 font-display text-xl font-semibold">{panel.name}</h2>
+                <ul>
+                  {panel.rows.map((row) => (
+                    <TimelineRow
+                      key={row.key}
+                      row={row}
+                      visible={row.readings.filter((r) => r.date && inScope(r.date))}
+                      x={x}
+                      at={at}
+                      intro={intro}
+                      years={years}
+                      filenames={filenames}
+                      hidden={hides(row.key)}
+                    />
+                  ))}
+                </ul>
+              </div>
             </section>
           ))}
         </div>

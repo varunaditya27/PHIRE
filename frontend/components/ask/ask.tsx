@@ -175,7 +175,7 @@ function Conversation({ past, starters, prefill }: { past: Turn[]; starters: str
               <article
                 key={turn.id}
                 ref={last ? newest : undefined}
-                className={`scroll-mt-0 border-t border-line py-9 first:border-0 md:scroll-mt-16 ${last && turn.fresh ? "min-h-[calc(100dvh-10.5rem)]" : ""}`}
+                className={`scroll-mt-0 border-t border-line py-9 first:border-0 md:scroll-mt-[3.9375rem] ${last && turn.fresh ? "min-h-[calc(100dvh-10.5rem)]" : ""}`}
               >
                 <header className="mb-4 grid items-baseline gap-x-16 gap-y-1 lg:grid-cols-[minmax(0,1fr)_18rem]">
                   <h2 className="w-fit font-display text-2xl font-medium wrap-anywhere">{turn.question}</h2>
