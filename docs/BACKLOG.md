@@ -5,24 +5,19 @@ tracks things that already exist but have a known limitation, a deferred fix, or
 question. It lists only what is **open today**; everything that has been resolved is in `CHANGELOG.md`
 (pointers at the bottom). Update it as items are resolved or found; don't let it silently go stale.
 
-**As of**: 2026-10-05, after graph retrieval, the missing-date flow, the NLI/USDA fix and the CPU-only variant.
+**As of**: 2026-12-25, after the frontend redesign.
 
 ---
 
 ## 1. `frontend/`
 
-- **No automated frontend tests** (Jest/Vitest/Playwright). The `[0.8.1]` review drove every page in real
-  Chrome with `playwright-core`; turning that into a committed smoke test is the natural next step.
-- **Chat**: no "clear conversation", no per-message timestamps; history stored before `[0.8.1]` still shows
-  run-on answers (new answers are punctuated). Navigating away mid-answer does not abort the in-flight stream
-  (no `AbortController`) — the backend turn completes and is saved, so nothing is lost.
-- **Dashboard**: every reading is a line (a single-reading metric is a lone dot) and there is no date-range
-  filter.
-- **Search**: match scores sit near 100% when every hit is relevant — that is the cross-encoder's real output,
-  not a bug, but it can look uninformative.
-- **Accessibility pass not done** (the chat input has no label; the charts have no text alternative).
-- **Pre-existing ESLint errors** (`any` types, unescaped quotes) remain in `app/chat`, `app/documents`,
-  `app/search` and `lib/api.ts`; no new ones were introduced.
+- **No automated frontend tests** (Jest/Vitest/Playwright). `lib/readings.ts`, `lib/claims.ts` and `lib/dates.ts` are
+  pure and the natural place to start; a committed Playwright smoke test is the next step after that.
+- **The `[0.10.0]` redesign was verified against a stand-in API**, not the live models. Run it once on the Docker stack
+  with real records, and look in particular at reference ranges the lab prints in unusual forms.
+- **Ask**: no "clear conversation" (needs a backend endpoint).
+- **Evidence**: match scores sit near 100% when every hit is relevant; that is the cross-encoder's real output.
+- **Medications** are drawn from first to last mention, because the graph stores the record's date and not a start date.
 
 ## 2. `backend/`
 
@@ -106,3 +101,4 @@ question. It lists only what is **open today**; everything that has been resolve
 | `[0.8.0]` | Docker deployment audited end to end (Python 3.12 image, env file, SELinux, migrations, GPU override, loopback ports, nginx, cold-start race, host Ollama default) |
 | `[0.8.1]` | Frontend review: duplicated units, per-unit charts, latest readings, mobile layout, disclaimer, live status badge |
 | `[0.9.0]` | Graph retrieval (multi-hop / longitudinal / conflicts); missing document date asked in the UI; USDA evidence as sentences and MedlinePlus spacing fixed; CPU-only variant; Ollama timeout honored; docs audit |
+| `[0.10.0]` | Frontend redesign: shared time axis, date-range filter, claims cited in place, timestamps, stream abort, accessibility pass, ESLint clean |

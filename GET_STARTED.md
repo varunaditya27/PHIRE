@@ -96,11 +96,11 @@ bash scripts/run_frontend.sh
 
 ### Shashwati - Frontend & Evaluation
 - [x] Next.js 16 project setup (App Router, React 19, TypeScript)
-- [x] Patient Overview Dashboard with Recharts timeline (`frontend/app/page.tsx`)
+- [x] Timeline: results, medications and conditions on one time axis (`components/timeline/`)
 - [x] Evidence-attributed medical chat interface (`frontend/app/chat/page.tsx`)
-- [x] Document upload with live SSE ingestion progress (`frontend/app/documents/page.tsx`, `components/progress-steps.tsx`, `lib/sse.ts`)
+- [x] Document upload with live SSE ingestion progress (`frontend/app/documents/page.tsx`, `components/steps.tsx`, `lib/sse.ts`)
 - [x] Hybrid evidence search & claim verifier UI (`frontend/app/search/page.tsx`)
-- [x] Per-unit dashboard charts, mobile layout, disclaimer, missing-date prompt (`components/date-needed-prompt.tsx`)
+- [x] Mobile layout, disclaimer, missing-date prompt (`components/records/date-form.tsx`)
 - [ ] Evaluation benchmark execution (ArchEHR-QA 2026 & MedHallBench)
 
 ---

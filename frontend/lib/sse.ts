@@ -7,15 +7,14 @@ export interface SSEFrame {
 }
 
 /** Read an SSE response, calling onFrame per event; resolves when the server closes the stream. */
-export async function readSSE(
-  url: string,
-  init: RequestInit,
-  onFrame: (frame: SSEFrame) => void
-): Promise<void> {
-  const response = await fetch(url, {
-    ...init,
-    headers: { Accept: "text/event-stream", ...init.headers },
-  });
+export async function readSSE(url: string, init: RequestInit, onFrame: (frame: SSEFrame) => void): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(url, { ...init, headers: { Accept: "text/event-stream", ...init.headers } });
+  } catch (err) {
+    if (init.signal?.aborted) throw err;
+    throw new Error("PHIRE's backend isn't running. Start it with scripts/run.sh, then try again.");
+  }
   if (!response.ok || !response.body) {
     throw new Error(`Stream failed: ${response.status} ${response.statusText}`);
   }

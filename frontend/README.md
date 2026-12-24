@@ -1,23 +1,23 @@
 # PHIRE `frontend/`
 
 **Owned by Shashwati (Frontend & Evaluation).** The Next.js 16 (App Router, React 19, TypeScript, Tailwind) UI for
-PHIRE: a patient dashboard, an evidence-attributed chat, document upload/ingestion, and an evidence & claim explorer.
+PHIRE: a timeline of the whole record, questions answered with numbered sources, record upload, and evidence search.
 It talks only to PHIRE's own backend (`NEXT_PUBLIC_API_URL`, default `http://localhost:8000`) — nothing leaves the
 machine. See the [root README](../README.md) for the whole system and
 [docs/FRONTEND_HANDOFF.md](../docs/FRONTEND_HANDOFF.md) for the architecture, page inventory and open items.
 
 ## Pages
 
-| Route | What it does |
-|---|---|
-| `/` | Dashboard: one chart per unit (mg/dL, mmHg, %, …), latest reading per metric, a banner when a document needs a date |
-| `/chat` | Chat with a live step-by-step progress panel (SSE), a per-claim audit trail (status, confidence, every source file), history that survives a reload |
-| `/documents` | Upload (PDF/PNG/JPEG), live ingestion progress (SSE), delete, and an inline date prompt for a document where no date could be extracted |
-| `/search` | Hybrid evidence search with relevance scores, and a direct claim verifier |
+| Route | Name | What it does |
+|---|---|---|
+| `/` | Timeline | Every result, medication and condition on one time axis. The crosshair shows all values on a date and the record they came from; a row opens to its readings with their sources |
+| `/chat` | Ask | Each sentence of an answer is numbered to its source and confidence; rejected statements are listed with the reason. Live stages over SSE, history survives a reload. `?q=` prefills a question |
+| `/documents` | Records | Add (button, or drop anywhere on the page), follow the reading live, see what was extracted, set a missing date, retry, delete. `#<id or filename>` opens that record, which is where citations link |
+| `/search` | Evidence | Search records and references with matched words marked, or check one statement |
 
-Layout: `app/` pages, `components/` (sidebar + mobile nav, progress steps, timeline chart, date prompt),
-`lib/api.ts` (typed API client), `lib/sse.ts` (fetch-based SSE reader), `lib/readings.ts` (unit-aware reading helpers).
-The UI works at phone width (the sidebar becomes a top bar) and in light and dark mode.
+`app/` only routes; pages live in `components/<page>/`, shared pieces in `components/shell.tsx`, `ui.tsx` and
+`steps.tsx`, and everything without markup in `lib/`. The visual rules are in [DESIGN.md](../DESIGN.md); tokens and
+the motion system are in `app/globals.css`.
 
 ## Run it
 
@@ -31,7 +31,7 @@ npm install
 npm run dev          # http://localhost:3000   (npx next dev -p 3001 if 3000 is taken — add that origin to the backend's CORS_ORIGINS)
 npm run build && npm start     # production build
 npx tsc --noEmit     # type check
-npm run lint         # ESLint (some pre-existing errors are listed in docs/BACKLOG.md)
+npm run lint         # ESLint
 ```
 
 ## Configuration
@@ -48,4 +48,4 @@ proxy profile. Put it in `frontend/.env.local` for local development.
   formats are in [docs/API_REFERENCE.md](../docs/API_REFERENCE.md).
 - There are no automated frontend tests yet; the UI was verified by driving every page in real Chrome
   (see `docs/BACKLOG.md` §1). Adding a committed smoke test is the suggested next step.
-- Safety: the UI shows a wellness / not-a-medical-device disclaimer (sidebar, and under the chat input). Keep it.
+- Safety: the UI shows a not-a-medical-device disclaimer (foot of every page, and under the question box). Keep it.

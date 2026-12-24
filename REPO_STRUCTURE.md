@@ -88,30 +88,38 @@ phire/
 │   ├── eslint.config.mjs
 │   ├── README.md
 │   │
-│   ├── app/
-│   │   ├── layout.tsx              # Root layout (fonts, ThemeProvider, Sidebar)
-│   │   ├── globals.css             # Global Tailwind tokens & design tokens
-│   │   ├── page.tsx                # Dashboard (timeline charts & observations)
-│   │   ├── chat/
-│   │   │   └── page.tsx            # Evidence-Attributed Medical Chat UI
-│   │   ├── documents/
-│   │   │   └── page.tsx            # Drag-and-drop document uploader & status
-│   │   └── search/
-│   │       └── page.tsx            # Hybrid evidence search & claim verifier
+│   ├── app/                         # Routes only: each page sets its title and renders a component
+│   │   ├── layout.tsx              # Fonts, theme, shell
+│   │   ├── globals.css             # Design tokens and the motion system (see DESIGN.md)
+│   │   ├── fonts/                  # Ysabeau Office, Atkinson Hyperlegible Next (OFL), self-hosted
+│   │   ├── icon.svg, favicon.ico, apple-icon.png, manifest.ts
+│   │   ├── page.tsx                # Timeline
+│   │   ├── chat/page.tsx           # Ask
+│   │   ├── documents/page.tsx      # Records
+│   │   ├── search/page.tsx         # Evidence
+│   │   ├── error.tsx, not-found.tsx
 │   │
 │   ├── components/
-│   │   ├── sidebar.tsx             # Main navigation & theme toggle
-│   │   ├── progress-steps.tsx      # Live SSE stage checklist (chat + documents)
-│   │   ├── timeline-chart.tsx      # One Recharts line chart per unit group (dashboard)
-│   │   └── theme-provider.tsx      # next-themes provider wrapper
+│   │   ├── brand.tsx               # Lockup and the working mark
+│   │   ├── shell.tsx               # Header, phone tab bar, service notice, page band and body
+│   │   ├── ui.tsx                  # Button, Problem, Confirm, Choice, Tick
+│   │   ├── steps.tsx               # Live SSE stage list
+│   │   ├── timeline/               # timeline (axis, crosshair), row, plot, use-span
+│   │   ├── ask/                    # ask (conversation), answer (numbered sentences and sources)
+│   │   ├── records/                # records (upload, delete), record (row), date-form
+│   │   └── evidence/               # evidence (search and statement check)
 │   │
 │   ├── lib/
-│   │   ├── api.ts                  # Typed backend fetch wrapper & models (+ chat.stream, documents.watch)
+│   │   ├── api.ts                  # Typed backend client (+ chat.stream, documents.watch)
 │   │   ├── sse.ts                  # fetch-based Server-Sent Events reader (works for POST)
-│   │   ├── readings.ts             # Observation presentation helpers (unit-aware value split, latest per metric)
-│   │   └── utils.ts                # Tailwind clsx/twMerge utility
+│   │   ├── readings.ts             # Observations → timeline rows, panels, printed ranges
+│   │   ├── claims.ts               # Verdict wording; splits an answer back into its claims
+│   │   ├── stages.ts               # Wording of pipeline stages
+│   │   ├── dates.ts                # Date formats and axis ticks
+│   │   ├── use-load.ts             # Load-once hook with retry
+│   │   └── utils.ts                # clsx + tailwind-merge
 │   │
-│   └── public/                     # Static assets & SVG icons
+│   └── public/brand/               # Logo files and app icons (see docs/BRAND.md)
 │
 ├── ml/                              # VARUN OWNS — see ml/README.md
 │   ├── README.md                    # Architecture, quick start, model choices, feature status

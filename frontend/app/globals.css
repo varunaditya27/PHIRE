@@ -1,163 +1,621 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-border: var(--border);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  
-  --color-evidence: var(--evidence);
-  --color-evidence-hover: var(--evidence-hover);
-  --color-evidence-soft: var(--evidence-soft);
-
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-editorial: var(--font-newsreader), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-}
-
+/* Colour comes from the H&E stain used on tissue slides: haematoxylin (violet) and eosin (pink) on glass.
+   Violet is the interface and the person's readings. Pink only ever marks what came off a source: a lab's
+   printed range, a citation, a matched word. See DESIGN.md section 05. */
 :root {
-  /* Core Foundation from DESIGN.md */
-  --canvas: #F5F1E8;
-  --surface: #FBF9F3;
-  --surface-raised: #FFFFFF;
-  --surface-subtle: #ECE7DA;
+  --band: #2b1839;
+  --band-raised: #3b264b;
+  --band-ink: #f6f0f9;
+  --band-muted: #b9a8c6;
+  --band-stain: #ff9ab8;
 
-  --ink: #1C1A15;
-  --ink-secondary: #55503F;
-  --ink-muted: #7A755F;
-  --ink-faint: #9C9782;
+  --ground: #f4f1f6;
+  --surface: #ffffff;
+  --line: #ddd5e3;
+  --line-strong: #b8abc3;
 
-  --line: #DDD6C4;
-  --line-strong: #C2BAA2;
+  --ink: #2b1839;
+  --ink-muted: #675775;
 
-  /* Ledger accent */
-  --accent-base: #8C3F2B;
-  --accent-hover: #732F1F;
-  --accent-soft: #EFDCD2;
+  --solid: #2b1839;
+  --solid-hover: #46305a;
+  --solid-ink: #ffffff;
 
-  /* Evidence accent */
-  --evidence: #96742A;
-  --evidence-hover: #7C5E1E;
-  --evidence-soft: #F1E6C8;
+  --nucleus: #7a5ba6;
 
-  --positive: #33684D;
-  --positive-soft: #E1EBE3;
+  --stain: #a81f50;
+  --stain-line: #e0668b;
+  --stain-soft: #f9dbe4;
+  --stain-edge: #eeb3c5;
 
-  --warning: #96631F;
-  --warning-soft: #F0E4CC;
+  --alert: #8a4200;
+  --alert-soft: #fcebd7;
 
-  --danger: #9C4437;
-  --danger-soft: #F1DED9;
-
-  --info: #3F5F72;
-  --info-soft: #DEE7EA;
-
-  /* Map to UI standard variables */
-  --background: var(--canvas);
-  --foreground: var(--ink);
-  
-  --primary: var(--accent-base);
-  --primary-foreground: #FFFFFF;
-  
-  --secondary: var(--surface-subtle);
-  --secondary-foreground: var(--ink);
-  
-  --muted: var(--surface);
-  --muted-foreground: var(--ink-muted);
-  
-  --accent: var(--accent-base);
-  --accent-foreground: #FFFFFF;
-  
-  --border: var(--line);
-  --card: var(--surface-raised);
-  --card-foreground: var(--ink);
+  color-scheme: light;
 }
 
-[data-theme='dark'] {
-  /* We will invert these slightly for a dark mode while maintaining the warm neutral feel if needed, 
-     but DESIGN.md prefers paper/ink. For now, we will maintain dark mode support by using a warm dark palette. */
-  --canvas: #1C1A15;
-  --surface: #26241D;
-  --surface-raised: #2F2D25;
-  --surface-subtle: #161510;
+[data-theme="dark"] {
+  --band: #1f112a;
+  --band-raised: #3b2648;
 
-  --ink: #F5F1E8;
-  --ink-secondary: #D4CDBC;
-  --ink-muted: #9C9782;
-  --ink-faint: #7A755F;
+  --ground: #180c21;
+  --surface: #22142d;
+  --line: #3a2947;
+  --line-strong: #6a5579;
 
-  --line: #423F36;
-  --line-strong: #5E5A4D;
+  --ink: #f2ebf6;
+  --ink-muted: #b3a2c1;
 
-  /* Ledger accent */
-  --accent-base: #A85A46;
-  --accent-hover: #C2705C;
-  --accent-soft: #3D1E16;
+  --solid: #f2ebf6;
+  --solid-hover: #ffffff;
+  --solid-ink: #2b1839;
 
-  /* Evidence accent */
-  --evidence: #B8964C;
-  --evidence-hover: #CFA95E;
-  --evidence-soft: #382A0F;
+  --nucleus: #b094dc;
 
-  --positive: #4A8C69;
-  --positive-soft: #142E20;
+  --stain: #ff9ab8;
+  --stain-line: #d95f86;
+  --stain-soft: #41192f;
+  --stain-edge: #6f3150;
 
-  --warning: #B88540;
-  --warning-soft: #38250B;
+  --alert: #f5b673;
+  --alert-soft: #40270f;
 
-  --danger: #C26255;
-  --danger-soft: #3D120B;
-
-  --info: #5B849C;
-  --info-soft: #172A36;
-  
-  /* Map to UI standard variables */
-  --background: var(--canvas);
-  --foreground: var(--ink);
-  
-  --primary: var(--accent-base);
-  --primary-foreground: #FFFFFF;
-  
-  --secondary: var(--surface-subtle);
-  --secondary-foreground: var(--ink);
-  
-  --muted: var(--surface);
-  --muted-foreground: var(--ink-muted);
-  
-  --accent: var(--accent-base);
-  --accent-foreground: #FFFFFF;
-  
-  --border: var(--line);
-  --card: var(--surface-raised);
-  --card-foreground: var(--ink);
+  color-scheme: dark;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-band: var(--band);
+  --color-band-raised: var(--band-raised);
+  --color-band-ink: var(--band-ink);
+  --color-band-muted: var(--band-muted);
+  --color-band-stain: var(--band-stain);
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-solid: var(--solid);
+  --color-solid-hover: var(--solid-hover);
+  --color-solid-ink: var(--solid-ink);
+  --color-nucleus: var(--nucleus);
+  --color-stain: var(--stain);
+  --color-stain-line: var(--stain-line);
+  --color-stain-soft: var(--stain-soft);
+  --color-stain-edge: var(--stain-edge);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-ysabeau), var(--font-atkinson), ui-sans-serif, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.875rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.625rem;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.25rem;
+
+  --radius-*: initial;
+  --radius: 4px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Custom Scrollbar - removed futuristic look */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+@layer base {
+  html {
+    overflow-y: scroll;
+    scrollbar-color: var(--line-strong) var(--ground);
+    background: var(--ground);
+  }
+
+  /* Keeps a row reached with the keyboard clear of the sticky time axis. */
+  html:has([data-axis]) {
+    scroll-padding-top: 11rem;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-family: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--stain-soft);
+    color: var(--ink);
+  }
+
+  mark {
+    background: linear-gradient(var(--stain-soft), var(--stain-soft)) no-repeat;
+    color: inherit;
+    padding: 0.08em 0.12em;
+    margin-inline: -0.12em;
+    animation: wash 360ms var(--ease-settle) calc(var(--i, 0) * 45ms) backwards;
+  }
+
+  dialog {
+    margin: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+
+/* Page gutter, shared by the band and the content so every column lines up. */
+@utility gutter {
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
 }
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 4px;
+
+/* One grid for the time axis and every row under it: name, plot, value. */
+@utility track {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "name value" "plot plot";
+  column-gap: 1.25rem;
+
+  @media (width >= 48rem) {
+    grid-template-columns: 11.5rem minmax(0, 1fr) 10.5rem;
+    grid-template-areas: "name plot value";
+    column-gap: 2rem;
+  }
 }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-muted);
+
+/* A thin bar that sweeps while the current step is running. */
+@utility running {
+  background: linear-gradient(90deg, transparent, currentColor, transparent) 0 0 / 40% 100% no-repeat;
+  animation: sweep 1.6s linear infinite;
+}
+
+@keyframes sweep {
+  from {
+    background-position: -70% 0;
+  }
+  to {
+    background-position: 170% 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------
+   Motion. Three moves, each tied to a meaning:
+     travel  something the person already sees goes to a new place (axis, rows, nav mark, thumb)
+     stain   pink washes in from the left where evidence is attached (citations, matches, new records)
+     press   a control answers the finger
+   Nothing animates just because it entered the screen. Durations live here so they stay related.
+   --------------------------------------------------------------------------------------------------------- */
+:root {
+  --quick: 130ms;
+  --settle: 240ms;
+  --travel: 420ms;
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-travel: cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+/* Focus rings close in on the control instead of blinking on. */
+@media (prefers-reduced-motion: no-preference) {
+  :focus-visible {
+    animation: focus-in var(--settle) var(--ease-settle);
+  }
+}
+@keyframes focus-in {
+  from {
+    outline-offset: 9px;
+    outline-color: transparent;
+  }
+}
+
+/* A list row whose highlight reaches past the text on both sides, so nothing sits against its edge. */
+@utility bleed {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -1rem;
+    z-index: -1;
+    background: var(--surface);
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity var(--settle);
+  }
+  &:hover::before {
+    opacity: 0.55;
+  }
+  &[data-open="true"]::before {
+    opacity: 1;
+  }
+}
+
+/* Buttons sink a little under the pointer and come back slower than they went down. */
+@utility press {
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick),
+    opacity var(--quick),
+    scale var(--settle) var(--ease-settle);
+
+  &:active:not(:disabled) {
+    scale: 0.965;
+    transition-duration: var(--quick), var(--quick), var(--quick), var(--quick), 60ms;
+  }
+}
+
+/* A link's underline is always there; on hover it thickens and moves off the letters. */
+@utility textlink {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition:
+    text-underline-offset var(--settle) var(--ease-settle),
+    text-decoration-color var(--quick),
+    color var(--quick);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+
+  &:hover {
+    text-underline-offset: 0.32em;
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Pink wash behind text. `--stained: 1` fills it; the default is an underline-high sliver. */
+@utility stain {
+  background-image: linear-gradient(var(--stain-soft), var(--stain-soft));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0.34em;
+  box-decoration-break: clone;
+  transition: background-size var(--settle) var(--ease-settle);
+
+  &[data-lit="true"] {
+    background-size: 100% 100%;
+  }
+}
+/* First appearance: the wash runs along the line. Set --i to run them one after another. */
+@utility stain-in {
+  animation: stain-in 520ms var(--ease-settle) calc(var(--i, 0) * 170ms + var(--after, 0ms)) backwards;
+}
+@keyframes stain-in {
+  from {
+    background-size: 0% 0.34em;
+  }
+}
+
+@keyframes wash {
+  from {
+    background-size: 0% 100%;
+  }
+}
+/* A record that has just landed: its row is washed pink once, then dries. */
+@utility landed {
+  position: relative;
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 4px;
+    background: var(--stain-soft);
+    opacity: 0;
+    animation: landed 2400ms;
+  }
+}
+@keyframes landed {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 1;
+    animation-timing-function: var(--ease-settle);
+  }
+  25% {
+    clip-path: inset(0);
+    animation-timing-function: linear;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0);
+    opacity: 0;
+  }
+}
+
+@utility appear {
+  animation: appear var(--settle) ease-out calc(var(--i, 0) * 170ms + var(--after, 0ms)) backwards;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Height that opens and closes: a one-row grid going 0fr to 1fr. */
+@utility unfold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--travel) var(--ease-settle);
+
+  & > * {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 5px;
+    visibility: hidden;
+    transition: visibility var(--travel);
+  }
+  &[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+  &[data-open="true"] > * {
+    visibility: visible;
+  }
+}
+/* The same opening, for something that has just been added to a list. */
+@utility unfold-in {
+  animation: unfold-in var(--travel) var(--ease-settle);
+}
+@keyframes unfold-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+/* A figure that changes rolls: up when it rose, down when it fell. */
+@utility roll-up {
+  animation: roll var(--settle) var(--ease-settle);
+  --from: 0.45em;
+}
+@utility roll-down {
+  animation: roll var(--settle) var(--ease-settle);
+  --from: -0.45em;
+}
+@keyframes roll {
+  from {
+    transform: translateY(var(--from));
+    opacity: 0;
+  }
+}
+
+/* A tick that draws itself. */
+@utility draw {
+  stroke-dasharray: 1;
+  animation: draw 320ms var(--ease-settle) backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* First look at the timeline: time runs once, oldest to newest, and every row fills in step with it. */
+@utility sweep-in {
+  animation: sweep-in 1100ms var(--ease-travel) backwards;
+}
+@keyframes sweep-in {
+  from {
+    clip-path: inset(-20px 100% -20px -20px);
+  }
+  to {
+    clip-path: inset(-20px -20px -20px -20px);
+  }
+}
+
+@utility grow {
+  transform-origin: 0 50%;
+  animation: grow var(--travel) var(--ease-settle) calc(var(--i, 0) * 45ms) backwards;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The working cell: the product's mark, with its nucleus drifting while a step runs. */
+@utility drift {
+  animation: drift 2.4s ease-in-out infinite;
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1px, 4px);
+  }
+  50% {
+    transform: translate(-6px, 3px);
+  }
+  75% {
+    transform: translate(-5px, -2px);
+  }
+}
+@utility orbit {
+  .group:hover &,
+  .group:focus-visible & {
+    animation: drift 1100ms var(--ease-travel);
+  }
+}
+
+/* The empty timeline's line, drawn while its button has the pointer or focus. */
+@utility sketch {
+  clip-path: inset(0 96% 0 0);
+  transition: clip-path 700ms var(--ease-travel);
+
+  .group\/empty:has(a:hover, a:focus-visible) & {
+    clip-path: inset(0);
+  }
+}
+@utility sketch-dot {
+  scale: 0;
+  transition: scale var(--settle) var(--ease-settle);
+
+  .group\/empty:has(a:hover, a:focus-visible) & {
+    scale: 1;
+    transition-delay: calc(var(--i) * 130ms);
+  }
+}
+
+@utility breathe {
+  animation: breathe 1.8s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from {
+    opacity: 0.35;
+  }
+}
+
+dialog {
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity var(--settle),
+    translate var(--settle) var(--ease-settle),
+    overlay var(--settle) allow-discrete,
+    display var(--settle) allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  &::backdrop {
+    background: rgb(22 11 30 / 0.55);
+    opacity: 0;
+    transition:
+      opacity var(--settle),
+      overlay var(--settle) allow-discrete,
+      display var(--settle) allow-discrete;
+  }
+  &[open]::backdrop {
+    opacity: 1;
+  }
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Between pages: the band stretches to its new height, the nav mark travels, the content cross-fades. */
+::view-transition-group(.travel) {
+  animation-duration: var(--travel);
+  animation-timing-function: var(--ease-travel);
+}
+::view-transition-group(.band) {
+  background: var(--band);
+  overflow: clip;
+}
+/* What leaves goes quickly; what arrives waits for it, so two titles are never read at once. */
+::view-transition-old(.band),
+::view-transition-old(asked) {
+  animation-duration: var(--quick);
+}
+::view-transition-new(.band),
+::view-transition-new(asked) {
+  animation-duration: var(--settle);
+  animation-delay: 90ms;
+}
+::view-transition-old(.band),
+::view-transition-new(.band) {
+  height: 100%;
+  width: 100%;
+  object-fit: none;
+  object-position: 50% 0;
+}
+::view-transition-old(.page) {
+  animation-duration: var(--quick);
+}
+::view-transition-new(.page) {
+  animation-duration: var(--settle);
+  animation-delay: 60ms;
+}
+
+/* Asking: the words leave the box and become the heading of their own answer. */
+::view-transition-group(asked) {
+  animation-duration: var(--travel);
+  animation-timing-function: var(--ease-travel);
+}
+::view-transition-old(asked),
+::view-transition-new(asked) {
+  height: 100%;
+  object-fit: none;
+  object-position: 0 0;
+}
+
+/* Light to dark: the new stain spreads from the switch. */
+html[data-staining]::view-transition-old(root) {
+  animation: none;
+}
+html[data-staining]::view-transition-new(root) {
+  animation: spread 620ms var(--ease-travel);
+  mix-blend-mode: normal;
+}
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--x) var(--y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--x) var(--y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

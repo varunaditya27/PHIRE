@@ -1,48 +1,30 @@
-import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { ThemeProvider } from "next-themes";
+import { Shell } from "@/components/shell";
 import "./globals.css";
-import { ThemeProvider } from "../components/theme-provider";
-import { Sidebar } from "../components/sidebar";
 
-const ibmPlexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+// Both faces are committed, so neither the build nor the browser asks another server for them.
+const ysabeau = localFont({ src: "./fonts/ysabeau-office.woff2", variable: "--font-ysabeau", weight: "1 1000" });
+const atkinson = localFont({
+  src: "./fonts/atkinson-hyperlegible-next.woff2",
+  variable: "--font-atkinson",
+  weight: "200 800",
 });
 
 export const metadata: Metadata = {
-  title: "PHIRE",
-  description: "Evidence-attributed Medical AI",
+  title: { default: "PHIRE", template: "%s, PHIRE" },
+  description: "Your health record on one timeline. Every answer with its source.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#2b1839" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} ${newsreader.variable} h-full antialiased`}>
-        <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem>
-          <div className="flex h-screen flex-col md:flex-row overflow-hidden bg-background">
-            <Sidebar />
-            <main className="flex-1 min-w-0 overflow-y-auto">
-              {children}
-            </main>
-          </div>
+    <html lang="en" className={`${ysabeau.variable} ${atkinson.variable}`} suppressHydrationWarning>
+      <body className="antialiased">
+        <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <Shell>{children}</Shell>
         </ThemeProvider>
       </body>
     </html>

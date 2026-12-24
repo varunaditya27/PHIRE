@@ -40,7 +40,7 @@ This comprehensive audit surfaces all implemented features, remaining functional
 ### 2.1 Implemented Features
 | Subsystem | Component / Feature | Details & Location |
 |---|---|---|
-| **Frontend** | Patient Dashboard | Multi-series Recharts health timeline and recent clinical observation cards ([`frontend/app/page.tsx`](file:///home/varun/Projects/PHIRE/frontend/app/page.tsx)). |
+| **Frontend** | Patient Dashboard | Multi-series health timeline and recent clinical observation cards (redesigned in `[0.10.0]`) ([`frontend/app/page.tsx`](file:///home/varun/Projects/PHIRE/frontend/app/page.tsx)). |
 | **Frontend** | Medical Chat UI | Conversational interface with per-claim expandable NLI verification badges ([`frontend/app/chat/page.tsx`](file:///home/varun/Projects/PHIRE/frontend/app/chat/page.tsx)). |
 | **Frontend** | Document Ingestion UI | Drag-and-drop PDF/image uploader with live SSE ingestion progress (stage checklist) ([`frontend/app/documents/page.tsx`](file:///home/varun/Projects/PHIRE/frontend/app/documents/page.tsx)). |
 | **Frontend** | Search & Claim Explorer | Hybrid search explorer and direct single-claim NLI verifier ([`frontend/app/search/page.tsx`](file:///home/varun/Projects/PHIRE/frontend/app/search/page.tsx)). |

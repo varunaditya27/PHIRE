@@ -1,0 +1,294 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
+import { api, type DocumentRead, type ObservationRead } from "@/lib/api";
+import { formatDay, ticksBetween, toDay } from "@/lib/dates";
+import { buildPanels } from "@/lib/readings";
+import { useLoad } from "@/lib/use-load";
+import { cn } from "@/lib/utils";
+import { Band, Body, Footer } from "@/components/shell";
+import { buttonClass, Choice, Problem } from "@/components/ui";
+import { TimelineRow } from "./row";
+import { useSpan } from "./use-span";
+
+const load = () => Promise.all([api.observations.list(), api.documents.list()]);
+
+export function Timeline() {
+  const { data, error, retry } = useLoad(load);
+
+  if (data?.[0].length) return <Chart observations={data[0]} documents={data[1]} />;
+  return (
+    <>
+      <Band title="Timeline" />
+      <Body className="pt-8">
+        {error ? (
+          <Problem message={error} action="Try again" onAction={retry} />
+        ) : data ? (
+          <Empty waiting={data[1].some((d) => d.status === "uploaded" || d.status === "processing")} />
+        ) : (
+          <Skeleton />
+        )}
+        <Footer />
+      </Body>
+    </>
+  );
+}
+
+/** A range with no readings in it. Reaching for the button sketches the line that would go there. */
+function Empty({ waiting }: { waiting: boolean }) {
+  const points = [
+    [4, 22],
+    [28, 34],
+    [47, 58],
+    [74, 63],
+    [96, 74],
+  ];
+  return (
+    <div className="group/empty py-6">
+      <div aria-hidden="true" className="relative h-40 overflow-hidden md:h-52">
+        <div className="absolute inset-x-0 bottom-0 top-1/2 border-t border-stain-edge bg-linear-to-b from-stain-soft" />
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sketch absolute inset-0 size-full">
+          <polyline
+            points={points.map((p) => p.join(",")).join(" ")}
+            fill="none"
+            vectorEffect="non-scaling-stroke"
+            className="stroke-ink [stroke-width:1.5]"
+          />
+        </svg>
+        {points.map(([left, top], i) => (
+          <span
+            key={left}
+            className={cn(
+              "absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-ink bg-ground",
+              i > 0 && "sketch-dot",
+            )}
+            style={{ left: `${left}%`, top: `${top}%`, "--i": i } as React.CSSProperties}
+          />
+        ))}
+      </div>
+      <h2 className="mt-8 font-display text-2xl font-medium">
+        {waiting ? "Your record is being read" : "Nothing here yet"}
+      </h2>
+      <p className="mt-2 max-w-md text-ink-muted">
+        {waiting
+          ? "Its results will appear here when it's done."
+          : "Add a lab report, prescription or discharge summary."}
+      </p>
+      <Link href="/documents" className={buttonClass("solid", "mt-6")}>
+        {waiting ? "See progress" : "Add a record"}
+      </Link>
+    </div>
+  );
+}
+
+function Skeleton() {
+  return (
+    <div role="status" aria-label="Loading your timeline" className="breathe">
+      {[70, 52, 60, 44, 66].map((width, i) => (
+        <div key={i} className="track h-[4.75rem] items-center border-t border-line">
+          <span className="h-3 rounded-sm bg-line [grid-area:name]" style={{ width: `${width}%` }} />
+          <span className="h-px bg-line-strong [grid-area:plot]" />
+          <span className="h-6 w-16 rounded-sm bg-line [grid-area:value]" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+type Scope = "1" | "3" | "all";
+const YEAR = 365.25;
+let introduced = false;
+
+function Chart({ observations, documents }: { observations: ObservationRead[]; documents: DocumentRead[] }) {
+  const panels = useMemo(() => buildPanels(observations, documents), [observations, documents]);
+  const [scope, setScope] = useState<Scope>("all");
+  const [at, setAt] = useState<string | null>(null);
+  const axis = useRef<HTMLDivElement>(null);
+
+  // The opening sweep plays once per visit, not every time this page is reopened.
+  const [intro] = useState(() => !introduced);
+  useEffect(() => {
+    introduced = true;
+  }, []);
+
+  const dates = useMemo(
+    () => [...new Set(observations.map((o) => o.observed_date).filter((d): d is string => d !== null))].sort(),
+    [observations],
+  );
+  const first = toDay(dates[0] ?? new Date().toISOString());
+  const last = toDay(dates[dates.length - 1] ?? new Date().toISOString());
+  const from = scope === "all" ? first : Math.max(first, last - Number(scope) * YEAR);
+  const margin = Math.max((last - from) * 0.03, 6);
+  const [spanFrom, spanTo] = useSpan(from - margin, last + margin);
+  const x = (day: number) => ((day - spanFrom) / (spanTo - spanFrom)) * 100;
+
+  const inScope = (date: string) => toDay(date) >= from - 1;
+  const scopes = [
+    { value: "1" as const, label: "1 year", fits: last - first > YEAR },
+    { value: "3" as const, label: "3 years", fits: last - first > 3 * YEAR },
+    { value: "all" as const, label: "All", fits: true },
+  ].filter((s) => s.fits);
+
+  const filenames = useMemo(() => new Map(documents.map((d) => [d.id, d.filename])), [documents]);
+  const marks = useMemo(() => {
+    const byDate = new Map<string, DocumentRead[]>();
+    for (const d of documents) {
+      if (d.document_date && d.status === "processed")
+        byDate.set(d.document_date, [...(byDate.get(d.document_date) ?? []), d]);
+    }
+    return [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [documents]);
+  const undated = documents.filter((d) => d.needs_date).length;
+  const recordAt = at ? marks.find(([date]) => date === at)?.[1] : null;
+
+  /** The crosshair settles on the nearest date that has a reading. */
+  const follow = (clientX: number, toggle = false) => {
+    const box = axis.current?.getBoundingClientRect();
+    const candidates = dates.filter(inScope);
+    if (!box || !candidates.length) return;
+    const share = (clientX - box.left) / box.width;
+    if (share < -0.01 || share > 1.01) return setAt(null);
+    const day = spanFrom + share * (spanTo - spanFrom);
+    const near = candidates.reduce((a, b) => (Math.abs(toDay(b) - day) < Math.abs(toDay(a) - day) ? b : a));
+    setAt(toggle && near === at ? null : near);
+  };
+
+  const ticks =
+    first === last
+      ? [{ day: first, label: formatDay(dates[0] ?? new Date().toISOString()), year: false, minor: false }]
+      : ticksBetween(spanFrom, Math.min(spanTo, last)).filter((t) => x(t.day) > 2);
+  const years = ticks.filter((t) => t.year).map((t) => t.day);
+
+  return (
+    <>
+      <Band title="Timeline" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pb-5 md:pb-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          {undated > 0 && (
+            <Link href="/documents" className="textlink text-sm text-band-stain">
+              {undated === 1 ? "1 record needs a date" : `${undated} records need a date`}
+            </Link>
+          )}
+          {scopes.length > 1 && <Choice label="Show" options={scopes} value={scope} onChange={setScope} />}
+        </div>
+      </Band>
+
+      {/* The axis stays in view: every row below is read against it. */}
+      <ViewTransition enter="page" exit="page" default="none">
+        <div data-axis className="sticky top-0 z-20 bg-band text-band-ink md:top-16">
+          <div className="gutter">
+            <div className="track items-end border-t border-band-raised pb-2 pt-3 text-xs">
+              <p className="truncate [grid-area:name]">
+                {recordAt ? (
+                  <span key={at} className="appear text-band-stain">
+                    {recordAt.map((d) => d.filename).join(", ")}
+                  </span>
+                ) : (
+                  <span className="text-band-muted">
+                    {marks.length === 1
+                      ? "1 record"
+                      : `${documents.filter((d) => d.status === "processed").length} records`}
+                  </span>
+                )}
+              </p>
+              <div ref={axis} className="relative h-11 [grid-area:plot]">
+                <div className={cn("absolute inset-0", intro && "sweep-in")}>
+                  {marks.map(([date, docs]) => {
+                    const left = x(toDay(date));
+                    if (left < -0.5 || left > 100.5) return null;
+                    return (
+                      <Link
+                        key={date}
+                        href={`/documents#${docs[0].id}`}
+                        aria-label={`${docs.map((d) => d.filename).join(", ")}, ${formatDay(date)}`}
+                        onFocus={() => setAt(date)}
+                        onBlur={() => setAt(null)}
+                        onPointerEnter={(e) => e.pointerType === "mouse" && setAt(date)}
+                        onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}
+                        className="group absolute top-0 flex h-6 w-5 -translate-x-1/2 items-end justify-center"
+                        style={{ left: `${left}%` }}
+                      >
+                        <span
+                          className={cn(
+                            "h-3.5 w-[3px] origin-bottom bg-band-stain transition-[scale] duration-(--settle) ease-(--ease-settle)",
+                            at === date && "scale-y-150",
+                          )}
+                        />
+                      </Link>
+                    );
+                  })}
+                  {ticks.map((tick) => (
+                    <span
+                      key={tick.day}
+                      className={cn(
+                        "absolute bottom-0 -translate-x-1/2 whitespace-nowrap",
+                        tick.year ? "font-semibold text-band-ink" : "text-band-muted",
+                        tick.minor && "max-lg:hidden",
+                      )}
+                      style={{ left: `${x(tick.day)}%` }}
+                    >
+                      {tick.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <p className="text-right [grid-area:value] md:text-left">
+                <span key={at ?? "latest"} className="appear inline-block whitespace-nowrap">
+                  {at ? formatDay(at) : "Latest"}
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </ViewTransition>
+
+      <Body>
+        <div
+          className="relative"
+          onPointerMove={(e) => e.pointerType === "mouse" && follow(e.clientX)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}
+          onClick={(e) => {
+            // On touch, tapping a plot puts the crosshair there, and tapping the same date again lifts it.
+            if ((e.target as HTMLElement).closest("a, button, table")) return;
+            if ((e.nativeEvent as PointerEvent).pointerType !== "mouse") follow(e.clientX, true);
+          }}
+        >
+          <div aria-hidden="true" className="track pointer-events-none absolute inset-0 max-md:hidden">
+            <div className="relative h-full overflow-hidden [grid-area:plot]">
+              {years.map((day) => (
+                <span key={day} className="absolute inset-y-0 w-px bg-line" style={{ left: `${x(day)}%` }} />
+              ))}
+              {at && (
+                <span
+                  className="absolute inset-y-0 z-10 w-px bg-ink/50 transition-[left] duration-(--quick) ease-out"
+                  style={{ left: `${x(toDay(at))}%` }}
+                />
+              )}
+            </div>
+          </div>
+
+          {panels.map((panel) => (
+            <section key={panel.name} className="relative pt-10">
+              <h2 className="pb-3 font-display text-xl font-semibold">{panel.name}</h2>
+              <ul>
+                {panel.rows.map((row) => (
+                  <TimelineRow
+                    key={row.key}
+                    row={row}
+                    visible={row.readings.filter((r) => r.date && inScope(r.date))}
+                    x={x}
+                    at={at}
+                    intro={intro}
+                    years={years}
+                    filenames={filenames}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        <Footer />
+      </Body>
+    </>
+  );
+}
