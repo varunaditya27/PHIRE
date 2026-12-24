@@ -58,9 +58,17 @@ export function Plot({ row, x, at, open }: PlotProps) {
         {dated.map((r) => (
           <span key={r.id} className="absolute top-1/2" style={{ left: `${x(r.day)}%` }}>
             <span className={cn(DOT, "left-0 top-0 size-2", fill(r.provisional, "bg-ink"), dotState(r.date))} />
-            <span className="absolute left-2.5 -translate-y-1/2 whitespace-nowrap text-xs text-ink-muted">
-              {r.value}
-            </span>
+            {/* A finding too long to print here is in the value column. */}
+            {r.value.length <= 16 && (
+              <span
+                className={cn(
+                  "absolute -translate-y-1/2 whitespace-nowrap text-xs text-ink-muted",
+                  x(r.day) > 80 ? "right-2.5" : "left-2.5",
+                )}
+              >
+                {r.value}
+              </span>
+            )}
           </span>
         ))}
       </div>
@@ -115,7 +123,7 @@ export function Plot({ row, x, at, open }: PlotProps) {
           />
         </svg>
       )}
-      {points.map((r) => (
+      {points.map((r, i) => (
         <span
           key={r.id}
           style={{
@@ -147,11 +155,19 @@ export function Plot({ row, x, at, open }: PlotProps) {
           )}
           <span
             className={cn(
-              "absolute bottom-2 left-0 whitespace-nowrap text-xs tabular-nums transition-opacity duration-(--settle)",
+              "absolute whitespace-nowrap text-xs tabular-nums transition-opacity duration-(--settle)",
               open ? "opacity-100 delay-150" : "opacity-0",
-              r.low !== null && "bottom-[calc(100%+0.5rem)]",
-              // Labels near an edge turn inwards.
-              x(r.day) < 6 ? "-translate-x-1" : x(r.day) > 94 ? "-translate-x-full" : "-translate-x-1/2",
+              // Two values on one day: the second is labelled beside its point, clear of the line between them.
+              points[i - 1]?.day === r.day && r.low === null
+                ? x(r.day) < 12
+                  ? "left-2.5 top-1"
+                  : "right-2.5 -translate-y-1/2"
+                : cn(
+                    "left-0",
+                    r.low === null ? "bottom-2" : "bottom-[calc(100%+0.5rem)]",
+                    // Labels near an edge turn inwards.
+                    x(r.day) < 6 ? "-translate-x-1" : x(r.day) > 94 ? "-translate-x-full" : "-translate-x-1/2",
+                  ),
             )}
             aria-hidden="true"
           >

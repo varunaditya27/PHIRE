@@ -32,6 +32,7 @@ npm run dev          # http://localhost:3000   (npx next dev -p 3001 if 3000 is 
 npm run build && npm start     # production build
 npx tsc --noEmit     # type check
 npm run lint         # ESLint
+npm test             # unit tests for lib/ (range parsing, citations)
 ```
 
 ## Configuration

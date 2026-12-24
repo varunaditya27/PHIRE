@@ -11,8 +11,8 @@ question. It lists only what is **open today**; everything that has been resolve
 
 ## 1. `frontend/`
 
-- **No automated frontend tests** (Jest/Vitest/Playwright). `lib/readings.ts`, `lib/claims.ts` and `lib/dates.ts` are
-  pure and the natural place to start; a committed Playwright smoke test is the next step after that.
+- **No browser smoke test.** `npm test` covers the logic in `lib/` (ranges, flags, citations, ticks); a committed
+  Playwright run over the four pages is the next step.
 - **The `[0.10.0]` redesign was verified against a stand-in API**, not the live models. Run it once on the Docker stack
   with real records, and look in particular at reference ranges the lab prints in unusual forms.
 - **Ask**: no "clear conversation" (needs a backend endpoint).

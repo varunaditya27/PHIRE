@@ -3,11 +3,11 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { formatDay, formatMonth, toDay } from "@/lib/dates";
 import {
+  alsoReported,
   capital,
   changeSince,
   describeRange,
-  parseRange,
-  notableFlag as plain,
+  notableFlag,
   questionFor,
   type Reading,
   type Row,
@@ -47,6 +47,7 @@ export function TimelineRow({
   intro,
   years,
   filenames,
+  hidden,
 }: {
   row: Row;
   /** The readings inside the chosen stretch of time, for the "since" comparison. */
@@ -57,6 +58,8 @@ export function TimelineRow({
   /** Days on which a year starts. */
   years: number[];
   filenames: Map<string, string>;
+  /** Folded away by the filter. */
+  hidden: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const detailId = useId();
@@ -64,151 +67,158 @@ export function TimelineRow({
   const reading = at ? row.readings.findLast((r) => r.date === at) : latest;
   const change = at ? null : changeSince({ ...row, readings: visible });
   const isText = row.kind !== "number";
+  const flag = reading && notableFlag(reading.flag) !== reading.value ? notableFlag(reading.flag) : null;
+  const others = reading ? alsoReported(row, reading) : [];
 
   return (
-    <li className="bleed group/row border-t border-line" data-open={open}>
-      <div className="track items-stretch max-md:pt-3">
-        <h3 className="[grid-area:name] flex">
-          <button
-            type="button"
-            onClick={() => setOpen(!open)}
-            aria-expanded={open}
-            aria-controls={detailId}
-            className="flex w-full items-start justify-between gap-2 py-1 text-left md:py-3.5"
-          >
-            <span>
-              <span className="block leading-snug">{row.name}</span>
-              {row.rangeText && <span className="mt-0.5 block text-xs text-ink-muted">Range {row.rangeText}</span>}
-            </span>
-            <ChevronDown
-              strokeWidth={1.75}
-              aria-hidden="true"
-              className={cn(
-                "mt-1 size-4 shrink-0 text-ink-muted transition-[rotate,opacity,translate] duration-(--settle) ease-(--ease-settle)",
-                open
-                  ? "rotate-180"
-                  : "md:pointer-fine:opacity-0 md:pointer-fine:group-hover/row:opacity-100 md:pointer-fine:group-focus-within/row:opacity-100",
-              )}
-            />
-          </button>
-        </h3>
-
-        <div
-          role="img"
-          aria-label={describe(row)}
-          className={cn(
-            "relative overflow-hidden transition-[height] duration-(--travel) ease-(--ease-settle) [grid-area:plot]",
-            row.kind === "number" ? (open ? "h-48" : "h-[4.75rem]") : "h-14",
-          )}
-        >
-          <div className={cn("absolute inset-0", intro && "sweep-in")}>
-            {/* On a phone, and in an open row, the year marks and crosshair stay inside the plot. */}
-            <span aria-hidden="true" className={open ? undefined : "md:hidden"}>
-              {years.map((day) => (
-                <span key={day} className="absolute inset-y-0 w-px bg-line" style={{ left: `${x(day)}%` }} />
-              ))}
-            </span>
-            <Plot row={row} x={x} at={at} open={open} />
-            {at && (
-              <span
-                className={cn("absolute inset-y-0 z-10 w-px bg-ink/50", !open && "md:hidden")}
-                style={{ left: `${x(toDay(at))}%` }}
-              />
-            )}
-          </div>
-        </div>
-
-        <div
-          className={cn("py-1 text-right [grid-area:value] md:py-3 md:text-left", intro && "appear")}
-          style={intro ? ({ "--after": "650ms" } as React.CSSProperties) : undefined}
-        >
-          {reading ? (
-            <>
-              <Figure reading={reading} unit={isText ? "" : row.unit} small={isText} />
-              <p className="text-xs text-ink-muted">
-                {isText
-                  ? [
-                      plain(reading.flag) && plain(reading.flag) !== reading.value
-                        ? capital(plain(reading.flag)!)
-                        : null,
-                    ].filter(Boolean)
-                  : plain(reading.flag) && (
-                      <span className="mr-2.5 font-semibold text-ink">{capital(plain(reading.flag)!)}</span>
-                    )}
-                {change && (
-                  <span className="whitespace-nowrap">
-                    {change.delta} since {formatMonth(change.since)}
-                  </span>
-                )}
-              </p>
-            </>
-          ) : (
-            <span className="font-display text-2xl text-line-strong" aria-label="No reading on this date">
-              –
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div id={detailId} className="unfold" data-open={open}>
-        <div>
-          <div className="track pb-6 pt-2">
-            <div className="max-md:col-span-2 md:col-start-2 md:col-end-4">
-              <table className="w-full text-sm tabular-nums">
-                <thead className="sr-only">
-                  <tr>
-                    <th>Date</th>
-                    <th>Result</th>
-                    <th>Range printed on the record</th>
-                    <th>Record</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {row.readings.toReversed().map((r) => (
-                    <tr key={r.id} className="border-t border-line first:border-0">
-                      <td className="w-32 py-2 pr-4 align-baseline text-ink-muted">
-                        {r.date ? formatDay(r.date) : "No date"}
-                        {r.provisional && <span className="block text-xs text-alert">Date not confirmed</span>}
-                      </td>
-                      <td className="py-2 pr-4 align-baseline">
-                        {r.value} {row.kind !== "span" && row.unit}
-                        {plain(r.flag) && plain(r.flag) !== r.value && (
-                          <span className="ml-3 text-ink-muted">{capital(plain(r.flag)!)}</span>
-                        )}
-                        {r.documentId && (
-                          <Link
-                            href={`/documents#${r.documentId}`}
-                            className="textlink block w-fit text-xs wrap-anywhere text-stain md:hidden"
-                          >
-                            {filenames.get(r.documentId) ?? "Record"}
-                          </Link>
-                        )}
-                      </td>
-                      <td className="py-2 pr-4 align-baseline text-ink-muted max-md:hidden">
-                        {r.rangeText && `Range ${describeRange(parseRange(r.rangeText), r.rangeText)}`}
-                      </td>
-                      <td className="w-2/5 max-w-0 truncate py-2 text-right align-baseline max-md:hidden">
-                        {r.documentId && (
-                          <Link href={`/documents#${r.documentId}`} className="textlink text-stain">
-                            {filenames.get(r.documentId) ?? "Record"}
-                          </Link>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <Link
-                href={`/chat?q=${encodeURIComponent(questionFor(row))}`}
-                className="group/ask mt-4 inline-flex items-center gap-1 text-sm font-medium"
+    <li className="unfold -mx-4" data-open={!hidden}>
+      <div className="px-4">
+        <div className="bleed group/row border-t border-line" data-open={open}>
+          <div className="track items-stretch max-md:pt-3">
+            <h3 className="[grid-area:name] flex">
+              <button
+                type="button"
+                onClick={() => setOpen(!open)}
+                aria-expanded={open}
+                aria-controls={detailId}
+                className="flex w-full items-start justify-between gap-2 py-1 text-left md:py-3.5"
               >
-                <span className="textlink">{questionFor(row)}</span>
-                <ArrowUpRight
+                <span>
+                  <span className="block leading-snug">{row.name}</span>
+                  {row.rangeText && <span className="mt-0.5 line-clamp-2 text-xs text-ink-muted">{row.rangeText}</span>}
+                </span>
+                <ChevronDown
                   strokeWidth={1.75}
                   aria-hidden="true"
-                  className="size-4 transition-[translate] duration-(--settle) group-hover/ask:-translate-y-0.5 group-hover/ask:translate-x-0.5"
+                  className={cn(
+                    "mt-1 size-4 shrink-0 text-ink-muted transition-[rotate,opacity,translate] duration-(--settle) ease-(--ease-settle)",
+                    open
+                      ? "rotate-180"
+                      : "md:pointer-fine:opacity-0 md:pointer-fine:group-hover/row:opacity-100 md:pointer-fine:group-focus-within/row:opacity-100",
+                  )}
                 />
-              </Link>
+              </button>
+            </h3>
+
+            <div
+              role="img"
+              aria-label={describe(row)}
+              className={cn(
+                "relative overflow-hidden transition-[height] duration-(--travel) ease-(--ease-settle) [grid-area:plot]",
+                row.kind === "number" ? (open ? "h-48" : "h-[4.75rem]") : "h-14",
+              )}
+            >
+              <div className={cn("absolute inset-0", intro && "sweep-in")}>
+                {/* On a phone, and in an open row, the year marks and crosshair stay inside the plot. */}
+                <span aria-hidden="true" className={open ? undefined : "md:hidden"}>
+                  {years.map((day) => (
+                    <span key={day} className="absolute inset-y-0 w-px bg-line" style={{ left: `${x(day)}%` }} />
+                  ))}
+                </span>
+                <Plot row={row} x={x} at={at} open={open} />
+                {at && (
+                  <span
+                    className={cn("absolute inset-y-0 z-10 w-px bg-ink/50", !open && "md:hidden")}
+                    style={{ left: `${x(toDay(at))}%` }}
+                  />
+                )}
+              </div>
+            </div>
+
+            <div
+              className={cn("py-1 text-right [grid-area:value] md:py-3 md:text-left", intro && "appear")}
+              style={intro ? ({ "--after": "650ms" } as React.CSSProperties) : undefined}
+            >
+              {reading ? (
+                <>
+                  <Figure reading={reading} unit={isText ? "" : row.unit} small={isText} />
+                  <p className="flex flex-wrap gap-x-2.5 text-xs text-ink-muted max-md:justify-end">
+                    {flag && <span className={isText ? "" : "font-semibold text-ink"}>{capital(flag)}</span>}
+                    {change && (
+                      <span className="whitespace-nowrap">
+                        {change.delta} since {formatMonth(change.since)}
+                      </span>
+                    )}
+                    {others.length > 0 && (
+                      <span>
+                        {others.length === 1 ? "Another record says" : "Other records say"} {others.join(", ")}
+                      </span>
+                    )}
+                  </p>
+                </>
+              ) : (
+                <span className="font-display text-2xl text-line-strong" aria-label="No reading on this date">
+                  –
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div id={detailId} className="unfold" data-open={open}>
+            <div>
+              <div className="track pb-6 pt-2">
+                <div className="max-md:col-span-2 md:col-start-2 md:col-end-4">
+                  <table className="w-full text-sm tabular-nums">
+                    <thead className="sr-only">
+                      <tr>
+                        <th>Date</th>
+                        <th>Result</th>
+                        <th>Range printed on the record</th>
+                        <th>Record</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {row.readings.toReversed().map((r) => (
+                        <tr key={r.id} className="border-t border-line first:border-0">
+                          <td className="w-32 py-2 pr-4 align-baseline text-ink-muted">
+                            {r.date ? formatDay(r.date) : "No date"}
+                            {r.provisional && <span className="block text-xs text-alert">Date not confirmed</span>}
+                          </td>
+                          <td className="py-2 pr-4 align-baseline">
+                            <div className="flex flex-wrap gap-x-3">
+                              <span>
+                                {capital(r.value)} {row.kind !== "span" && row.unit}
+                              </span>
+                              {notableFlag(r.flag) && notableFlag(r.flag) !== r.value && (
+                                <span className="text-ink-muted">{capital(notableFlag(r.flag)!)}</span>
+                              )}
+                            </div>
+                            {r.documentId && (
+                              <Link
+                                href={`/documents#${r.documentId}`}
+                                className="textlink block w-fit text-xs wrap-anywhere text-stain md:hidden"
+                              >
+                                {filenames.get(r.documentId) ?? "Record"}
+                              </Link>
+                            )}
+                          </td>
+                          <td className="py-2 pr-4 align-baseline text-ink-muted max-md:hidden">
+                            {describeRange(r.rangeText)}
+                          </td>
+                          <td className="w-2/5 max-w-0 truncate py-2 text-right align-baseline max-md:hidden">
+                            {r.documentId && (
+                              <Link href={`/documents#${r.documentId}`} className="textlink text-stain">
+                                {filenames.get(r.documentId) ?? "Record"}
+                              </Link>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <Link
+                    href={`/chat?q=${encodeURIComponent(questionFor(row))}`}
+                    className="group/ask mt-4 inline-flex items-center gap-1 text-sm font-medium"
+                  >
+                    <span className="textlink">{questionFor(row)}</span>
+                    <ArrowUpRight
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                      className="size-4 transition-[translate] duration-(--settle) group-hover/ask:-translate-y-0.5 group-hover/ask:translate-x-0.5"
+                    />
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>

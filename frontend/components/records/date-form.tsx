@@ -37,7 +37,7 @@ export function DateForm({ doc, onSaved }: { doc: DocumentRead; onSaved: (doc: D
           value={date}
           max={new Date().toISOString().slice(0, 10)}
           onChange={(e) => setDate(e.target.value)}
-          className="h-10 rounded border border-line-strong bg-surface px-3 transition-colors hover:border-ink"
+          className="h-10 min-w-40 rounded border border-line-strong bg-surface px-3 transition-colors hover:border-ink max-md:text-base"
         />
         <Button type="submit" busy={saving} disabled={!date} className="h-10 px-4">
           Save date

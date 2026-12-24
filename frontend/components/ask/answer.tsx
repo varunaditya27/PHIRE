@@ -74,7 +74,7 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
   const point = (n: number) => ({ onPointerEnter: () => setLit(n), onPointerLeave: () => setLit(0) });
 
   return (
-    <div className="grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    <div className="grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr]">
       <div>
         <p className="text-lg">
           {segments.map((s, i) =>

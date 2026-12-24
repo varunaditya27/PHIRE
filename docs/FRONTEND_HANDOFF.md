@@ -31,7 +31,7 @@ npm run dev   # Runs on http://localhost:3000 (use `npx next dev -p 3001` if 300
 
 | Route | Component | Data and behaviour |
 |---|---|---|
-| `/` **Timeline** | `components/timeline/` | `GET /api/observations` + `GET /api/documents`. `lib/readings.ts` groups observations into one row per metric, medication or condition, and rows into panels. Systolic and diastolic become one row, drawn as bars. The printed `reference_range` is parsed into the pink band (`parseRange`; text it can't read is shown as printed). Hollow points sit at a provisional date (`needs_date`). `GET /api/timeline` is no longer used by the UI: it carries no range, flag or document. |
+| `/` **Timeline** | `components/timeline/` | `GET /api/observations` + `GET /api/documents`. `lib/readings.ts` groups observations into one row per metric, medication or condition, and rows into panels. Systolic and diastolic become one row, drawn as bars. The printed `reference_range` is parsed into the pink band (`parseRange`, only when the text holds exactly one interval; anything else is shown as printed, never guessed, and the tests in `lib/readings.test.ts` hold it to that). Results in different units stay on separate rows. "Outside range" means the latest value is outside the printed range or carries the lab's flag. Hollow points sit at a provisional date (`needs_date`). `GET /api/timeline` is no longer used by the UI: it carries no range, flag or document. |
 | `/chat` **Ask** | `components/ask/` | `GET /api/chat/messages`, `POST /api/chat/stream`. The backend builds an answer by joining its kept claims, so `segmentAnswer` (`lib/claims.ts`) finds each claim in the text and numbers it; if none match, the text is shown plain. `ABSTENTION_THRESHOLD` there mirrors `ml/chains/qa_chain.py`: keep them equal. Leaving the page aborts the stream; the backend still saves the turn. |
 | `/documents` **Records** | `components/records/` | List, upload (several at once), `watch`, delete, `POST /{id}/process` to retry a failed record, `PUT /{id}/date`. |
 | `/search` **Evidence** | `components/evidence/` | `GET /api/search/evidence` (asks for 5 more at a time, up to 20) and `POST /api/evidence/verify`. |
@@ -85,4 +85,4 @@ SSE is read with `frontend/lib/sse.ts`'s `readSSE()` (fetch + stream reader, so 
 5. ~~**Type Alignment**~~ — **done** (`Claim.source_span` is `[number, number] | null`, `ObservationRead.value`/`observed_date` are nullable, `Claim.source_filenames`, `DocumentRead.document_date`/`needs_date`).
 6. ~~**Observation Status Badges**~~ — **done**: conditions and medications show their status as the card's headline value on the dashboard.
 
-**Still open** (details in `docs/BACKLOG.md` §1): no automated frontend tests, and no "clear conversation" (the backend has no endpoint for it).
+**Still open** (details in `docs/BACKLOG.md` §1): no browser smoke test, and no "clear conversation" (the backend has no endpoint for it).

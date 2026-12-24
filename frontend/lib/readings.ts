@@ -7,6 +7,8 @@ import { toDay } from "@/lib/dates";
 export interface Range {
   lo: number | null;
   hi: number | null;
+  /** The bound itself is inside: "≤ 5", as opposed to "< 5". */
+  closed: boolean;
 }
 
 export interface Reading {
@@ -40,39 +42,77 @@ export interface Panel {
   rows: Row[];
 }
 
+const figure = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+
 /** Big value and small unit for a reading: the backend's `value` already ends with the unit ("138 mg/dL"). */
 export function splitReading(obs: ObservationRead): { main: string; unit: string } {
   const unit = obs.unit ?? "";
   const value = obs.value ?? obs.status ?? "—";
-  const main = unit && value.endsWith(unit) ? value.slice(0, -unit.length).trim() : value;
-  return { main: main || value, unit };
+  const main = (unit && value.endsWith(unit) ? value.slice(0, -unit.length).trim() : value) || value;
+  return { main: /^\d{5,}$/.test(main) ? figure(Number(main)) : main, unit };
 }
 
 const NUMBER = String.raw`(\d+(?:\.\d+)?)`;
-const BETWEEN = new RegExp(`${NUMBER}\\s*(?:-|to)\\s*${NUMBER}`, "i");
-const BELOW = new RegExp(`(?:<\\s*=?|≤|under|below|less than|up to)\\s*${NUMBER}`, "i");
-const ABOVE = new RegExp(`(?:>\\s*=?|≥|over|above|more than|greater than|at least)\\s*${NUMBER}`, "i");
+const BETWEEN = new RegExp(`${NUMBER}\\s*(?:-|to)\\s*${NUMBER}`, "gi");
+const BOUND = new RegExp(
+  `(<\\s*=|≤|up to|<|under|below|less than|>\\s*=|≥|at least|>|over|above|more than|greater than)\\s*${NUMBER}`,
+  "gi",
+);
 
-/** Bounds from a range as printed by the lab: "0 - 100", "< 200", ">40 mg/dL". Null when it isn't one interval. */
+/**
+ * Bounds from a range as printed by the lab: "0 - 100", "< 200", ">= 40 mg/dL".
+ *
+ * Null unless the text holds exactly one interval. "Deficient: <20; Insufficient: 20-29; Sufficient: 30-100" has
+ * three, and drawing any one of them as *the* range would misstate the report, so such text is only ever shown
+ * as printed.
+ */
 export function parseRange(text: string | null): Range | null {
   if (!text || /\d\s*\/\s*\d/.test(text)) return null;
   const clean = text.replace(/,(?=\d{3})/g, "").replace(/[–—−]/g, "-");
-  const between = BETWEEN.exec(clean);
-  if (between) return { lo: Number(between[1]), hi: Number(between[2]) };
-  const below = BELOW.exec(clean);
-  if (below) return { lo: null, hi: Number(below[1]) };
-  const above = ABOVE.exec(clean);
-  if (above) return { lo: Number(above[1]), hi: null };
-  return null;
+  const between = [...clean.matchAll(BETWEEN)];
+  const bounds = [...clean.replace(BETWEEN, " ").matchAll(BOUND)];
+  if (between.length + bounds.length !== 1) return null;
+  if (between.length) {
+    const [lo, hi] = [Number(between[0][1]), Number(between[0][2])];
+    return lo < hi ? { lo, hi, closed: true } : null;
+  }
+  const [, sign, digits] = bounds[0];
+  const closed = /=|≤|≥|up to|at least/i.test(sign);
+  return /^(<|≤|up|under|below|less)/i.test(sign)
+    ? { lo: null, hi: Number(digits), closed }
+    : { lo: Number(digits), hi: null, closed };
 }
 
-const figure = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+/**
+ * A lab's range in words: "Range under 100", "Range 70 to 99". Whatever isn't one interval stays exactly as printed.
+ */
+export function describeRange(raw: string | null): string | null {
+  if (!raw) return null;
+  const range = parseRange(raw);
+  if (range) {
+    const { lo, hi, closed } = range;
+    if (hi === null) return closed ? `Range ${figure(lo!)} or more` : `Range over ${figure(lo!)}`;
+    if (lo) return `Range ${figure(lo)} to ${figure(hi)}`;
+    return `Range ${closed ? "up to" : "under"} ${figure(hi)}`;
+  }
+  const pressure = /^<\s*(\d+\s*\/\s*\d+)\D*$/.exec(raw); // "< 120/80 mmHg"
+  if (pressure) return `Range under ${pressure[1]}`;
+  return raw.length > 20 || raw.includes(":") ? raw : `Range ${raw}`;
+}
 
-/** "under 100", "over 40", "70 to 99"; whatever can't be read as an interval stays as printed. */
-export function describeRange(range: Range | null, raw: string | null): string | null {
-  if (!range) return raw?.replace(/^<\s*/, "under ").replace(/^>\s*/, "over ") ?? null;
-  if (range.hi === null) return `over ${figure(range.lo!)}`;
-  return range.lo ? `${figure(range.lo)} to ${figure(range.hi)}` : `under ${figure(range.hi)}`;
+/** The latest result sits outside the lab's printed range, or carries the lab's own flag. Not a verdict of PHIRE's. */
+export function isOutside(row: Row): boolean {
+  const latest = row.readings[row.readings.length - 1];
+  if (row.kind === "span") return false;
+  if (notableFlag(latest.flag)) return true;
+  if (!row.range || latest.num === null || latest.low !== null) return false;
+  return latest.num < (row.range.lo ?? -Infinity) || latest.num > (row.range.hi ?? Infinity);
+}
+
+/** Other records' values for the same day, when they disagree with the one shown. */
+export function alsoReported(row: Row, shown: Reading): string[] {
+  const same = row.readings.filter((r) => r.date && r.date === shown.date && r.value !== shown.value);
+  return [...new Set(same.map((r) => r.value))];
 }
 
 const PANELS: [name: string, pattern: RegExp][] = [
@@ -145,7 +185,9 @@ export function buildPanels(observations: ObservationRead[], documents: Document
   for (const o of observations) if (!PRESSURE.test(o.name) && halves.has(slot(o))) written.set(slot(o), o);
 
   const add = (obs: ObservationRead, reading: Reading, name: string) => {
-    const key = `${obs.type}:${name.toLowerCase()}`;
+    // The same test in mg/dL and in mmol/L is two rows: their numbers can't share a scale.
+    const unit = (obs.unit ?? "").toLowerCase().replace(/\s/g, "").replace(/[µμ]/g, "u");
+    const key = `${obs.type}:${name.toLowerCase()}:${unit}`;
     const entry = rows.get(key) ?? {
       panel: panelFor(obs),
       row: { key, name, kind: "text", unit: "", readings: [], range: null, rangeText: null },
@@ -188,7 +230,7 @@ export function buildPanels(observations: ObservationRead[], documents: Document
     row.kind = isSpan ? "span" : row.readings.some((r) => r.num !== null) ? "number" : "text";
     const printed = row.readings.findLast((r) => r.rangeText)?.rangeText ?? null;
     row.range = row.kind === "number" ? parseRange(printed) : null;
-    row.rangeText = describeRange(row.range, printed);
+    row.rangeText = describeRange(printed);
     panels.set(panel, [...(panels.get(panel) ?? []), row]);
   }
   return PANEL_ORDER.filter((name) => panels.has(name)).map((name) => ({
@@ -216,7 +258,7 @@ export function changeSince(row: Row): { delta: string; since: string } | null {
   const decimals = Math.min(2, Math.max(...numeric.map((r) => String(r.num).split(".")[1]?.length ?? 0)));
   const part = (a: number, b: number) => {
     const d = Number((b - a).toFixed(decimals));
-    return d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "0";
+    return d > 0 ? `+${figure(d)}` : d < 0 ? `−${figure(-d)}` : "0";
   };
   const high = part(first.num!, last.num!);
   const delta = first.low !== null && last.low !== null ? `${high}/${part(first.low, last.low)}` : high;
@@ -239,9 +281,21 @@ export function contentsOf(observations: ObservationRead[]): ObservationRead[] {
   return observations.filter((o) => !PRESSURE.test(o.name) || !names.has(pressureStem(o.name).toLowerCase()));
 }
 
-/** The lab's own flag ("high"), when it says something. */
-export const notableFlag = (flag: string | null) =>
-  flag && !/^(normal|unspecified|unknown)$/i.test(flag) ? flag : null;
+const FLAGS: Record<string, string> = {
+  h: "high",
+  l: "low",
+  hh: "critical high",
+  ll: "critical low",
+  a: "abnormal",
+  n: "normal",
+};
+
+/** The lab's own flag ("high", "H", "LOW"), in words, when it says something. */
+export function notableFlag(flag: string | null): string | null {
+  if (!flag) return null;
+  const word = FLAGS[flag.trim().toLowerCase()] ?? (flag === flag.toUpperCase() ? flag.toLowerCase() : flag);
+  return /^(normal|unspecified|unknown)$/i.test(word) ? null : word;
+}
 
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

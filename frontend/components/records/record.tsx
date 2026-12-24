@@ -4,15 +4,7 @@ import { ChevronDown, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { DocumentRead, ObservationRead, ProgressEvent } from "@/lib/api";
 import { formatDay, formatStamp } from "@/lib/dates";
-import {
-  capital,
-  contentsOf,
-  describeContents,
-  describeRange,
-  parseRange,
-  notableFlag,
-  splitReading,
-} from "@/lib/readings";
+import { capital, contentsOf, describeContents, describeRange, notableFlag, splitReading } from "@/lib/readings";
 import { DOCUMENT_STAGES, toSteps } from "@/lib/stages";
 import { cn } from "@/lib/utils";
 import { WorkingMark } from "@/components/brand";
@@ -63,17 +55,20 @@ function Contents({ facts }: { facts: ObservationRead[] }) {
         {contentsOf(facts).map((fact) => {
           const { main, unit } = splitReading(fact);
           const flag = notableFlag(fact.interpretation ?? (fact.value ? fact.status : null));
+          const range = describeRange(fact.reference_range);
           return (
             <tr key={fact.id} className="border-t border-line first:border-0">
               <td className="w-2/5 py-2 pr-4 align-baseline">{fact.name}</td>
               <td className="py-2 pr-4 align-baseline">
-                {fact.type === "condition" ? capital(main) : main} {unit}
-                {flag && <span className="ml-3 text-ink-muted">{capital(flag)}</span>}
+                <div className="flex flex-wrap gap-x-3">
+                  <span>
+                    {capital(main)} {unit}
+                  </span>
+                  {flag && <span className="text-ink-muted">{capital(flag)}</span>}
+                </div>
+                {range && <span className="block text-xs text-ink-muted md:hidden">{range}</span>}
               </td>
-              <td className="py-2 text-right align-baseline text-ink-muted max-md:hidden">
-                {fact.reference_range &&
-                  `Range ${describeRange(parseRange(fact.reference_range), fact.reference_range)}`}
-              </td>
+              <td className="w-1/4 py-2 text-right align-baseline text-ink-muted max-md:hidden">{range}</td>
             </tr>
           );
         })}
@@ -150,14 +145,14 @@ export function Record({
                     onClick={() => setOpen(!open)}
                     aria-expanded={open}
                     aria-controls={detailId}
-                    className="inline-flex max-w-full items-start gap-2 text-left before:absolute before:inset-0 before:content-['']"
+                    className="text-left before:absolute before:inset-0 before:content-['']"
                   >
                     {doc.filename}
                     <ChevronDown
                       strokeWidth={1.75}
                       aria-hidden="true"
                       className={cn(
-                        "mt-1 size-4 shrink-0 text-ink-muted transition-[rotate] duration-(--settle) ease-(--ease-settle)",
+                        "ml-2 inline size-4 text-ink-muted transition-[rotate] duration-(--settle) ease-(--ease-settle)",
                         open && "rotate-180",
                       )}
                     />
@@ -179,7 +174,7 @@ export function Record({
               {doc.status === "failed" && (
                 <p className="mt-1.5 text-sm text-alert wrap-anywhere">
                   {doc.error_message ?? "This record couldn't be read."}{" "}
-                  <button type="button" onClick={onRetry} className="textlink ml-2 font-medium">
+                  <button type="button" onClick={onRetry} className="textlink font-medium">
                     Try again
                   </button>
                 </p>
