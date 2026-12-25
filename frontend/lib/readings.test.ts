@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { Claim, ObservationRead } from "@/lib/api";
 import { segmentAnswer } from "@/lib/claims";
 import { ticksBetween, toDay } from "@/lib/dates";
+import { whatIs } from "@/lib/glossary";
 import {
   againstRange,
   alsoReported,
@@ -11,7 +12,11 @@ import {
   describeRange,
   isOutside,
   notableFlag,
+  overview,
+  parsePressure,
   parseRange,
+  standing,
+  tally,
 } from "@/lib/readings";
 
 let id = 0;
@@ -102,7 +107,7 @@ test("change runs from the first reading to the last, at the precision printed",
     lab("HbA1c", "6.4 %", 6.4, { unit: "%", observed_date: "2025-02-03" }),
     lab("HbA1c", "5.5 %", 5.5, { unit: "%", observed_date: "2026-10-09" }),
   ]);
-  assert.deepEqual(changeSince(row), { delta: "−0.9", since: "2025-02-03" });
+  assert.deepEqual(changeSince(row), { change: "Down 0.9", since: "2025-02-03" });
 });
 
 test("outside range follows the printed range or the lab's flag, and nothing else", () => {
@@ -168,4 +173,63 @@ test("a result is placed against its own printed range, and only when it has one
   assert.equal(at("85", null), null);
   assert.equal(at("124/79", "< 120"), null);
   assert.equal(at("Negative", "70 - 100"), null);
+});
+
+test("a result is put in words against the range printed with it", () => {
+  const words = (num: number, rangeText: string | null, flag: string | null = null, low: number | null = null) =>
+    standing({ num, low, rangeText, flag })?.words ?? null;
+  assert.equal(words(94, "< 100"), "In range");
+  assert.equal(words(101, "70 - 99"), "2 above range");
+  assert.equal(words(5.7, "4.0 - 5.6"), "0.1 above range");
+  assert.equal(words(38, "> 40"), "2 below range");
+  assert.equal(words(200, "< 200"), "At the limit");
+  assert.equal(words(200, "<= 200"), "In range");
+  assert.equal(words(188, "< 140", "critical high"), "Critical high, 48 above range");
+  assert.equal(words(85, "70 - 99", "H"), "Flagged high by the lab");
+  assert.equal(words(85, null, "L"), "Flagged low by the lab");
+  assert.equal(words(85, null), null);
+  assert.equal(words(25, "Deficient: <20; Insufficient: 20-29; Sufficient: 30-100"), null);
+});
+
+test("either half of a blood pressure can put it above its range", () => {
+  const side = (num: number, low: number) => standing({ num, low, rangeText: "< 120/80 mmHg", flag: null })?.side;
+  assert.deepEqual([side(118, 76), side(124, 79), side(118, 84), side(120, 70)], ["in", "above", "above", "above"]);
+  const say = (num: number, low: number) => standing({ num, low, rangeText: "< 120/80", flag: null })?.words;
+  assert.deepEqual(
+    [say(124, 79), say(118, 84), say(148, 92)],
+    ["124 is above 120", "84 is above 80", "Both above range"],
+  );
+  assert.equal(parsePressure("90/60 - 120/80"), null);
+});
+
+test("the overview counts only results that can be compared with something", () => {
+  const panels = buildPanels(
+    [
+      lab("LDL", "94 mg/dL", 94, { reference_range: "< 100" }),
+      lab("Glucose", "101 mg/dL", 101, { reference_range: "70 - 99" }),
+      lab("Mystery", "7 mg/dL", 7),
+    ],
+    [],
+  );
+  const { total, outside } = overview(panels);
+  assert.deepEqual([total, outside.map((r) => r.name)], [2, ["Glucose"]]);
+  const facts = [lab("A", "1 x", 1, { reference_range: "0 - 2" }), lab("B", "3 x", 3, { reference_range: "0 - 2" })];
+  assert.equal(tally(facts), "1 in range, 1 outside");
+});
+
+test("a range is only drawn for the time it was the printed one", () => {
+  const [row] = rowsOf([
+    lab("TSH", "2", 2, { observed_date: "2024-01-01", reference_range: "0.4 - 4.0" }),
+    lab("TSH", "3", 3, { observed_date: "2025-01-01", reference_range: "0.5 - 5.0" }),
+    lab("TSH", "3", 3, { observed_date: "2026-01-01", reference_range: "0.5 - 5.0" }),
+  ]);
+  assert.equal(row.rangeSince, toDay("2025-01-01"));
+});
+
+test("a test is explained by what it measures, and never mistaken for another", () => {
+  assert.match(whatIs("Hemoglobin A1c")!, /blood sugar/);
+  assert.match(whatIs("Haemoglobin")!, /oxygen/);
+  assert.match(whatIs("Urine Protein")!, /urine/);
+  assert.equal(whatIs("Urine Glucose"), null);
+  assert.equal(whatIs("Something else"), null);
 });

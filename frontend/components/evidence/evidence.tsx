@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { api, type Claim, type EvidenceCitation } from "@/lib/api";
 import { readableDates } from "@/lib/dates";
-import { percent, verdict } from "@/lib/claims";
+import { strength, verdict } from "@/lib/claims";
 import { cn } from "@/lib/utils";
 import { messageOf } from "@/lib/use-load";
 import { Sources } from "@/components/ask/answer";
@@ -232,11 +232,11 @@ function Wedge({ value, delay }: { value: number; delay: number }) {
   );
 }
 
-/** How strongly the models rate it: the figure, and its wedge. */
+/** How strongly the models rate it: in a word, and as a wedge. */
 function Meter({ value, label, delay = 0 }: { value: number; label: string; delay?: number }) {
   return (
-    <p className="flex items-center gap-2.5 text-sm tabular-nums text-ink-muted md:flex-col md:items-start md:gap-2">
-      {percent(value)} {label}
+    <p className="flex items-center gap-2.5 text-sm text-ink-muted md:flex-col md:items-start md:gap-2">
+      {strength(value)} {label}
       <Wedge value={value} delay={delay} />
     </p>
   );
@@ -247,7 +247,8 @@ function Verdict({ claim }: { claim: Claim }) {
   return (
     <div className="spine gap-y-5" aria-live="polite">
       <div className="max-md:order-last md:pt-2">
-        {claim.confidence !== null && claim.confidence > 0 && <Meter value={claim.confidence} label="confidence" />}
+        {/* The score measures support, so it says nothing about a statement that was contradicted or found nowhere. */}
+        {backed && claim.confidence !== null && <Meter value={claim.confidence} label="support" />}
       </div>
       <div>
         <h2 className="appear font-display text-3xl font-medium">{verdict(claim)}</h2>

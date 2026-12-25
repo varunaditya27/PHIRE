@@ -1,4 +1,4 @@
-import type { Range, Row } from "@/lib/readings";
+import { isOngoing, type Row, short } from "@/lib/readings";
 import { cn } from "@/lib/utils";
 
 interface PlotProps {
@@ -13,14 +13,19 @@ interface PlotProps {
 const DOT =
   "absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-[scale,opacity] duration-(--settle) ease-(--ease-settle)";
 
-function verticalScale(row: Row, range: Range | null) {
-  const values = [...row.readings.flatMap((r) => [r.num, r.low]), range?.lo || null, range?.hi].filter(
-    (v): v is number => v != null,
-  );
+function verticalScale({ readings, range, pressure }: Row) {
+  const values = [
+    ...readings.flatMap((r) => [r.num, r.low]),
+    range?.lo || null,
+    range?.hi,
+    pressure?.high,
+    pressure?.low,
+  ].filter((v): v is number => v != null);
   const min = Math.min(...values);
   const max = Math.max(...values);
-  // Room around the extremes; a lone value sits mid-height.
-  const room = (max - min) * 0.14 || Math.abs(max) * 0.2 || 1;
+  // With no range to give it scale, a small wobble would fill the height and look like a swing.
+  const least = range || pressure ? 0 : Math.abs(max) * 0.3;
+  const room = Math.max((max - min) * 0.14, (least - (max - min)) / 2) || Math.abs(max) * 0.2 || 1;
   const [lo, hi] = [min - room, max + room];
   return (value: number) => 100 - ((value - lo) / (hi - lo)) * 100;
 }
@@ -37,6 +42,13 @@ export function Plot({ row, x, at, open }: PlotProps) {
     if (!first) return null;
     return (
       <div className="absolute inset-0 text-dye">
+        {/* Still current in the latest record, so the line runs on instead of ending where the records do. */}
+        {isOngoing(row) && (
+          <span
+            className="absolute -right-1 top-1/2 h-1 -translate-y-1/2 bg-linear-to-r from-current to-transparent opacity-60"
+            style={{ left: `${x(last.day)}%` }}
+          />
+        )}
         <span
           className="absolute top-1/2 h-1 -translate-y-1/2 bg-current"
           style={{ left: `${x(first.day)}%`, width: `${x(last.day) - x(first.day)}%` }}
@@ -75,14 +87,23 @@ export function Plot({ row, x, at, open }: PlotProps) {
     );
   }
 
-  const y = verticalScale(row, row.range);
+  const y = verticalScale(row);
   const points = dated.filter((r) => r.num !== null);
   const paired = points.some((r) => r.low !== null);
-  const { range } = row;
+  const { range, pressure } = row;
   const floor = range?.lo || null; // "0 - 150" has no lower limit worth drawing
-  /** Whether a limit of the range runs just above a point, where its label would sit. */
-  const crossed = (value: number) =>
-    [floor, range?.hi].some((limit) => limit != null && y(value) - y(limit) > 0 && y(value) - y(limit) < 17);
+  const limits = [range?.hi, floor, pressure?.high, pressure?.low].filter((v): v is number => v != null);
+  /** Whether a limit runs just above a point, where its label would sit. */
+  const crossed = (value: number) => limits.some((l) => y(value) - y(l) > 0 && y(value) - y(l) < 17);
+  // A long history opened up names its ends and extremes; the table under it has the rest.
+  const nums = points.map((r) => r.num!);
+  const named = (r: (typeof points)[number], i: number) =>
+    points.length <= 12 ||
+    i === 0 ||
+    i === points.length - 1 ||
+    i === nums.indexOf(Math.max(...nums)) ||
+    i === nums.indexOf(Math.min(...nums));
+  const since = { left: row.rangeSince === null ? "-0.25rem" : `${x(row.rangeSince)}%` };
 
   return (
     <div
@@ -95,7 +116,7 @@ export function Plot({ row, x, at, open }: PlotProps) {
         <div
           // An open-ended range ("under 100") fades out on the side that has no limit.
           className={cn(
-            "absolute -inset-x-1 border-stain-edge from-stain-soft",
+            "absolute -right-1 border-stain-edge from-stain-soft",
             floor && range.hi !== null
               ? "pooled border-y"
               : range.hi !== null
@@ -103,11 +124,39 @@ export function Plot({ row, x, at, open }: PlotProps) {
                 : "border-b bg-linear-to-t",
           )}
           style={{
+            ...since,
             top: range.hi === null ? "-0.375rem" : `${y(range.hi)}%`,
             bottom: floor ? `${100 - y(floor)}%` : "-0.375rem",
           }}
         />
       )}
+      {/* Blood pressure has a limit for each of its halves: one for the upper dots, one for the lower. */}
+      {pressure && (
+        <>
+          <div
+            className="absolute -right-1 border-t border-stain-edge bg-linear-to-b from-stain-soft"
+            style={{ ...since, top: `${y(pressure.high)}%`, bottom: `${100 - y(pressure.low)}%` }}
+          />
+          <div
+            className="absolute -bottom-1.5 -right-1 border-t border-stain-edge bg-linear-to-b from-stain-soft"
+            style={{ ...since, top: `${y(pressure.low)}%` }}
+          />
+        </>
+      )}
+      {/* Each limit carries its number, so the range is read off the chart and not looked up beside it. */}
+      {limits.map((limit, i) => (
+        <span
+          key={limit}
+          aria-hidden="true"
+          className={cn(
+            "absolute -left-10 w-8 -translate-y-1/2 text-right text-xs tabular-nums text-ink-muted",
+            i > 0 && Math.abs(y(limit) - y(limits[i - 1])) < 18 && !open && "opacity-0",
+          )}
+          style={{ top: `${y(limit)}%` }}
+        >
+          {short(limit)}
+        </span>
+      ))}
       {!paired && points.length > 1 && (
         <svg
           viewBox="0 0 100 100"
@@ -167,7 +216,7 @@ export function Plot({ row, x, at, open }: PlotProps) {
           <span
             className={cn(
               "absolute whitespace-nowrap text-xs tabular-nums transition-opacity duration-(--settle)",
-              open ? "opacity-100 delay-150" : "opacity-0",
+              open && named(r, i) ? "opacity-100 delay-150" : "opacity-0",
               // Two values on one day: the second is labelled beside its point, clear of the line between them.
               points[i - 1]?.day === r.day && r.low === null
                 ? x(r.day) < 12

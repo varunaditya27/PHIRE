@@ -34,7 +34,18 @@ export interface Row {
   unit: string;
   readings: Reading[];
   range: Range | null;
+  /** "< 120/80": an upper limit for each half of a blood pressure. */
+  pressure: Pressure | null;
+  /** The first day the latest range was printed. Before it another range applied, so this one isn't drawn there. */
+  rangeSince: number | null;
   rangeText: string | null;
+  /** The latest range exactly as printed. */
+  printed: string | null;
+}
+
+export interface Pressure {
+  high: number;
+  low: number;
 }
 
 export interface Panel {
@@ -100,13 +111,109 @@ export function describeRange(raw: string | null): string | null {
   return raw.length > 20 || raw.includes(":") ? raw : `Range ${raw}`;
 }
 
+/** "< 120/80 mmHg". Anything less plain than that is only shown as printed. */
+export function parsePressure(text: string | null): Pressure | null {
+  const found = /^\s*<\s*(\d+)\s*\/\s*(\d+)[^\d/]*$/.exec(text ?? "");
+  return found && { high: Number(found[1]), low: Number(found[2]) };
+}
+
+export interface Standing {
+  side: "in" | "above" | "below" | "flagged";
+  words: string;
+}
+
+type Measured = Pick<Reading, "num" | "low" | "rangeText" | "flag">;
+
+/**
+ * Where a result sits against the range printed with it, in words, so nobody has to compare the numbers themselves.
+ * It repeats the report and measures the distance; it never says whether that is good or bad.
+ */
+export function standing(r: Measured, printed: string | null = r.rangeText): Standing | null {
+  const text = r.rangeText ?? printed;
+  const flag = notableFlag(r.flag);
+  const urgent = flag && /critical/i.test(flag) ? `${capital(flag)}, ` : "";
+  const by = (n: number) => figure(Number(n.toFixed(2)));
+
+  const range = parseRange(text);
+  const pressure = parsePressure(text);
+  let side: Standing["side"] | null = null;
+  let words = "";
+  if (range && r.num !== null && r.low === null) {
+    const { lo, hi, closed } = range;
+    side = "in";
+    if (hi !== null && (closed ? r.num > hi : r.num >= hi)) {
+      side = "above";
+      words = r.num === hi ? "At the limit" : `${by(r.num - hi)} above range`;
+    } else if (lo !== null && (closed ? r.num < lo : r.num <= lo)) {
+      side = "below";
+      words = r.num === lo ? "At the limit" : `${by(lo - r.num)} below range`;
+    }
+  } else if (pressure && r.num !== null && r.low !== null) {
+    const over = [
+      [r.num, pressure.high],
+      [r.low, pressure.low],
+    ].filter(([value, limit]) => value >= limit);
+    side = over.length ? "above" : "in";
+    // Two numbers and two limits: say which one it is.
+    words =
+      over.length === 2
+        ? "Both above range"
+        : over.map(([v, l]) => (v === l ? "At the limit" : `${v} is above ${l}`))[0];
+  }
+  if (side === "above" || side === "below") return { side, words: urgent ? urgent + words.toLowerCase() : words };
+  // The lab may flag what its printed range doesn't explain. Its word stands, as its word.
+  if (flag) return { side: "flagged", words: `Flagged ${flag} by the lab` };
+  return side && { side, words: "In range" };
+}
+
+/** The same, for a fact as it comes from the backend. */
+export function standingOf(obs: ObservationRead): Standing | null {
+  if (obs.type === "medication" || obs.type === "condition") return null;
+  const [high, low] = splitReading(obs).main.split("/").map(Number);
+  const num = obs.value_numeric ?? (Number.isFinite(high) ? high : null);
+  return standing({
+    num,
+    low: Number.isFinite(low) ? low : null,
+    rangeText: obs.reference_range,
+    flag: obs.interpretation,
+  });
+}
+
+const latestOf = (row: Row) => row.readings[row.readings.length - 1];
+
 /** The latest result sits outside the lab's printed range, or carries the lab's own flag. Not a verdict of PHIRE's. */
 export function isOutside(row: Row): boolean {
-  const latest = row.readings[row.readings.length - 1];
   if (row.kind === "span") return false;
-  if (notableFlag(latest.flag)) return true;
-  if (!row.range || latest.num === null || latest.low !== null) return false;
-  return latest.num < (row.range.lo ?? -Infinity) || latest.num > (row.range.hi ?? Infinity);
+  const place = standing(latestOf(row), row.printed);
+  return place !== null && place.side !== "in";
+}
+
+/** The page in one sentence: how many of the latest results sit in their range, and which don't. */
+export function overview(panels: Panel[]): { total: number; outside: Row[] } {
+  const judged = panels
+    .flatMap((p) => p.rows)
+    .filter((row) => row.kind !== "span" && standing(latestOf(row), row.printed) !== null);
+  return { total: judged.length, outside: judged.filter(isOutside) };
+}
+
+/** "9 in range, 1 outside", for one record. */
+export function tally(facts: ObservationRead[]): string | null {
+  const sides = contentsOf(facts).map((f) => standingOf(f)?.side);
+  const inside = sides.filter((s) => s === "in").length;
+  const outside = sides.filter((s) => s && s !== "in").length;
+  if (!inside && !outside) return null;
+  if (!outside) return inside === 1 ? "In range" : `All ${inside} in range`;
+  return inside
+    ? `${inside} in range, ${outside} outside`
+    : outside === 1
+      ? "Outside range"
+      : `All ${outside} outside range`;
+}
+
+/** A medicine or condition the latest record still speaks of as current. */
+export function isOngoing(row: Row): boolean {
+  const status = latestOf(row).flag ?? "";
+  return /^(active|continu\w*|ongoing|current|started|taking|chronic)\b/i.test(status.trim());
 }
 
 /** Other records' values for the same day, when they disagree with the one shown. */
@@ -190,7 +297,18 @@ export function buildPanels(observations: ObservationRead[], documents: Document
     const key = `${obs.type}:${name.toLowerCase()}:${unit}`;
     const entry = rows.get(key) ?? {
       panel: panelFor(obs),
-      row: { key, name, kind: "text", unit: "", readings: [], range: null, rangeText: null },
+      row: {
+        key,
+        name,
+        kind: "text",
+        unit: "",
+        readings: [],
+        range: null,
+        pressure: null,
+        rangeSince: null,
+        rangeText: null,
+        printed: null,
+      },
     };
     entry.row.readings.push(reading);
     if (obs.unit) entry.row.unit = obs.unit;
@@ -230,7 +348,11 @@ export function buildPanels(observations: ObservationRead[], documents: Document
     row.kind = isSpan ? "span" : row.readings.some((r) => r.num !== null) ? "number" : "text";
     const printed = row.readings.findLast((r) => r.rangeText)?.rangeText ?? null;
     row.range = row.kind === "number" ? parseRange(printed) : null;
+    row.pressure = row.readings.some((r) => r.low !== null) ? parsePressure(printed) : null;
+    row.printed = printed;
     row.rangeText = describeRange(printed);
+    const other = row.readings.findLastIndex((r) => r.rangeText && describeRange(r.rangeText) !== row.rangeText);
+    row.rangeSince = other < 0 ? null : (row.readings.slice(other + 1).find((r) => r.rangeText)?.day ?? null);
     panels.set(panel, [...(panels.get(panel) ?? []), row]);
   }
   return PANEL_ORDER.filter((name) => panels.has(name)).map((name) => ({
@@ -249,20 +371,25 @@ function movement(row: Row): number {
   return values.length > 1 && values[0] ? Math.abs((values[values.length - 1] - values[0]) / values[0]) : 0;
 }
 
-/** How far the latest reading moved from the first one, or null when there is nothing to compare. */
-export function changeSince(row: Row): { delta: string; since: string } | null {
+/** How the latest reading compares with the first, in words: "Down 77 since Aug 2024". Null with nothing to compare. */
+export function changeSince(row: Row): { change: string; since: string } | null {
   const numeric = row.readings.filter((r) => r.num !== null && r.date);
   if (row.kind !== "number" || numeric.length < 2) return null;
   const [first, last] = [numeric[0], numeric[numeric.length - 1]];
   if (first.date === last.date) return null;
   const decimals = Math.min(2, Math.max(...numeric.map((r) => String(r.num).split(".")[1]?.length ?? 0)));
-  const part = (a: number, b: number) => {
-    const d = Number((b - a).toFixed(decimals));
-    return d > 0 ? `+${figure(d)}` : d < 0 ? `−${figure(-d)}` : "0";
-  };
-  const high = part(first.num!, last.num!);
-  const delta = first.low !== null && last.low !== null ? `${high}/${part(first.low, last.low)}` : high;
-  return { delta: /^0(\/0)?$/.test(delta) ? "No change" : delta, since: first.date };
+  const moved = (a: number, b: number) => Number((b - a).toFixed(decimals));
+  const parts = [moved(first.num!, last.num!)];
+  if (first.low !== null && last.low !== null) parts.push(moved(first.low, last.low));
+  const size = parts.map((d) => figure(Math.abs(d))).join("/");
+  const change = parts.every((d) => d === 0)
+    ? "No change"
+    : parts.every((d) => d <= 0)
+      ? `Down ${size}`
+      : parts.every((d) => d >= 0)
+        ? `Up ${size}`
+        : parts.map((d) => (d > 0 ? `+${figure(d)}` : d < 0 ? `−${figure(-d)}` : "0")).join("/"); // one half up, one down
+  return { change, since: first.date };
 }
 
 /** What a record put on the timeline: "14 results, 2 medications". */
@@ -299,6 +426,11 @@ export function notableFlag(flag: string | null): string | null {
 
 /** Where a result sits against its own printed range: 0 at the lower limit, 1 at the upper. Null when there is no range to say. */
 export function againstRange(obs: ObservationRead): number | null {
+  const pressure = parsePressure(obs.reference_range);
+  const halves = splitReading(obs).main.split("/").map(Number);
+  // Whichever half of a blood pressure comes nearer its limit, or goes further past it.
+  if (pressure && halves.length === 2 && halves.every(Number.isFinite))
+    return Math.min(1.55, Math.max(halves[0] / pressure.high, halves[1] / pressure.low));
   const range = parseRange(obs.reference_range);
   const value = Number.parseFloat(splitReading(obs).main);
   if (!range || !Number.isFinite(value) || !/^\d+(\.\d+)?$/.test(splitReading(obs).main)) return null;
@@ -306,6 +438,10 @@ export function againstRange(obs: ObservationRead): number | null {
   const hi = range.hi ?? lo * 2;
   return hi > lo ? Math.min(1.55, Math.max(-0.55, (value - lo) / (hi - lo))) : null;
 }
+
+/** A limit short enough for the edge of a chart: "100", "5.6", "450k". */
+export const short = (n: number) =>
+  n >= 10_000 ? n.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 }).toLowerCase() : figure(n);
 
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

@@ -4,11 +4,11 @@ import { ChevronDown, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { DocumentRead, ObservationRead, ProgressEvent } from "@/lib/api";
 import { formatDay, formatStamp } from "@/lib/dates";
-import { capital, contentsOf, describeContents, describeRange, notableFlag, splitReading } from "@/lib/readings";
+import { capital, contentsOf, describeContents, describeRange, splitReading, standingOf } from "@/lib/readings";
 import { DOCUMENT_STAGES, toSteps } from "@/lib/stages";
 import { cn } from "@/lib/utils";
 import { WorkingMark } from "@/components/brand";
-import { Tick } from "@/components/ui";
+import { Outside, Tick } from "@/components/ui";
 import { Contact } from "./contact";
 import { DateForm } from "./date-form";
 
@@ -55,7 +55,7 @@ function Contents({ facts }: { facts: ObservationRead[] }) {
       <tbody>
         {contentsOf(facts).map((fact) => {
           const { main, unit } = splitReading(fact);
-          const flag = notableFlag(fact.interpretation ?? (fact.value ? fact.status : null));
+          const place = standingOf(fact);
           const range = describeRange(fact.reference_range);
           return (
             <tr key={fact.id} className="border-t border-line first:border-0">
@@ -65,7 +65,7 @@ function Contents({ facts }: { facts: ObservationRead[] }) {
                   <span>
                     {capital(main)} {unit}
                   </span>
-                  {flag && <span className="text-ink-muted">{capital(flag)}</span>}
+                  {place && place.side !== "in" && <Outside place={place} />}
                 </div>
                 {range && <span className="block text-xs text-ink-muted md:hidden">{range}</span>}
               </td>
