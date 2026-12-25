@@ -27,22 +27,31 @@ opening, so whatever the mark sits on shows through it.
 
 - Keep clear space of one stem-to-nucleus width (a third of the mark's height) on every side.
 - The lockup is never narrower than 72px. Below that, use the mark.
-- Red `#b02213` on blue paper or white, `#ff9d86` on Prussian blue, or one colour in ink. Don't otherwise recolour, outline, rotate or stretch it, or put it on a photo or a gradient.
+- Red `#b02213` on paper or white, `#ffb3a0` on a print, or one colour in ink. Don't otherwise recolour, outline, rotate or stretch it, or lay it over a plate's vessels.
 - The nucleus may move: it drifts while PHIRE is working, and once around on hover. Nothing else in the mark moves.
 
 ## Colour and type
 
 | | |
 |---|---|
-| Paper `#c7dce9` | The page, in the light theme |
-| Prussian `#0c3859` | The page, in the dark theme |
-| Ink `#0b2b47` | The person and the interface |
-| Dye `#1a5e92` | Medications and conditions |
-| Light `#f1f7fa` | Evidence: a printed range, a cited sentence, a matched word |
-| Mark `#b02213`, `#ff9d86` on Prussian | Points at a record, or at something that needs you. Always small |
+| Paper `#e3edf2` | The page |
+| Print `#0b3a66`, pooled to `#052341`, thinned to `#1a68a4` | What PHIRE has drawn from the record. Always with its texture, never as a flat panel |
+| Exposed `#9fd3ee` | Evidence in a print: the limit of a range |
+| Ink `#08243d` | Text and controls |
+| Mark `#b02213`, `#ffb3a0` on a print | Points at a record, or at something that needs you. Always small |
 
 Ysabeau Office for titles, questions and figures; Atkinson Hyperlegible Next for everything else. Both are open (OFL) and
 bundled in `frontend/app/fonts/`.
+
+## Plates
+
+Four specimens in `frontend/public/print/`: heart (Timeline and the cover), lungs (Ask), kidney (Records), retina (Evidence).
+`docs/brand/make/plates.py` grows them: branches compete for space inside an organ's outline, coarse to fine, then the result is
+rendered as a photogram, soft where the specimen lifted off the paper. `textures.py` makes the emulsion, paper and brushed edges.
+
+- Show part of a plate, large, running off the page. A small whole one is an icon, and these aren't icons.
+- Keep text off the vessels.
+- They set a mood. Never use one to say something about a person's organ.
 
 ## Voice
 

@@ -101,12 +101,14 @@ phire/
 │   │
 │   ├── components/
 │   │   ├── brand.tsx               # Lockup and the working mark
+│   │   ├── door.tsx                # The cover, once per tab
+│   │   ├── print.tsx               # The cyanotype plates behind each page
 │   │   ├── shell.tsx               # Header, phone tab bar, service notice, page band and body
 │   │   ├── ui.tsx                  # Button, Problem, Confirm, Choice, Tick
 │   │   ├── steps.tsx               # Live SSE stage list
 │   │   ├── timeline/               # timeline (axis, crosshair), row, plot, use-span
 │   │   ├── ask/                    # ask (conversation), answer (numbered sentences and sources)
-│   │   ├── records/                # records (upload, delete), record (row), date-form
+│   │   ├── records/                # records (upload, delete), record (row), contact (strip), date-form
 │   │   └── evidence/               # evidence (search and statement check)
 │   │
 │   ├── lib/
@@ -120,7 +122,8 @@ phire/
 │   │   ├── use-load.ts             # Load-once hook with retry
 │   │   └── utils.ts                # clsx + tailwind-merge
 │   │
-│   └── public/brand/               # Logo files and app icons (see docs/BRAND.md)
+│   ├── public/brand/               # Logo files and app icons (see docs/BRAND.md)
+│   └── public/print/               # Plates, emulsion, paper and brushed edges (made by docs/brand/make/)
 │
 ├── ml/                              # VARUN OWNS — see ml/README.md
 │   ├── README.md                    # Architecture, quick start, model choices, feature status

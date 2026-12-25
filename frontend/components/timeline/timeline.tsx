@@ -23,13 +23,13 @@ export function Timeline() {
       <Band title="Timeline">{!data && !error && <div className="h-11" />}</Band>
       {/* Holds the axis's place, so nothing moves when it arrives. */}
       {!data && !error && (
-        <div className="bg-ground">
+        <div className="print emulsion">
           <div className="gutter">
             <div className="h-[5.25rem] border-y border-line-strong md:h-[4.125rem]" />
           </div>
         </div>
       )}
-      <Body className="pt-8">
+      <Body className={error ? "pt-8" : undefined}>
         {error ? (
           <Problem message={error} action="Try again" onAction={retry} />
         ) : data ? (
@@ -53,10 +53,13 @@ function Empty({ waiting }: { waiting: boolean }) {
     [96, 74],
   ];
   return (
-    <div className="indent group/empty py-6">
-      <div aria-hidden="true" className="relative h-40 overflow-hidden md:h-52">
-        <div className="absolute inset-x-0 bottom-0 top-1/2 border-t border-stain-edge bg-linear-to-b from-stain-soft" />
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sketch absolute inset-0 size-full">
+    <div className="indent group/empty pb-6">
+      <div aria-hidden="true" className="print relative h-56 md:h-80">
+        <div className="brushed absolute -inset-x-5 inset-y-0">
+          <div className="strip absolute inset-0" />
+        </div>
+        <div className="absolute inset-x-0 bottom-[22%] top-1/2 border-t border-stain-edge bg-linear-to-b from-stain-soft" />
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sketch absolute inset-0 h-[88%] w-full">
           <polyline
             points={points.map((p) => p.join(",")).join(" ")}
             fill="none"
@@ -71,7 +74,7 @@ function Empty({ waiting }: { waiting: boolean }) {
               "absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-ink bg-ground",
               i > 0 && "sketch-dot",
             )}
-            style={{ left: `${left}%`, top: `${top}%`, "--i": i } as React.CSSProperties}
+            style={{ left: `${left}%`, top: `${top * 0.88}%`, "--i": i } as React.CSSProperties}
           />
         ))}
       </div>
@@ -93,11 +96,18 @@ function Empty({ waiting }: { waiting: boolean }) {
 function Skeleton() {
   return (
     <div role="status" aria-label="Loading your timeline" className="late">
-      <div className="breathe pt-12">
+      <div className="relative pt-12">
+        <div className="track absolute inset-0 max-md:hidden">
+          <div className="print brushed relative -mx-5 h-full [grid-area:plot]">
+            <div className="strip absolute inset-0" />
+          </div>
+        </div>
         {[70, 52, 60, 44, 66].map((width, i) => (
-          <div key={i} className="track h-[4.75rem] items-center border-t border-line">
+          <div key={i} className="track relative h-[4.75rem] items-center border-t border-line">
             <span className="h-3 rounded-sm bg-line [grid-area:name]" style={{ width: `${width}%` }} />
-            <span className="h-px bg-line-strong [grid-area:plot]" />
+            <span className="print h-px [grid-area:plot] max-md:h-14">
+              <span className="breathe block h-px bg-line-strong" />
+            </span>
             <span className="h-6 w-16 rounded-sm bg-line [grid-area:value]" />
           </div>
         ))}
@@ -183,7 +193,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
               type="button"
               aria-pressed={onlyOutside}
               onClick={() => setOnlyOutside(!onlyOutside)}
-              className="press h-11 rounded border border-line-strong px-4 text-sm text-ink-muted max-md:px-3 hover:text-ink aria-pressed:bg-ink aria-pressed:text-ground"
+              className="press h-11 rounded border border-line-strong bg-ground/55 px-4 text-sm text-ink-muted max-md:px-3 hover:text-ink aria-pressed:bg-ink aria-pressed:text-ground"
             >
               {outside.size} outside range
             </button>
@@ -198,7 +208,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
 
       {/* The axis stays in view: every row below is read against it. */}
       <ViewTransition enter="axis" exit="page" default="none">
-        <div data-axis className="sticky top-0 z-20 bg-ground text-ink md:top-16">
+        <div data-axis className="print emulsion sticky top-0 z-20 md:top-16">
           <div className="gutter">
             <div className="track items-start border-y border-line-strong pt-3 text-xs">
               <p className="truncate [grid-area:name]">
@@ -284,14 +294,21 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
             if ((e.nativeEvent as PointerEvent).pointerType !== "mouse") follow(e.clientX, true);
           }}
         >
-          <div aria-hidden="true" className="track pointer-events-none absolute inset-0 max-md:hidden">
-            <div className="relative h-full overflow-hidden [grid-area:plot]">
+          {/* The chart is one long print, hanging from the ruler. */}
+          <div
+            aria-hidden="true"
+            className="track pointer-events-none absolute inset-x-0 -bottom-8 top-0 max-md:hidden"
+          >
+            <div className="print relative h-full [grid-area:plot]">
+              <div className={cn("brushed absolute -inset-x-5 inset-y-0", intro && "unroll")}>
+                <div className="strip absolute inset-0" />
+              </div>
               {years.map((day) => (
-                <span key={day} className="absolute inset-y-0 w-px bg-line" style={{ left: `${x(day)}%` }} />
+                <span key={day} className="absolute bottom-9 top-0 w-px bg-line" style={{ left: `${x(day)}%` }} />
               ))}
               {at && (
                 <span
-                  className="absolute inset-y-0 z-10 w-px bg-ink/50 transition-[left] duration-(--quick) ease-out"
+                  className="absolute bottom-9 top-0 z-10 w-px bg-ink/50 transition-[left] duration-(--quick) ease-out"
                   style={{ left: `${x(toDay(at))}%` }}
                 />
               )}

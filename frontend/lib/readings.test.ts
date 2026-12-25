@@ -4,6 +4,7 @@ import type { Claim, ObservationRead } from "@/lib/api";
 import { segmentAnswer } from "@/lib/claims";
 import { ticksBetween, toDay } from "@/lib/dates";
 import {
+  againstRange,
   alsoReported,
   buildPanels,
   changeSince,
@@ -155,4 +156,16 @@ test("an axis has a readable number of ticks at any length", () => {
     const { length } = ticksBetween(toDay("2026-01-01") - 6, toDay(to) + 6);
     assert.ok(length >= 2 && length <= 14, `${to}: ${length}`);
   }
+});
+
+test("a result is placed against its own printed range, and only when it has one", () => {
+  const at = (value: string, range: string | null) =>
+    againstRange(lab("Glucose", value, Number.parseFloat(value), { reference_range: range }));
+  assert.equal(at("85", "70 - 100"), 0.5);
+  assert.equal(at("50", "< 100"), 0.5);
+  assert.equal(at("40", "> 40"), 0);
+  assert.equal(at("900", "70 - 100"), 1.55);
+  assert.equal(at("85", null), null);
+  assert.equal(at("124/79", "< 120"), null);
+  assert.equal(at("Negative", "70 - 100"), null);
 });

@@ -1,67 +1,107 @@
 @import "tailwindcss";
 
-/* Colour comes from Prussian blue: the pigment of cyanotype prints, and the stain a pathologist uses to find iron.
-   Light is blue paper, dark is the print made on it. Blue does everything; a range or a citation is where the paper
-   shows light. The one warm colour is small and points at a record, or at something that needs you.
-   See DESIGN.md section 05. */
+/* Colour comes from the cyanotype: Prussian blue brushed onto cotton paper and printed by light. The page is the paper.
+   Whatever PHIRE draws is a print on it: deep blue, with the evidence left as light. Inside `.print` every token
+   turns over, so the same component works on either. The one warm colour is small and points at a record, or at
+   something that needs you. See DESIGN.md section 05. */
 :root {
-  --ground: #c7dce9;
-  --surface: #f6fafc;
-  --line: #a6c5d7;
-  --line-strong: #7a9fb6;
-  --line-sheet: #d0dfe8;
+  --ground: #e3edf2;
+  --surface: #fcfdfd;
+  --line: rgb(62 118 154 / 0.26);
+  --line-strong: #7ea5bd;
 
-  --ink: #0b2b47;
-  --ink-muted: #35566f;
-  --ink-faint: #4d7390;
+  --ink: #08243d;
+  --ink-muted: #3f5e75;
+  --ink-faint: #587a90;
 
-  --solid: #0b2b47;
-  --solid-hover: #1c4a70;
+  --solid: #0a3459;
+  --solid-hover: #0f4f82;
   --solid-ink: #f6fafc;
 
-  --dye: #1a5e92;
+  --dye: #12609b;
 
-  --stain: #0d4f84;
-  --stain-line: #3c84b3;
-  --stain-soft: #f1f7fa;
-  --stain-edge: #7ca6be;
-  --stain-sheet: #d8e7ef;
+  --stain: #0b4f88;
+  --stain-line: #2f7fb4;
+  --stain-soft: #b9d9ea;
+  --stain-edge: #6ba6c6;
 
   --mark: #b02213;
 
-  --shade: rgb(11 43 71 / 0.45);
+  /* The print: its body, where the emulsion pooled, and where it ran thin. */
+  --print: #0b3a66;
+  --print-deep: #052341;
+  --print-thin: #1a68a4;
+
+  --wedge-0: #bfdcea;
+  --wedge-1: #9fcbe1;
+  --wedge-2: #7fbad9;
+  --wedge-3: #5fa9d0;
+  --wedge-4: #4792c0;
+  --wedge-5: #2f7baf;
+  --wedge-6: #17649f;
+  --wedge-7: #114e80;
+  --wedge-8: #0b3960;
+  --wedge-9: #052341;
+
+  --grain: url("/print/paper.webp") 0 0 / 320px;
+  --shade: rgb(5 30 54 / 0.5);
+  --lift: 0 1px 2px rgb(5 35 65 / 0.18), 0 24px 40px -22px rgb(5 35 65 / 0.55);
 
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --ground: #0c3859;
-  --surface: #14476c;
-  --line: #25567a;
-  --line-strong: #4f85a8;
-  --line-sheet: #2f6589;
+  --ground: #071d33;
+  --surface: #0e3050;
+  --line: rgb(120 178 214 / 0.2);
 
-  --ink: #e9f3f7;
-  --ink-muted: #a6c8db;
-  --ink-faint: #7ba6c2;
+  --wedge-0: #123c5e;
+  --wedge-1: #164c76;
+  --wedge-2: #1b5d8e;
+  --wedge-3: #1f6da6;
+  --wedge-4: #3986b9;
+  --wedge-5: #539ecb;
+  --wedge-6: #6db7de;
+  --wedge-7: #98cce7;
+  --wedge-8: #c2e1f1;
+  --wedge-9: #edf6fa;
 
-  --solid: #e9f3f7;
-  --solid-hover: #ffffff;
-  --solid-ink: #0c3859;
-
-  --dye: #86c1e4;
-
-  --stain: #a9d8f0;
-  --stain-line: #6fb3d8;
-  --stain-soft: #1e5b86;
-  --stain-edge: #4f8fb6;
-  --stain-sheet: #24679a;
-
-  --mark: #ff9d86;
-
-  --shade: rgb(3 21 36 / 0.6);
+  --grain: url("/print/emulsion.webp") 50% 0 / 1900px fixed;
+  --shade: rgb(1 10 20 / 0.65);
+  --lift: 0 1px 2px rgb(0 8 18 / 0.5), 0 24px 40px -18px rgb(0 8 18 / 0.8);
 
   color-scheme: dark;
+}
+
+[data-theme="dark"],
+.print {
+  --line-strong: #5d9bc3;
+
+  --ink: #edf6fa;
+  --ink-muted: #b0d0e2;
+  --ink-faint: #9dc4db;
+
+  --solid: #edf6fa;
+  --solid-hover: #ffffff;
+  --solid-ink: #0a3459;
+
+  --dye: #8fd0f0;
+
+  --stain: #b5dff5;
+  --stain-line: #74bbe2;
+  --stain-soft: #1d5b8a;
+  --stain-edge: #9fd3ee;
+
+  --mark: #ffb3a0;
+}
+
+.print {
+  --ground: var(--print);
+  --surface: #1b629a;
+  --line: rgb(150 205 236 / 0.24);
+  --stain-soft: #3b86ba;
+
+  color: var(--ink);
 }
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -131,7 +171,7 @@
   }
 
   body {
-    background: var(--ground);
+    background: var(--grain) var(--ground);
     color: var(--ink);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
@@ -237,28 +277,98 @@
   }
 }
 
-/* The header and the page are one sheet. Once the page has moved under it, the header gets a hem. */
-@utility hem {
-  &::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 1px;
-    background: var(--line-strong);
-    opacity: 0;
-  }
-  @supports (animation-timeline: scroll()) {
-    html:not(:has([data-axis])) &::after {
-      animation: hem linear both;
-      animation-timeline: scroll(root);
-      animation-range: 40px 90px;
+/* Emulsion, brushed on by hand: long passes of the brush, darker where it pooled. */
+@utility emulsion {
+  background:
+    url("/print/emulsion.webp") 50% 0 / 1400px,
+    linear-gradient(90deg, var(--print-deep), var(--print) 46%);
+}
+
+/* The page's own paper, for something that has to cover what scrolls beneath it. */
+@utility paper {
+  background: var(--grain) var(--ground);
+}
+
+/* The print at the top of a page. Light falls from the upper right, where its plate lies. */
+@utility exposure {
+  background:
+    url("/print/emulsion.webp") 50% 0 / 1400px,
+    radial-gradient(48rem 17rem at 92% 0, var(--print-thin), transparent 78%),
+    radial-gradient(30rem 12rem at 0 34%, color-mix(in srgb, var(--print-thin) 60%, transparent), transparent 74%),
+    linear-gradient(90deg, var(--print-deep), var(--print) 46%);
+}
+
+/* A strip of print running down the page, thin in the middle and pooled along its edges. */
+@utility strip {
+  background:
+    url("/print/emulsion.webp") 50% 0 / 1400px,
+    linear-gradient(90deg, var(--print-deep), transparent 9% 91%, var(--print-deep)),
+    linear-gradient(90deg, var(--print), color-mix(in srgb, var(--print-thin) 62%, var(--print)) 58%, var(--print));
+  mask:
+    url("/print/edge-left.webp") 0 0 / 22px 1200px repeat-y,
+    linear-gradient(#000 0 0) 50% 0 / calc(100% - 43px) 100% no-repeat,
+    url("/print/edge-right.webp") 100% 0 / 22px 1200px repeat-y;
+}
+
+/* On a phone each chart is its own strip, printed from one side of the screen to the other. */
+@utility strip-phone {
+  @media (width < 48rem) {
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 -1.25rem;
+      background:
+        url("/print/emulsion.webp") 50% 0 / 1400px,
+        linear-gradient(
+          90deg,
+          var(--print-deep),
+          var(--print) 22%,
+          color-mix(in srgb, var(--print-thin) 62%, var(--print)) 62%,
+          var(--print)
+        );
     }
   }
 }
-@keyframes hem {
-  to {
-    opacity: 1;
+
+/* The strip is let down from the ruler. */
+@utility unroll {
+  animation: unroll 1300ms var(--ease-travel) backwards;
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100%);
   }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Ends where the brush was lifted. */
+@utility brushed {
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 47px) no-repeat,
+    url("/print/edge-bottom.webp") 50% 100% / 1600px 48px repeat-x;
+}
+
+/* A specimen laid on the paper while it was exposed. */
+@utility plate {
+  position: absolute;
+  aspect-ratio: 1;
+  background: 50% / contain no-repeat;
+  animation: expose 1500ms var(--ease-out) backwards;
+}
+@keyframes expose {
+  from {
+    opacity: 0;
+    filter: blur(18px);
+  }
+}
+
+/* A white slip laid over the print. */
+@utility slip {
+  background: var(--surface);
+  border-radius: 3px;
+  box-shadow: var(--lift);
 }
 
 /* A page name. The current one carries the same red mark a record leaves on the time axis. */
@@ -318,8 +428,8 @@
   }
 }
 
-/* A list row whose highlight reaches past the text on both sides, so nothing sits against its edge. */
-@utility bleed {
+/* A row under the hand: the light catches it from edge to edge. */
+@utility lane {
   position: relative;
   isolation: isolate;
 
@@ -328,20 +438,12 @@
     position: absolute;
     inset: 0 -1rem;
     z-index: -1;
-    background: var(--surface);
-    border-radius: 4px;
+    background: rgb(96 166 208 / 0.16);
+    border-radius: 3px;
     opacity: 0;
     transition: opacity var(--settle);
   }
-  &:hover::before {
-    opacity: 0.38;
-  }
-  /* An opened row is a white sheet, so its ranges turn from light to blue. */
-  &[data-open="true"] {
-    --stain-soft: var(--stain-sheet);
-    --line: var(--line-sheet);
-  }
-  &[data-open="true"]::before {
+  &:not([data-open="true"]):hover::before {
     opacity: 1;
   }
 }
@@ -641,8 +743,14 @@ dialog {
   animation-duration: var(--travel);
   animation-timing-function: var(--ease-travel);
 }
+/* The page names stay put, above the print that changes beneath them. */
+::view-transition-old(header) {
+  display: none;
+}
+::view-transition-new(header) {
+  animation: none;
+}
 ::view-transition-group(.band) {
-  background: var(--ground);
   overflow: clip;
 }
 /* What leaves goes quickly; what arrives waits for it, so two titles are never read at once. */
@@ -666,7 +774,7 @@ dialog {
   animation-duration: var(--quick);
 }
 ::view-transition-group(.axis) {
-  background: var(--ground);
+  background: var(--print);
 }
 ::view-transition-new(.axis),
 ::view-transition-new(.page) {
@@ -708,5 +816,47 @@ html[data-staining]::view-transition-new(root) {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* Opening PHIRE. The coated paper is still the yellow-green of unexposed iron salts; water runs down it and the blue comes up.
+   Opening the record folds the sheet up until only the header is left. */
+.door {
+  transition: clip-path 1100ms var(--ease-travel);
+  clip-path: inset(0);
+}
+html[data-opened] .door:not([data-lifting]) {
+  display: none;
+}
+.door[data-lifting] {
+  pointer-events: none;
+  clip-path: inset(0 0 calc(100% - 17rem));
+}
+.door > * {
+  transition: opacity 420ms;
+}
+.door[data-lifting] > .door-words {
+  opacity: 0;
+}
+.unrinsed {
+  background:
+    url("/print/paper.webp") 0 0 / 320px,
+    linear-gradient(100deg, #aab286, #ced1a6 60%, #d9dab6);
+  mask: linear-gradient(transparent 0 38%, #0006 46%, #000 62%) 0 0 / 100% 270% no-repeat;
+  mask-position: 0 0;
+  animation: rinse 2300ms cubic-bezier(0.5, 0.05, 0.3, 1) 450ms backwards;
+}
+@keyframes rinse {
+  from {
+    mask-position: 0 100%;
+  }
+}
+.door-words > * {
+  animation: surface 900ms var(--ease-out) calc(1500ms + var(--i, 0) * 140ms) backwards;
+}
+@keyframes surface {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }

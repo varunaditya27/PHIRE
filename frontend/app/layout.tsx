@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";
+import { DOOR_SCRIPT } from "@/components/door";
 import { Shell } from "@/components/shell";
 import "./globals.css";
 
@@ -17,17 +18,13 @@ export const metadata: Metadata = {
   description: "Your health record on one timeline. Every answer with its source.",
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#c7dce9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c3859" },
-  ],
-};
+export const viewport: Viewport = { themeColor: "#0b3a66" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${ysabeau.variable} ${atkinson.variable}`} suppressHydrationWarning>
       <body className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: DOOR_SCRIPT }} />
         <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange>
           <Shell>{children}</Shell>
         </ThemeProvider>

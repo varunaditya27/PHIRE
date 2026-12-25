@@ -561,7 +561,9 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 - **Records** (was Documents): what each record contributed, several uploads at once, drop anywhere, retry for failed records. Citations link here.
 - **Evidence** (was Search): matched words are marked; five more results at a time.
 - Navigation moved from a sidebar to the header, where the page names are set at display size and double as the title; to a bottom bar on phones. They are centred, with each page's controls under them. Every page shares three columns: when, what, where it comes from. A notice names any local service that is down.
-- Colour: one pigment, Prussian blue. Light is blue paper, dark is the cyanotype made on it. A pale wash marks evidence; one warm colour, always small, points at a record or at something that needs the person.
+- Visual identity: a cyanotype. The page is paper; the header and the timeline's chart are hand-brushed prints on it, with a lab's range as the part the light reached; details are white slips laid on top. Each page has its own plate (heart, lungs, kidney, retina), grown by `docs/brand/make/plates.py`. One warm colour, always small.
+- A cover, once per tab, that develops from unexposed paper to blue and folds up into the header. No password: the backend has no accounts.
+- Records show a contact strip: one dot per result against its own printed range. Evidence scores are shown on a step wedge.
 - Interface text cut and rewritten in plain words throughout.
 
 - Timeline: an "outside range" filter; when two records disagree about a day, both values are named; the same test in two units is kept on two rows.
@@ -570,7 +572,7 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 **Fixed**
 - Backend error messages were shown wrapped in quotation marks; a stopped backend read "Failed to fetch".
 - The first click on the theme switch did nothing when the system theme was dark.
-- All ESLint errors. An axe audit reports no violations on any page, in both themes, at 1440px and 390px. Checked in Chrome, Firefox and the Safari engine.
+- All ESLint errors. An axe audit reports no violations on any page, in both themes, at 1440px and 390px, and contrast over imagery was measured from the rendered pixels. Checked in Chrome, Firefox and the Safari engine.
 
 **Removed**
 - `recharts` and `framer-motion` (unused); create-next-app leftovers. Fonts are now committed, so the build no longer contacts Google Fonts.

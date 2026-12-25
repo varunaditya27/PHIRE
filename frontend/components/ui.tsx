@@ -114,7 +114,7 @@ export function Confirm({
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="w-[min(27rem,calc(100vw-2.5rem))] rounded bg-surface text-ink"
+      className="w-[min(27rem,calc(100vw-2.5rem))] slip text-ink"
     >
       <div className="p-6">
         <h2 id={titleId} className="font-display text-xl font-semibold wrap-anywhere">
@@ -150,7 +150,7 @@ export function Choice<T extends string>({
   const index = options.findIndex((o) => o.value === value);
   return (
     <fieldset
-      className="relative grid h-11 rounded border border-line-strong p-1 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
+      className="relative grid h-11 rounded border border-line-strong bg-ground/55 max-md:bg-ground/85 p-1 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       <legend className="sr-only">{label}</legend>

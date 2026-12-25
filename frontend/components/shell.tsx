@@ -8,12 +8,14 @@ import { useTheme } from "next-themes";
 import { api, HealthStatus } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Lockup } from "@/components/brand";
+import { Door } from "@/components/door";
+import { Exposure, type Plate } from "@/components/print";
 
-const PAGES = [
-  { name: "Timeline", href: "/", icon: ChartSpline },
-  { name: "Ask", href: "/chat", icon: MessageCircleQuestion },
-  { name: "Records", href: "/documents", icon: FileText },
-  { name: "Evidence", href: "/search", icon: ScanSearch },
+const PAGES: { name: string; href: string; icon: typeof FileText; plate: Plate }[] = [
+  { name: "Timeline", href: "/", icon: ChartSpline, plate: "heart" },
+  { name: "Ask", href: "/chat", icon: MessageCircleQuestion, plate: "lungs" },
+  { name: "Records", href: "/documents", icon: FileText, plate: "kidney" },
+  { name: "Evidence", href: "/search", icon: ScanSearch, plate: "eye" },
 ];
 
 export const DISCLAIMER = "Not a medical device. Not for diagnosis or emergencies.";
@@ -43,7 +45,7 @@ function ThemeSwitch() {
       type="button"
       onClick={swap}
       aria-label="Switch between light and dark"
-      className="press relative -mr-2.5 grid size-11 place-items-center overflow-hidden rounded text-ink-muted hover:text-ink"
+      className="press relative -mr-2.5 grid size-11 place-items-center overflow-hidden rounded-full bg-(--print)/70 text-ink"
     >
       <Sun
         strokeWidth={1.75}
@@ -134,87 +136,112 @@ function PageNames({ active }: { active: number }) {
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const active = PAGES.findIndex((p) => p.href === pathname);
+  const header = useRef<HTMLElement>(null);
+
+  // At the top of a page the header is clear, and the page's own print shows through it. Once that has gone, it needs its own.
+  useEffect(() => {
+    const check = () => header.current?.toggleAttribute("data-covering", window.scrollY > 48);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-      <a
-        href="#content"
-        className="fixed left-4 top-2 z-50 -translate-y-16 rounded bg-ink px-4 py-2 text-sm text-ground transition-transform focus:translate-y-0"
-      >
-        Skip to content
-      </a>
+    <>
+      <Door />
+      <div id="page" className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+        <a
+          href="#content"
+          className="fixed left-4 top-2 z-50 -translate-y-16 rounded bg-ink px-4 py-2 text-sm text-ground transition-transform focus:translate-y-0"
+        >
+          Skip to content
+        </a>
 
-      <ServiceNotice />
+        <ServiceNotice />
 
-      {/* 40px of air at the top of the page, which scrolls away and leaves the 64px row in place. */}
-      <header className="hem z-30 bg-ground md:sticky md:-top-10 md:pt-10">
-        <div className="gutter flex h-14 items-center justify-between md:grid md:h-16 md:grid-cols-[1fr_auto_1fr]">
-          {/* The two are nudged onto one baseline. */}
-          <Link href="/" className="group w-fit md:translate-y-[1.1px]">
-            <Lockup className="h-7" />
-          </Link>
-          <PageNames active={active} />
-          <div className="justify-self-end">
-            <ThemeSwitch />
-          </div>
-        </div>
-      </header>
-
-      <main id="content" className="flex flex-1 flex-col">
-        {children}
-      </main>
-
-      <nav
-        aria-label="Pages"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] text-ink md:hidden"
-      >
-        <div className="relative grid h-16 grid-cols-4">
+        {/* 40px of air at the top of the page, which scrolls away and leaves the 64px row in place. */}
+        <header
+          ref={header}
+          className="print group/header relative z-30 md:sticky md:-top-10 md:pt-10"
+          style={{ viewTransitionName: "header" }}
+        >
           <span
             aria-hidden="true"
-            className="absolute -top-px left-0 grid w-1/4 justify-center transition-[translate] duration-(--travel) ease-(--ease-travel)"
-            style={{ translate: `${Math.max(active, 0) * 100}% 0`, opacity: active < 0 ? 0 : 1 }}
-          >
-            <span className="h-0.5 w-10 bg-mark" />
-          </span>
-          {PAGES.map((page, i) => (
-            <Link
-              key={page.href}
-              href={page.href}
-              aria-current={i === active ? "page" : undefined}
-              className={cn(
-                "press flex flex-col items-center justify-center gap-1 text-xs",
-                i === active ? "text-ink" : "text-ink-muted",
-              )}
-            >
-              <page.icon
-                className={cn("size-5 transition-colors duration-(--settle)", i === active && "text-ink")}
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              {page.name}
+            className="emulsion absolute inset-0 -z-10 opacity-0 transition-opacity duration-(--settle) md:group-data-covering/header:opacity-100"
+          />
+          <div className="gutter flex h-14 items-center justify-between md:grid md:h-16 md:grid-cols-[1fr_auto_1fr]">
+            {/* The two are nudged onto one baseline. */}
+            <Link href="/" className="group w-fit md:translate-y-[1.1px]">
+              <Lockup className="h-7" />
             </Link>
-          ))}
-        </div>
-      </nav>
-    </div>
+            <PageNames active={active} />
+            <div className="justify-self-end">
+              <ThemeSwitch />
+            </div>
+          </div>
+        </header>
+
+        <main id="content" className="flex flex-1 flex-col">
+          {children}
+        </main>
+
+        <nav
+          aria-label="Pages"
+          className="print emulsion fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden"
+        >
+          <div className="relative grid h-16 grid-cols-4">
+            <span
+              aria-hidden="true"
+              className="absolute left-0 top-0 grid w-1/4 justify-center transition-[translate] duration-(--travel) ease-(--ease-travel)"
+              style={{ translate: `${Math.max(active, 0) * 100}% 0`, opacity: active < 0 ? 0 : 1 }}
+            >
+              <span className="h-0.5 w-10 bg-mark" />
+            </span>
+            {PAGES.map((page, i) => (
+              <Link
+                key={page.href}
+                href={page.href}
+                aria-current={i === active ? "page" : undefined}
+                className={cn(
+                  "press flex flex-col items-center justify-center gap-1 text-xs",
+                  i === active ? "text-ink" : "text-ink-muted",
+                )}
+              >
+                <page.icon
+                  className={cn("size-5 transition-colors duration-(--settle)", i === active && "text-ink")}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                {page.name}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      </div>
+    </>
   );
 }
 
 /**
- * The top of a page: the controls this page is about, centred under the page names.
+ * The top of a page: a print, with the controls the page is about centred under the page names. It reaches up behind the header.
  * On a phone it also carries the page's title; on a wider screen the header already says it,
  * unless the page isn't in the header (an error, a missing page).
  */
 export function Band({ title, children }: { title: string; children?: React.ReactNode }) {
+  const page = PAGES.find((p) => p.name === title);
+  const hangs = title === "Timeline"; // the axis carries on from it, so it has no edge of its own
   return (
     <ViewTransition name="band" share="travel band" default="none">
-      <div className="bg-ground text-ink">
-        <div className="gutter pb-6 pt-4 md:pb-5 md:pt-3">
+      <div
+        className={cn(
+          "print relative isolate -mt-14 pt-14 md:-mt-26 md:pt-26",
+          hangs ? "pb-7 md:pb-9" : "pb-16 md:min-h-[18rem]",
+        )}
+      >
+        <Exposure plate={page?.plate ?? "heart"} className={cn("-z-10", !hangs && "brushed")} />
+        <div className="gutter pt-4 md:pt-6">
           <h1
-            className={cn(
-              "font-display text-3xl font-medium",
-              PAGES.some((p) => p.name === title) ? "md:sr-only" : "md:pb-6 md:pt-10 md:text-center",
-            )}
+            className={cn("font-display text-3xl font-medium", page ? "md:sr-only" : "md:pb-6 md:pt-4 md:text-center")}
           >
             {title}
           </h1>

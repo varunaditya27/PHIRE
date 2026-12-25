@@ -217,17 +217,27 @@ function Results({
   );
 }
 
-/** How strongly the models rate it: a bar, and the figure. */
+/** A step wedge, the strip a printer uses to judge an exposure: the stronger the match, the deeper it prints. */
+function Wedge({ value, delay }: { value: number; delay: number }) {
+  return (
+    <span className="grow flex h-3 w-28" aria-hidden="true" style={{ "--i": delay } as React.CSSProperties}>
+      {Array.from({ length: 10 }, (_, i) => (
+        <span
+          key={i}
+          className={i < Math.round(value * 10) ? "flex-1" : "flex-1 border-y border-line last:border-r"}
+          style={i < Math.round(value * 10) ? { background: `var(--wedge-${i})` } : undefined}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** How strongly the models rate it: the figure, and its wedge. */
 function Meter({ value, label, delay = 0 }: { value: number; label: string; delay?: number }) {
   return (
     <p className="flex items-center gap-2.5 text-sm tabular-nums text-ink-muted md:flex-col md:items-start md:gap-2">
       {percent(value)} {label}
-      <span className="h-1 w-28 bg-line" aria-hidden="true">
-        <span
-          className="grow block h-full bg-ink"
-          style={{ width: percent(value), "--i": delay } as React.CSSProperties}
-        />
-      </span>
+      <Wedge value={value} delay={delay} />
     </p>
   );
 }
