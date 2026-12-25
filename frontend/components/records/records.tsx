@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type DocumentRead, type ObservationRead, type ProgressEvent } from "@/lib/api";
+import { onGoTo } from "@/lib/goto";
 import { describeContents } from "@/lib/readings";
 import { messageOf, useLoad } from "@/lib/use-load";
 import { FullPlate } from "@/components/print";
@@ -62,6 +63,8 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
   const [asking, setAsking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [hash] = useState(() => decodeURIComponent(window.location.hash.slice(1)));
+  const [called, setCalled] = useState({ id: "", times: 0 });
+  useEffect(() => onGoTo("record", (id) => setCalled(({ times }) => ({ id, times: times + 1 }))), []);
   const picker = useRef<HTMLInputElement>(null);
   const watching = useRef(new Set<string>());
 
@@ -204,11 +207,12 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
           <ul className="appear border-b border-line">
             {documents.map((doc) => (
               <Record
-                key={doc.id}
+                // Called for by the finder, it starts over as if the page had been opened from a link to it.
+                key={called.id === doc.id ? `${doc.id} ${called.times}` : doc.id}
                 doc={doc}
                 facts={facts.filter((o) => o.document_id === doc.id)}
                 events={progress[doc.id] ?? []}
-                linked={hash !== "" && (hash === doc.id || hash === doc.filename)}
+                linked={called.id === doc.id || (hash !== "" && (hash === doc.id || hash === doc.filename))}
                 landed={marks[doc.id] === "landed"}
                 entering={marks[doc.id] === "entering"}
                 leaving={marks[doc.id] === "leaving"}

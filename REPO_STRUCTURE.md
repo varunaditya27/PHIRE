@@ -105,6 +105,8 @@ phire/
 │   │   ├── print.tsx               # The cyanotype plates behind each page
 │   │   ├── shell.tsx               # Header, phone tab bar, service notice, page band and body
 │   │   ├── ui.tsx                  # Button, Problem, Confirm, Choice, Tick
+│   │   ├── figure.tsx              # A result whose digits roll between dates
+│   │   ├── find/                   # The finder (⌘K): button, find
 │   │   ├── steps.tsx               # Live SSE stage list
 │   │   ├── timeline/               # timeline (axis, crosshair), row, plot, use-span
 │   │   ├── ask/                    # ask (conversation), answer (numbered sentences and sources)
@@ -116,6 +118,8 @@ phire/
 │   │   ├── sse.ts                  # fetch-based Server-Sent Events reader (works for POST)
 │   │   ├── readings.ts             # Observations → timeline rows, panels, printed ranges
 │   │   ├── readings.test.ts        # npm test
+│   │   ├── glossary.ts             # What each test measures, in one line
+│   │   ├── find.ts, goto.ts        # Matching for the finder; how it tells a page what to open
 │   │   ├── claims.ts               # Verdict wording; splits an answer back into its claims
 │   │   ├── stages.ts               # Wording of pipeline stages
 │   │   ├── dates.ts                # Date formats and axis ticks

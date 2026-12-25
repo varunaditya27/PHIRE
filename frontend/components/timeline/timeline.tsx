@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import { api, type DocumentRead, type ObservationRead } from "@/lib/api";
 import { formatDay, ticksBetween, toDay } from "@/lib/dates";
+import { onGoTo } from "@/lib/goto";
 import { buildPanels, overview, type Row } from "@/lib/readings";
 import { useLoad } from "@/lib/use-load";
 import { cn } from "@/lib/utils";
@@ -178,6 +179,18 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
   const [called, setCalled] = useState<{ key: string; times: number }>({ key: "", times: 0 });
   const hides = (key: string) => onlyOutside && !outside.has(key);
   const axis = useRef<HTMLDivElement>(null);
+  /** Where a finger came down on a plot, and whether it has since been drawn along it. */
+  const finger = useRef<{ x: number; drawn: boolean } | null>(null);
+
+  const call = (key: string) => setCalled(({ times }) => ({ key, times: times + 1 }));
+  useEffect(
+    () =>
+      onGoTo("result", (key) => {
+        setOnlyOutside(false);
+        call(key);
+      }),
+    [],
+  );
 
   // The opening sweep plays once per visit, not every time this page is reopened.
   const [intro] = useState(() => !introduced);
@@ -237,13 +250,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
   return (
     <>
       <Band title="Timeline">
-        {total > 0 && (
-          <Overview
-            total={total}
-            outside={beyond}
-            onCall={(key) => setCalled(({ times }) => ({ key, times: times + 1 }))}
-          />
-        )}
+        {total > 0 && <Overview total={total} outside={beyond} onCall={call} />}
         <div className="flex flex-wrap items-center min-h-11 gap-x-3 gap-y-3 md:justify-center">
           {scopes.length > 1 && <Choice label="Show" options={scopes} value={scope} onChange={setScope} />}
           {outside.size > 0 && (
@@ -348,11 +355,27 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
       <Body>
         <div
           className="relative"
-          onPointerMove={(e) => e.pointerType === "mouse" && follow(e.clientX)}
+          onPointerDown={(e) => {
+            const onPlot = e.pointerType !== "mouse" && (e.target as HTMLElement).closest("[role=img]");
+            finger.current = onPlot ? { x: e.clientX, drawn: false } : null;
+          }}
+          onPointerMove={(e) => {
+            if (e.pointerType === "mouse") return follow(e.clientX);
+            // Drawing a finger along a plot reads the dates off one by one; up and down still scrolls the page.
+            const touch = finger.current;
+            if (!touch || (!touch.drawn && Math.abs(e.clientX - touch.x) < 8)) return;
+            touch.drawn = true;
+            follow(
+              Math.min(
+                Math.max(e.clientX, axis.current!.getBoundingClientRect().left),
+                axis.current!.getBoundingClientRect().right,
+              ),
+            );
+          }}
           onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}
           onClick={(e) => {
             // On touch, tapping a plot puts the crosshair there, and tapping the same date again lifts it.
-            if ((e.target as HTMLElement).closest("a, button, table")) return;
+            if ((e.target as HTMLElement).closest("a, button, table") || finger.current?.drawn) return;
             if ((e.nativeEvent as PointerEvent).pointerType !== "mouse") follow(e.clientX, true);
           }}
         >
