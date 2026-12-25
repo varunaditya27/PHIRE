@@ -19,13 +19,13 @@ const MODES = [
 const FIELD = {
   search: {
     label: "Search records and references",
-    placeholder: "LDL cholesterol",
+    placeholder: "Try LDL cholesterol",
     action: "Search",
     about: "Searches your records and the medical references stored on this computer.",
   },
   check: {
     label: "Statement to check",
-    placeholder: "My last HbA1c was under 6%",
+    placeholder: "Try “My last HbA1c was under 6%”",
     action: "Check",
     about: "Compares one statement with your records and references.",
   },
@@ -118,7 +118,7 @@ export function Evidence() {
             e.preventDefault();
             void run(mode, text[mode].trim());
           }}
-          className="mt-5 flex w-full max-w-3xl items-center gap-3 border-b border-band-muted pb-2 transition-colors focus-within:border-band-stain"
+          className="mt-5 flex w-full items-center md:max-w-xl lg:max-w-[calc(100%-31rem)] gap-3 border-b border-ink-muted pb-2 transition-colors focus-within:border-ink"
         >
           <input
             key={mode}
@@ -127,9 +127,9 @@ export function Evidence() {
             value={text[mode]}
             onChange={(e) => setText({ ...text, [mode]: e.target.value })}
             placeholder={field.placeholder}
-            className="appear min-w-0 flex-1 bg-transparent font-display text-2xl font-medium outline-none placeholder:text-band-muted/70 [&::-webkit-search-cancel-button]:hidden"
+            className="appear min-w-0 flex-1 bg-transparent font-display text-2xl font-medium outline-none placeholder:text-ink-muted/70 [&::-webkit-search-cancel-button]:hidden"
           />
-          <Button look="band" type="submit" busy={busy === mode} disabled={!text[mode].trim()} className="h-10 px-4">
+          <Button look="solid" type="submit" busy={busy === mode} disabled={!text[mode].trim()} className="h-10 px-4">
             {field.action}
           </Button>
         </form>
@@ -179,7 +179,10 @@ function Results({
     <div className={`transition-opacity duration-(--settle) ${busy ? "opacity-50" : ""}`}>
       <ol className="border-b border-line">
         {results.map((r, i) => (
-          <li key={`${query}-${r.evidence_passage_id}`} className="spine gap-y-3 border-t border-line py-6">
+          <li
+            key={`${query}-${r.evidence_passage_id}`}
+            className="spine items-baseline gap-y-3 border-t border-line py-6"
+          >
             <div>{typeof r.score === "number" && <Meter value={r.score} label="match" delay={i * 2} />}</div>
             <Excerpt text={readableDates(r.text)} query={query} />
             <div className="text-sm md:col-start-2 xl:col-start-3">
@@ -217,7 +220,7 @@ function Results({
 /** How strongly the models rate it: a bar, and the figure. */
 function Meter({ value, label, delay = 0 }: { value: number; label: string; delay?: number }) {
   return (
-    <p className="flex items-center gap-2.5 text-sm tabular-nums text-ink-muted md:flex-col md:items-start md:gap-2 md:pt-0.5">
+    <p className="flex items-center gap-2.5 text-sm tabular-nums text-ink-muted md:flex-col md:items-start md:gap-2">
       {percent(value)} {label}
       <span className="h-1 w-28 bg-line" aria-hidden="true">
         <span

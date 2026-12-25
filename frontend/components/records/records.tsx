@@ -158,7 +158,7 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
     <>
       <Band title="Records">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:justify-center">
-          <Button look="band" busy={adding} onClick={() => picker.current?.click()} className="group">
+          <Button look="solid" busy={adding} onClick={() => picker.current?.click()} className="group">
             <Plus
               strokeWidth={2}
               aria-hidden="true"
@@ -166,7 +166,7 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
             />
             Add records
           </Button>
-          <p className="text-sm text-band-muted">
+          <p className="text-sm text-ink-muted">
             <span className="max-md:hidden">Drop files anywhere. </span>PDF, PNG or JPEG, up to 25 MB
           </p>
           <input

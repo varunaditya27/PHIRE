@@ -1,4 +1,4 @@
-// The mark is a "p": the stem is the mark every record leaves on the time axis, the bowl a stained cell.
+// The mark is a "p": the stem is the mark every record leaves on the time axis, the bowl a cell.
 // Drawn here so its nucleus can move; the standalone files are in public/brand/, the rules in docs/BRAND.md.
 
 import { cn } from "@/lib/utils";
@@ -13,19 +13,19 @@ const LETTERS =
 export function WorkingMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <path d={BODY} className="fill-stain-line" />
+      <path d={BODY} className="fill-mark" />
       <circle cx="20.1" cy="11.9" r="5.5" className="drift fill-ground" />
     </svg>
   );
 }
 
-/** Mark and name, for the dark band. Inside a `group`, hovering sends the nucleus once around its cell. */
+/** Mark and name. Inside a `group`, hovering sends the nucleus once around its cell. */
 export function Lockup({ className }: { className?: string }) {
   return (
     <svg viewBox="3.6 0 130.2 32" role="img" aria-label="PHIRE" className={cn("overflow-visible", className)}>
-      <path d={BODY} className="fill-band-stain" />
-      <circle cx="20.1" cy="11.9" r="5.5" className="orbit fill-band" />
-      <path d={LETTERS} transform="translate(40 25.87)" className="fill-band-ink" />
+      <path d={BODY} className="fill-mark" />
+      <circle cx="20.1" cy="11.9" r="5.5" className="orbit fill-ground" />
+      <path d={LETTERS} transform="translate(40 25.87)" className="fill-ink" />
     </svg>
   );
 }

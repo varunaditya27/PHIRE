@@ -1,67 +1,65 @@
 @import "tailwindcss";
 
-/* Colour comes from the H&E stain used on tissue slides: haematoxylin (violet) and eosin (pink) on glass.
-   Violet is the interface and the person's readings. Pink only ever marks what came off a source: a lab's
-   printed range, a citation, a matched word. See DESIGN.md section 05. */
+/* Colour comes from Prussian blue: the pigment of cyanotype prints, and the stain a pathologist uses to find iron.
+   Light is blue paper, dark is the print made on it. Blue does everything; a range or a citation is where the paper
+   shows light. The one warm colour is small and points at a record, or at something that needs you.
+   See DESIGN.md section 05. */
 :root {
-  --band: #2b1839;
-  --band-raised: #3b264b;
-  --band-ink: #f6f0f9;
-  --band-muted: #b9a8c6;
-  --band-dim: #9582a5;
-  --band-stain: #ff9ab8;
-  --band-wash: #84365a;
+  --ground: #c7dce9;
+  --surface: #f6fafc;
+  --line: #a6c5d7;
+  --line-strong: #7a9fb6;
+  --line-sheet: #d0dfe8;
 
-  --ground: #f4f1f6;
-  --surface: #ffffff;
-  --line: #ddd5e3;
-  --line-strong: #b8abc3;
+  --ink: #0b2b47;
+  --ink-muted: #35566f;
+  --ink-faint: #4d7390;
 
-  --ink: #2b1839;
-  --ink-muted: #675775;
+  --solid: #0b2b47;
+  --solid-hover: #1c4a70;
+  --solid-ink: #f6fafc;
 
-  --solid: #2b1839;
-  --solid-hover: #46305a;
-  --solid-ink: #ffffff;
+  --dye: #1a5e92;
 
-  --nucleus: #7a5ba6;
+  --stain: #0d4f84;
+  --stain-line: #3c84b3;
+  --stain-soft: #f1f7fa;
+  --stain-edge: #7ca6be;
+  --stain-sheet: #d8e7ef;
 
-  --stain: #a81f50;
-  --stain-line: #e0668b;
-  --stain-soft: #f9dbe4;
-  --stain-edge: #eeb3c5;
+  --mark: #b02213;
 
-  --alert: #8a4200;
-  --alert-soft: #fcebd7;
+  --shade: rgb(11 43 71 / 0.45);
 
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --band: #1f112a;
-  --band-raised: #3b2648;
+  --ground: #0c3859;
+  --surface: #14476c;
+  --line: #25567a;
+  --line-strong: #4f85a8;
+  --line-sheet: #2f6589;
 
-  --ground: #180c21;
-  --surface: #22142d;
-  --line: #3a2947;
-  --line-strong: #6a5579;
+  --ink: #e9f3f7;
+  --ink-muted: #a6c8db;
+  --ink-faint: #7ba6c2;
 
-  --ink: #f2ebf6;
-  --ink-muted: #b3a2c1;
-
-  --solid: #f2ebf6;
+  --solid: #e9f3f7;
   --solid-hover: #ffffff;
-  --solid-ink: #2b1839;
+  --solid-ink: #0c3859;
 
-  --nucleus: #b094dc;
+  --dye: #86c1e4;
 
-  --stain: #ff9ab8;
-  --stain-line: #d95f86;
-  --stain-soft: #41192f;
-  --stain-edge: #6f3150;
+  --stain: #a9d8f0;
+  --stain-line: #6fb3d8;
+  --stain-soft: #1e5b86;
+  --stain-edge: #4f8fb6;
+  --stain-sheet: #24679a;
 
-  --alert: #f5b673;
-  --alert-soft: #40270f;
+  --mark: #ff9d86;
+
+  --shade: rgb(3 21 36 / 0.6);
 
   color-scheme: dark;
 }
@@ -72,29 +70,22 @@
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
-  --color-band: var(--band);
-  --color-band-raised: var(--band-raised);
-  --color-band-ink: var(--band-ink);
-  --color-band-muted: var(--band-muted);
-  --color-band-dim: var(--band-dim);
-  --color-band-stain: var(--band-stain);
-  --color-band-wash: var(--band-wash);
   --color-ground: var(--ground);
   --color-surface: var(--surface);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
   --color-solid: var(--solid);
   --color-solid-hover: var(--solid-hover);
   --color-solid-ink: var(--solid-ink);
-  --color-nucleus: var(--nucleus);
+  --color-dye: var(--dye);
   --color-stain: var(--stain);
   --color-stain-line: var(--stain-line);
   --color-stain-soft: var(--stain-soft);
   --color-stain-edge: var(--stain-edge);
-  --color-alert: var(--alert);
-  --color-alert-soft: var(--alert-soft);
+  --color-mark: var(--mark);
 
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-ysabeau), var(--font-atkinson), ui-sans-serif, sans-serif;
@@ -134,6 +125,11 @@
     scroll-padding-top: 11rem;
   }
 
+  html {
+    accent-color: var(--dye);
+    caret-color: var(--dye);
+  }
+
   body {
     background: var(--ground);
     color: var(--ink);
@@ -160,14 +156,14 @@
   }
 
   ::selection {
-    background: var(--stain-soft);
-    color: var(--ink);
+    background: var(--dye);
+    color: var(--ground);
   }
 
   mark {
     background: linear-gradient(var(--stain-soft), var(--stain-soft)) no-repeat;
     color: inherit;
-    padding: 0.08em 0.12em;
+    padding-inline: 0.12em;
     margin-inline: -0.12em;
     animation: wash 360ms var(--ease-settle) calc(var(--i, 0) * 45ms) backwards;
   }
@@ -241,32 +237,41 @@
   }
 }
 
-/* A page name. The wash under it is drawn from the left on hover; the current page has it already. */
-@utility pagename {
-  position: relative;
-  isolation: isolate;
-
-  &::before {
+/* The header and the page are one sheet. Once the page has moved under it, the header gets a hem. */
+@utility hem {
+  &::after {
     content: "";
     position: absolute;
-    z-index: -1;
-    inset: auto 0 0.16em;
-    height: 0.36em;
-    background: var(--band-wash);
-    opacity: 0.6;
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform var(--travel) var(--ease-settle);
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--line-strong);
+    opacity: 0;
   }
-  &:not([aria-current]):hover::before,
-  &:not([aria-current]):focus-visible::before {
-    transform: scaleX(1);
+  @supports (animation-timeline: scroll()) {
+    html:not(:has([data-axis])) &::after {
+      animation: hem linear both;
+      animation-timeline: scroll(root);
+      animation-range: 40px 90px;
+    }
   }
-  /* Until the travelling wash has been placed, the current name carries its own. */
-  nav:not([data-placed]) &[aria-current]::before {
+}
+@keyframes hem {
+  to {
     opacity: 1;
-    transform: scaleX(1);
-    transition: none;
+  }
+}
+
+/* A page name. The current one carries the same red mark a record leaves on the time axis. */
+@utility pagename {
+  position: relative;
+
+  /* Until the travelling mark has been placed, the current name carries its own. */
+  nav:not([data-placed]) &[aria-current]::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--mark);
   }
 }
 
@@ -288,7 +293,7 @@
 /* ---------------------------------------------------------------------------------------------------------
    Motion. Three moves, each tied to a meaning:
      travel  something the person already sees goes to a new place (axis, rows, nav mark, thumb)
-     stain   pink washes in from the left where evidence is attached (citations, matches, new records)
+     stain   light washes in from the left where evidence is attached (citations, matches, new records)
      press   a control answers the finger
    Nothing animates just because it entered the screen. Durations live here so they stay related.
    --------------------------------------------------------------------------------------------------------- */
@@ -329,7 +334,12 @@
     transition: opacity var(--settle);
   }
   &:hover::before {
-    opacity: 0.55;
+    opacity: 0.38;
+  }
+  /* An opened row is a white sheet, so its ranges turn from light to blue. */
+  &[data-open="true"] {
+    --stain-soft: var(--stain-sheet);
+    --line: var(--line-sheet);
   }
   &[data-open="true"]::before {
     opacity: 1;
@@ -368,7 +378,18 @@
   }
 }
 
-/* Pink wash behind text. `--stained: 1` fills it; the default is an underline-high sliver. */
+/* A range between two limits. Strongest at its limits, which is where it matters. */
+@utility pooled {
+  background: linear-gradient(
+    var(--stain-soft),
+    color-mix(in srgb, var(--stain-soft) 62%, transparent) 26%,
+    color-mix(in srgb, var(--stain-soft) 46%, transparent) 44% 56%,
+    color-mix(in srgb, var(--stain-soft) 62%, transparent) 74%,
+    var(--stain-soft)
+  );
+}
+
+/* Wash behind text. `--stained: 1` fills it; the default is an underline-high sliver. */
 @utility stain {
   background-image: linear-gradient(var(--stain-soft), var(--stain-soft));
   background-repeat: no-repeat;
@@ -396,7 +417,7 @@
     background-size: 0% 100%;
   }
 }
-/* A record that has just landed: its row is washed pink once, then dries. */
+/* A record that has just landed: its row is washed once, then dries. */
 @utility landed {
   position: relative;
   isolation: isolate;
@@ -594,7 +615,7 @@ dialog {
     translate: 0 0;
   }
   &::backdrop {
-    background: rgb(22 11 30 / 0.55);
+    background: var(--shade);
     opacity: 0;
     transition:
       opacity var(--settle),
@@ -621,7 +642,7 @@ dialog {
   animation-timing-function: var(--ease-travel);
 }
 ::view-transition-group(.band) {
-  background: var(--band);
+  background: var(--ground);
   overflow: clip;
 }
 /* What leaves goes quickly; what arrives waits for it, so two titles are never read at once. */
@@ -645,7 +666,7 @@ dialog {
   animation-duration: var(--quick);
 }
 ::view-transition-group(.axis) {
-  background: var(--band);
+  background: var(--ground);
 }
 ::view-transition-new(.axis),
 ::view-transition-new(.page) {

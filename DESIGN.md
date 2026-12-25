@@ -64,23 +64,26 @@ Do not spend either on decoration. Every screen should make it obvious that PHIR
 
 # 01. THE DESIGN LANGUAGE
 
-## The Stained Slide
+## The Cyanotype
 
-Tissue under a microscope is almost colourless until it is stained. Pathology's
-standard stain uses two dyes: haematoxylin, a deep violet, and eosin, a pink.
-Nothing is added to the tissue; the stain only makes what is there visible.
+A cyanotype is a print made with light on paper coated in Prussian blue: the
+process behind botanical plates and blueprints. The same pigment is a pathology
+stain (Perls' Prussian blue shows iron in tissue). In both, nothing is drawn by
+hand; the blue only makes what is there visible.
 
-PHIRE does the same with a health record, so it borrows the two dyes and gives
-each one job:
+PHIRE does the same with a health record, and takes three things from it:
 
-- **Violet is the person and the interface**: their readings, the text, the controls.
-- **Pink is what came off a source**: a lab's printed range, a citation, a matched
-  word, a record on the time axis.
+- **One sheet.** The light theme is blue paper, the dark theme is the print made
+  on it. The header, the time axis and the page are the same sheet, not stacked panels.
+- **Light is evidence.** A lab's printed range, a cited sentence and a matched
+  word are where the sheet has been exposed: a pale wash on the blue.
+- **One red mark.** Small, like a stamp on a plate. It points at a record (on the
+  time axis, beside a citation), at the page you are on, or at something that needs you.
 
 (Logo, colour names and voice: [docs/BRAND.md](docs/BRAND.md).)
 
 A person learns this once, on the first screen, and it holds everywhere: *where
-it is pink, there is something behind it.*
+the paper is lit, there is something behind it.*
 
 The second idea is **one time axis**. A health record is a set of things that
 happened at the same time as other things. The timeline puts every result,
@@ -100,7 +103,7 @@ Every row, axis and table sits on one grid. Dates, units and ranges are always s
 
 ### 3. Alive
 
-The interface answers the person's hand: a crosshair that settles on real dates, figures that roll when they change, a wash of pink when evidence lands. Never urgent, never alarmed.
+The interface answers the person's hand: a crosshair that settles on real dates, figures that roll when they change, a wash of light when evidence lands. Never urgent, never alarmed.
 
 **Warmth must never soften into false certainty, and precision must never harden into clinical detachment.**
 
@@ -246,38 +249,46 @@ Personality comes primarily from:
 
 ```css
 :root {
-  --band: #2b1839;         /* the dark strip each page opens with */
-  --ground: #f4f1f6;       /* slide glass: the page */
-  --surface: #ffffff;      /* an opened row, an input, a dialog */
-  --line: #ddd5e3;
+  --ground: #c7dce9;       /* blue paper: the page and the header, one sheet */
+  --surface: #f6fafc;      /* a white sheet on it: an opened row, an input, a dialog, a notice */
+  --line: #a6c5d7;
+  --line-strong: #7a9fb6;  /* the edges of the ruler and of controls */
+  --line-sheet: #d0dfe8;   /* rules inside an opened row */
 
-  --ink: #2b1839;          /* haematoxylin: text, readings, primary buttons */
-  --ink-muted: #675775;
-  --nucleus: #7a5ba6;      /* medications and conditions, which are spans and not values */
+  --ink: #0b2b47;          /* text, readings, primary buttons */
+  --ink-muted: #35566f;
+  --ink-faint: #4d7390;    /* the page names you are not on; large text only */
+  --dye: #1a5e92;          /* medications and conditions, which are spans and not values */
 
-  --stain: #a81f50;        /* eosin, dark enough to read: citations */
-  --stain-line: #e0668b;
-  --stain-edge: #eeb3c5;   /* the printed limit of a range */
-  --stain-soft: #f9dbe4;   /* a range, a citation's wash, a matched word */
+  --stain: #0d4f84;        /* the name of a source */
+  --stain-line: #3c84b3;
+  --stain-edge: #7ca6be;   /* the printed limit of a range */
+  --stain-soft: #f1f7fa;   /* a range, a citation's wash, a matched word */
+  --stain-sheet: #d8e7ef;  /* the same range inside an opened row, which is already white */
 
-  --alert: #8a4200;        /* the system needs something: a failure, a missing date */
-  --alert-soft: #fcebd7;
+  --mark: #b02213;         /* the one warm colour */
 }
 ```
 
-### Pink means evidence
+In the dark theme the ground is Prussian blue itself (`#0c3859`), not a near-black.
 
-The stain colours exist for one job: marking what traces back to a source. Do
-not use them for a button, a heading, a decoration or a mood. Diluting pink into
-a general accent destroys the thing it is for. (Two exceptions: the mark itself,
-and the wash under the current page name.)
+### Light means evidence
+
+The pale wash (`--stain-soft`) marks what traces back to a source. Do not use it
+for a button, a heading, a decoration or a mood.
+
+### Red is small
+
+`--mark` is the only warm colour, and it is never an area larger than a button.
+It points at a record, at the current page, or at something that needs the
+person: a missing date, a record that couldn't be read, a deletion. If two things
+near each other are red, one of them shouldn't be.
 
 ### Health-semantic color (critical rule)
 
 No green, amber or red on a health value. PHIRE does not triage. A value outside
-its range is shown by *position*, outside the pink band, and by the lab's own
-printed flag as a word. `--alert` is for system state only: a record that
-couldn't be read, a service that is down, a date that is missing.
+its range is shown by *position*, outside the light band, and by the lab's own
+printed flag as a word. `--mark` never touches a reading, its dot or its flag.
 
 ---
 
@@ -297,10 +308,11 @@ Do not use as default visual identity:
 - black + emerald glow
 - pastel rainbow dashboards
 - the generic "digital health" teal-and-white palette
+- navy with electric blue, or indigo with violet
 
 A domain-specific problem may require a different semantic color.
 
-If it does, preserve the two-dye foundation, and preserve the rule in §05 that color never implies a diagnosis and that the stain is never a general-use accent.
+If it does, preserve the single-pigment foundation, and preserve the rule in §05 that color never implies a diagnosis and that neither the wash nor the red mark is a general-use accent.
 
 ---
 
@@ -499,10 +511,11 @@ place.
 ### The header
 
 The page names are centred in the window, with the page's controls centred under them. They are the navigation *and* the title. They are set at display size, so no page repeats its own name underneath.
-The current one is bright and carries the wash; the others are dim, and the wash is drawn under them on hover. It travels
-between them on a page change, passing behind the words. The logo and the names share a baseline.
+The current one is dark and underlined by the red mark; the others are faint and darken on hover. The mark travels between
+them on a page change. The logo and the names share a baseline.
 
-The header has 40px of air above it that scrolls away; the 64px row stays, and on the timeline the axis stays under it.
+The header has 40px of air above it that scrolls away; the 64px row stays, and on the timeline the axis stays under it. The header is the
+same sheet as the page; a hairline appears under it only once the page has scrolled beneath.
 
 On a phone the names become a bar at the bottom, with icons and labels in reach of a thumb, and the page shows its title.
 
@@ -907,7 +920,7 @@ Three moves, each tied to a meaning. Everything that moves is one of them.
 
 | Move | Meaning | Where |
 |---|---|---|
-| **Travel** | something you already see goes somewhere | the nav mark, the band's height, the range glide, a question becoming the heading of its answer |
+| **Travel** | something you already see goes somewhere | the nav mark, the header's height, the range glide, a question becoming the heading of its answer |
 | **Stain** | evidence attaches | citations washing in under a sentence, matched words, a record that has just been read, dropping a file |
 | **Press** | a control answers the hand | buttons sinking, figures rolling, ticks drawing, chevrons turning |
 
@@ -1923,6 +1936,26 @@ Impact:
 All of frontend/. No backend, ml or API change.
 ```
 
+**2026-12-25: The Stained Slide → The Cyanotype**
+
+```text
+Current rule:
+Violet for the interface, pink for evidence, a dark strip across the top of
+every page.
+
+Problem:
+The violet tint was not liked, and violet is itself a default of generated
+interfaces (§06). The dark strip made each page two stacked panels. Pink
+filled large areas and shared the screen with a second warm colour for alerts.
+
+Proposed change:
+§01 the cyanotype idea; §05 color. One pigment, one sheet, light for evidence,
+and one warm colour that stays small. Layout, type and motion are unchanged.
+
+Impact:
+frontend/, docs/BRAND.md and the brand files.
+```
+
 ---
 
 # 69. ANTI-SLOP REVIEW
@@ -1941,7 +1974,8 @@ Before delivering any frontend work, perform this review.
 
 ## B. Color
 
-- [ ] Is every use of pink something that traces to a source?
+- [ ] Is every pale wash something that traces to a source?
+- [ ] Is red small, and pointing at a record, the current page, or something that needs the person?
 - [ ] Are semantic colors meaningful, and never used to imply a diagnosis (§05)?
 - [ ] Is there any unnecessary gradient?
 - [ ] Is there any neon color?
@@ -2085,7 +2119,7 @@ Every major design choice should survive this sentence:
 
 Examples:
 
-> We use pink only for evidence because attribution has to be recognizable at a glance.
+> We keep the pale wash for evidence because attribution has to be recognizable at a glance.
 
 > We put everything on one time axis because a result means little without what else was happening then.
 

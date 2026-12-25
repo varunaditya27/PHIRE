@@ -58,7 +58,7 @@ function Contents({ facts }: { facts: ObservationRead[] }) {
           const range = describeRange(fact.reference_range);
           return (
             <tr key={fact.id} className="border-t border-line first:border-0">
-              <td className="w-2/5 py-2 pr-4 align-baseline">{fact.name}</td>
+              <td className="w-2/5 py-2 pr-4 align-baseline lg:w-[45%]">{fact.name}</td>
               <td className="py-2 pr-4 align-baseline">
                 <div className="flex flex-wrap gap-x-3">
                   <span>
@@ -68,7 +68,7 @@ function Contents({ facts }: { facts: ObservationRead[] }) {
                 </div>
                 {range && <span className="block text-xs text-ink-muted md:hidden">{range}</span>}
               </td>
-              <td className="w-1/4 py-2 text-right align-baseline text-ink-muted max-md:hidden">{range}</td>
+              <td className="w-1/4 py-2 align-baseline text-ink-muted max-md:hidden lg:w-[20.75rem]">{range}</td>
             </tr>
           );
         })}
@@ -117,13 +117,8 @@ export function Record({
     <li ref={row} className={cn("unfold -mx-4", entering && "unfold-in")} data-open={!leaving}>
       <div className={cn("px-4", (landed || linked) && "landed")}>
         <div className="bleed group/record border-t border-line" data-open={open}>
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 py-4 md:grid-cols-[11.5rem_minmax(0,1fr)_auto] md:gap-x-8 lg:grid-cols-[13.5rem_minmax(0,1fr)_17rem_auto]">
-            <p
-              className={cn(
-                "text-sm tabular-nums md:pt-0.5",
-                doc.needs_date || !doc.document_date ? "text-ink-muted" : "",
-              )}
-            >
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-4 md:grid-cols-[11.5rem_minmax(0,1fr)_auto] md:gap-x-8 lg:grid-cols-[13.5rem_minmax(0,1fr)_17rem_auto]">
+            <p className={cn("text-sm tabular-nums", doc.needs_date || !doc.document_date ? "text-ink-muted" : "")}>
               {doc.needs_date ? (
                 "No date"
               ) : doc.document_date ? (
@@ -172,7 +167,7 @@ export function Record({
                 </div>
               )}
               {doc.status === "failed" && (
-                <p className="mt-1.5 text-sm text-alert wrap-anywhere">
+                <p className="mt-1.5 text-sm text-mark wrap-anywhere">
                   {doc.error_message ?? "This record couldn't be read."}{" "}
                   <button type="button" onClick={onRetry} className="textlink font-medium">
                     Try again
@@ -186,7 +181,7 @@ export function Record({
               )}
             </div>
 
-            <p className="flex items-center gap-1.5 text-sm text-ink-muted max-lg:mt-1 max-md:col-span-2 max-md:row-start-3 md:max-lg:col-start-2 md:max-lg:row-start-2 lg:pt-0.5">
+            <p className="flex items-center gap-1.5 text-sm text-ink-muted max-lg:mt-1 max-md:col-span-2 max-md:row-start-3 md:max-lg:col-start-2 md:max-lg:row-start-2">
               {doc.status === "processed" && (
                 <>
                   {landed && <Tick className="shrink-0 text-stain" />}
@@ -195,13 +190,13 @@ export function Record({
               )}
             </p>
 
-            <div className="relative -my-2 size-10 max-md:col-start-2 max-md:row-start-1 md:max-lg:col-start-3 md:max-lg:row-start-1">
+            <div className="relative -my-2 -mr-3 size-10 self-start max-md:col-start-2 max-md:row-start-1 md:max-lg:col-start-3 md:max-lg:row-start-1">
               {!reading && (
                 <button
                   type="button"
                   onClick={onDelete}
                   aria-label={`Delete ${doc.filename}`}
-                  className="press group/bin grid size-10 place-items-center rounded text-ink-muted hover:bg-alert-soft hover:text-alert -mr-2.5 md:pointer-fine:opacity-0 md:pointer-fine:focus-visible:opacity-100 md:pointer-fine:group-hover/record:opacity-100"
+                  className="press group/bin grid size-10 place-items-center rounded text-ink-muted hover:bg-surface hover:text-mark md:pointer-fine:opacity-0 md:pointer-fine:focus-visible:opacity-100 md:pointer-fine:group-hover/record:opacity-100"
                 >
                   <Trash2
                     strokeWidth={1.75}

@@ -11,6 +11,9 @@ import { Tick } from "@/components/ui";
 
 const after = (i: number, ms = 0) => ({ "--i": i, "--after": `${ms}ms` }) as React.CSSProperties;
 
+/** Holds the last three words of a sentence together, so an answer never ends on a line of one word. */
+const keepEnd = (text: string) => text.replace(/ (\S{1,12}) (\S{1,12})$/, "\u00a0$1\u00a0$2");
+
 export function Sources({ claim }: { claim: Claim }) {
   return (
     <>
@@ -76,26 +79,26 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
   return (
     <div className="spine gap-y-5 xl:grid-rows-[auto_1fr]">
       <div className="md:col-start-2">
-        <p className="text-lg">
+        <p className="text-pretty text-lg">
           {segments.map((s, i) =>
             s.claim ? (
               <span key={i} className={fresh ? "appear" : undefined} style={after(i)} {...point(s.n)}>
                 <span className={cn("stain", fresh && "stain-in")} style={after(i, 220)} data-lit={lit === s.n}>
-                  {readableDates(s.text)}
+                  {keepEnd(readableDates(s.text))}
                 </span>
                 <a
                   href={`#${id}-${s.n}`}
                   onFocus={() => setLit(s.n)}
                   onBlur={() => setLit(0)}
                   aria-label={`Source ${s.n}`}
-                  className="px-1 align-super text-xs font-semibold leading-none text-stain"
+                  className="px-1 align-super text-xs font-semibold leading-none text-mark"
                 >
                   {s.n}
                 </a>{" "}
               </span>
             ) : (
               <span key={i} className={fresh ? "appear" : undefined} style={after(i)}>
-                {readableDates(s.text)}{" "}
+                {keepEnd(readableDates(s.text))}{" "}
               </span>
             ),
           )}
@@ -119,7 +122,7 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
               style={after(i, 420)}
               {...point(i + 1)}
             >
-              <span className="font-semibold text-stain">{i + 1}</span>
+              <span className="font-semibold text-mark">{i + 1}</span>
               <div>
                 <Sources claim={claim} />
                 <p className="flex flex-wrap gap-x-2 text-xs text-ink-muted">

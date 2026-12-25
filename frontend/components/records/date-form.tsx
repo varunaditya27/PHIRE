@@ -26,7 +26,7 @@ export function DateForm({ doc, onSaved }: { doc: DocumentRead; onSaved: (doc: D
 
   return (
     <form onSubmit={save} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-      <label htmlFor={id} className="text-alert">
+      <label htmlFor={id} className="text-mark">
         No date found. When was it issued?
       </label>
       <span className="flex gap-2">
@@ -44,7 +44,7 @@ export function DateForm({ doc, onSaved }: { doc: DocumentRead; onSaved: (doc: D
         </Button>
       </span>
       {error && (
-        <p role="alert" className="w-full text-alert">
+        <p role="alert" className="w-full text-mark">
           {error}
         </p>
       )}

@@ -36,7 +36,7 @@ export function Plot({ row, x, at, open }: PlotProps) {
     const [first, last] = [dated[0], dated[dated.length - 1]];
     if (!first) return null;
     return (
-      <div className="absolute inset-0 text-nucleus">
+      <div className="absolute inset-0 text-dye">
         <span
           className="absolute top-1/2 h-1 -translate-y-1/2 bg-current"
           style={{ left: `${x(first.day)}%`, width: `${x(last.day) - x(first.day)}%` }}
@@ -80,6 +80,9 @@ export function Plot({ row, x, at, open }: PlotProps) {
   const paired = points.some((r) => r.low !== null);
   const { range } = row;
   const floor = range?.lo || null; // "0 - 150" has no lower limit worth drawing
+  /** Whether a limit of the range runs just above a point, where its label would sit. */
+  const crossed = (value: number) =>
+    [floor, range?.hi].some((limit) => limit != null && y(value) - y(limit) > 0 && y(value) - y(limit) < 17);
 
   return (
     <div
@@ -94,7 +97,7 @@ export function Plot({ row, x, at, open }: PlotProps) {
           className={cn(
             "absolute -inset-x-1 border-stain-edge from-stain-soft",
             floor && range.hi !== null
-              ? "border-y bg-stain-soft"
+              ? "pooled border-y"
               : range.hi !== null
                 ? "border-t bg-linear-to-b"
                 : "border-b bg-linear-to-t",
@@ -145,13 +148,21 @@ export function Plot({ row, x, at, open }: PlotProps) {
             className={cn(
               DOT,
               "left-0 top-0",
-              r === points[points.length - 1] && !paired ? "size-2.5" : "size-[7px]",
+              r === points[points.length - 1] ? "size-2.5" : "size-[7px]",
               fill(r.provisional, "bg-ink"),
               dotState(r.date),
             )}
           />
           {r.low !== null && (
-            <span className={cn(DOT, "left-0 top-full size-[7px]", fill(r.provisional, "bg-ink"), dotState(r.date))} />
+            <span
+              className={cn(
+                DOT,
+                "left-0 top-full",
+                r === points[points.length - 1] ? "size-2.5" : "size-[7px]",
+                fill(r.provisional, "bg-ink"),
+                dotState(r.date),
+              )}
+            />
           )}
           <span
             className={cn(
@@ -164,7 +175,7 @@ export function Plot({ row, x, at, open }: PlotProps) {
                   : "right-2.5 -translate-y-1/2"
                 : cn(
                     "left-0",
-                    r.low === null ? "bottom-2" : "bottom-[calc(100%+0.5rem)]",
+                    r.low !== null ? "bottom-[calc(100%+0.5rem)]" : crossed(r.num!) ? "top-2" : "bottom-2",
                     // Labels near an edge turn inwards.
                     x(r.day) < 6 ? "-translate-x-1" : x(r.day) > 94 ? "-translate-x-full" : "-translate-x-1/2",
                   ),

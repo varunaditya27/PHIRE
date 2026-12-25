@@ -561,6 +561,7 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 - **Records** (was Documents): what each record contributed, several uploads at once, drop anywhere, retry for failed records. Citations link here.
 - **Evidence** (was Search): matched words are marked; five more results at a time.
 - Navigation moved from a sidebar to the header, where the page names are set at display size and double as the title; to a bottom bar on phones. They are centred, with each page's controls under them. Every page shares three columns: when, what, where it comes from. A notice names any local service that is down.
+- Colour: one pigment, Prussian blue. Light is blue paper, dark is the cyanotype made on it. A pale wash marks evidence; one warm colour, always small, points at a record or at something that needs the person.
 - Interface text cut and rewritten in plain words throughout.
 
 - Timeline: an "outside range" filter; when two records disagree about a day, both values are named; the same test in two units is kept on two rows.
