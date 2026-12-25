@@ -17,7 +17,12 @@ export const metadata: Metadata = {
   description: "Your health record on one timeline. Every answer with its source.",
 };
 
-export const viewport: Viewport = { themeColor: "#2b1839" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#c7dce9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c3859" },
+  ],
+};
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

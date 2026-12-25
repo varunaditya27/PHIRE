@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Your health record on one timeline. Every answer with its source.",
     start_url: "/",
     display: "standalone",
-    background_color: "#2b1839",
-    theme_color: "#2b1839",
+    background_color: "#c7dce9",
+    theme_color: "#c7dce9",
     icons: [
       { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },

@@ -2,8 +2,8 @@
 
 ![Brand sheet](brand/brand-sheet.png)
 
-The idea behind all of it is in [DESIGN.md §01](../DESIGN.md): a stain adds nothing to a tissue, it only makes what is
-there visible. PHIRE does that to a health record.
+The idea behind all of it is in [DESIGN.md §01](../DESIGN.md): a cyanotype adds nothing by hand, the blue
+only makes what is there visible. PHIRE does that to a health record.
 
 ## Name
 
@@ -13,8 +13,8 @@ Line: *Your health record on one timeline. Every answer with its source.*
 
 ## Mark
 
-A lowercase *p*. The stem is the mark every record leaves on the time axis, the bowl is a stained cell, and the nucleus is
-what the stain makes visible.
+A lowercase *p*. The stem is the mark every record leaves on the time axis, the bowl is a cell, and the nucleus is an
+opening, so whatever the mark sits on shows through it.
 
 | File (`frontend/public/brand/`) | Use |
 |---|---|
@@ -27,17 +27,19 @@ what the stain makes visible.
 
 - Keep clear space of one stem-to-nucleus width (a third of the mark's height) on every side.
 - The lockup is never narrower than 72px. Below that, use the mark.
-- Don't recolour, outline, rotate or stretch it, or put it on a photo or a gradient.
+- Red `#b02213` on blue paper or white, `#ff9d86` on Prussian blue, or one colour in ink. Don't otherwise recolour, outline, rotate or stretch it, or put it on a photo or a gradient.
 - The nucleus may move: it drifts while PHIRE is working, and once around on hover. Nothing else in the mark moves.
 
 ## Colour and type
 
 | | |
 |---|---|
-| Haematoxylin `#2b1839` | The person and the interface |
-| Eosin `#ff9ab8`, `#a81f50` for text, `#f9dbe4` as a wash | Evidence, and nothing else |
-| Nucleus `#7a5ba6` | Medications and conditions |
-| Slide glass `#f4f1f6` | The page |
+| Paper `#c7dce9` | The page, in the light theme |
+| Prussian `#0c3859` | The page, in the dark theme |
+| Ink `#0b2b47` | The person and the interface |
+| Dye `#1a5e92` | Medications and conditions |
+| Light `#f1f7fa` | Evidence: a printed range, a cited sentence, a matched word |
+| Mark `#b02213`, `#ff9d86` on Prussian | Points at a record, or at something that needs you. Always small |
 
 Ysabeau Office for titles, questions and figures; Atkinson Hyperlegible Next for everything else. Both are open (OFL) and
 bundled in `frontend/app/fonts/`.

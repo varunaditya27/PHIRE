@@ -26,7 +26,11 @@ function Figure({ reading, unit, small }: { reading: Reading; unit: string; smal
   return (
     <span
       key={reading.id}
-      className={cn("inline-block tabular-nums", roll, small ? "text-sm" : "font-display text-2xl font-medium")}
+      className={cn(
+        "inline-block tabular-nums",
+        roll,
+        small ? "text-sm" : "font-display text-2xl font-medium lg:text-[2.125rem]",
+      )}
     >
       {capital(reading.value)}
       {unit && <span className="ml-1.5 font-sans text-sm font-normal text-ink-muted">{unit}</span>}
@@ -81,11 +85,15 @@ export function TimelineRow({
                 onClick={() => setOpen(!open)}
                 aria-expanded={open}
                 aria-controls={detailId}
-                className="flex w-full items-start justify-between gap-2 py-1 text-left md:py-3.5"
+                className="flex w-full gap-x-2 py-1 text-left max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)] max-md:content-start md:items-start md:justify-between md:py-3.5"
               >
-                <span>
+                <span className="max-md:contents">
                   <span className="block leading-snug">{row.name}</span>
-                  {row.rangeText && <span className="mt-0.5 line-clamp-2 text-xs text-ink-muted">{row.rangeText}</span>}
+                  {row.rangeText && (
+                    <span className="mt-0.5 line-clamp-2 text-xs text-ink-muted max-md:order-last max-md:col-span-2">
+                      {row.rangeText}
+                    </span>
+                  )}
                 </span>
                 <ChevronDown
                   strokeWidth={1.75}
@@ -94,7 +102,7 @@ export function TimelineRow({
                     "mt-1 size-4 shrink-0 text-ink-muted transition-[rotate,opacity,translate] duration-(--settle) ease-(--ease-settle)",
                     open
                       ? "rotate-180"
-                      : "md:pointer-fine:opacity-0 md:pointer-fine:group-hover/row:opacity-100 md:pointer-fine:group-focus-within/row:opacity-100",
+                      : "md:pointer-fine:opacity-35 md:pointer-fine:group-hover/row:opacity-100 md:pointer-fine:group-focus-within/row:opacity-100",
                   )}
                 />
               </button>
@@ -126,13 +134,18 @@ export function TimelineRow({
             </div>
 
             <div
-              className={cn("py-1 text-right [grid-area:value] md:py-3 md:text-left", intro && "appear")}
+              className={cn(
+                "pb-1 text-right [grid-area:value] md:mt-0 md:pb-3 md:text-left",
+                // Sits the figure on the same line as the name beside it.
+                isText ? "pt-1 md:pt-3" : "-mt-[0.4375rem] md:pt-[0.1875rem] lg:-mt-0.5",
+                intro && "appear",
+              )}
               style={intro ? ({ "--after": "650ms" } as React.CSSProperties) : undefined}
             >
               {reading ? (
                 <>
                   <Figure reading={reading} unit={isText ? "" : row.unit} small={isText} />
-                  <p className="flex flex-wrap gap-x-2.5 text-xs text-ink-muted max-md:justify-end">
+                  <p className="flex flex-wrap gap-x-2.5 text-xs text-ink-muted max-md:justify-end md:mt-px">
                     {flag && <span className={isText ? "" : "font-semibold text-ink"}>{capital(flag)}</span>}
                     {change && (
                       <span className="whitespace-nowrap">
@@ -172,7 +185,7 @@ export function TimelineRow({
                         <tr key={r.id} className="border-t border-line first:border-0">
                           <td className="w-32 py-2 pr-4 align-baseline text-ink-muted">
                             {r.date ? formatDay(r.date) : "No date"}
-                            {r.provisional && <span className="block text-xs text-alert">Date not confirmed</span>}
+                            {r.provisional && <span className="block text-xs text-mark">Date not confirmed</span>}
                           </td>
                           <td className="py-2 pr-4 align-baseline">
                             <div className="flex flex-wrap gap-x-3">

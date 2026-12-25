@@ -23,9 +23,9 @@ export function Timeline() {
       <Band title="Timeline">{!data && !error && <div className="h-11" />}</Band>
       {/* Holds the axis's place, so nothing moves when it arrives. */}
       {!data && !error && (
-        <div className="bg-band">
+        <div className="bg-ground">
           <div className="gutter">
-            <div className="h-[5.75rem] border-t border-band-raised md:h-[4.0625rem]" />
+            <div className="h-[5.25rem] border-y border-line-strong md:h-[4.125rem]" />
           </div>
         </div>
       )}
@@ -183,13 +183,13 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
               type="button"
               aria-pressed={onlyOutside}
               onClick={() => setOnlyOutside(!onlyOutside)}
-              className="press h-11 rounded border border-band-raised px-4 text-sm text-band-muted max-md:px-3 hover:text-band-ink aria-pressed:bg-band-ink aria-pressed:text-band"
+              className="press h-11 rounded border border-line-strong px-4 text-sm text-ink-muted max-md:px-3 hover:text-ink aria-pressed:bg-ink aria-pressed:text-ground"
             >
               {outside.size} outside range
             </button>
           )}
           {undated > 0 && (
-            <Link href="/documents" className="textlink text-sm text-band-stain md:ml-3">
+            <Link href="/documents" className="textlink text-sm text-mark md:ml-3">
               {undated === 1 ? "1 record needs a date" : `${undated} records need a date`}
             </Link>
           )}
@@ -198,24 +198,45 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
 
       {/* The axis stays in view: every row below is read against it. */}
       <ViewTransition enter="axis" exit="page" default="none">
-        <div data-axis className="sticky top-0 z-20 bg-band text-band-ink md:top-16">
+        <div data-axis className="sticky top-0 z-20 bg-ground text-ink md:top-16">
           <div className="gutter">
-            <div className="track items-end border-t border-band-raised pb-2 pt-3 text-xs">
+            <div className="track items-start border-y border-line-strong pt-3 text-xs">
               <p className="truncate [grid-area:name]">
                 {recordAt ? (
-                  <span key={at} className="appear text-band-stain">
+                  <span key={at} className="appear text-mark">
                     {recordAt.map((d) => d.filename).join(", ")}
                   </span>
                 ) : (
-                  <span className="text-band-muted">
+                  <span className="text-ink-muted">
                     {marks.length === 1
                       ? "1 record"
                       : `${documents.filter((d) => d.status === "processed").length} records`}
                   </span>
                 )}
               </p>
-              <div ref={axis} className="relative h-11 [grid-area:plot]">
+              <div ref={axis} className="relative h-13 [grid-area:plot]">
                 <div className={cn("absolute inset-0", intro && "sweep-in")}>
+                  {/* A ruler: dates above, their notches on the edge the chart hangs from. */}
+                  {ticks.map((tick) => (
+                    <span
+                      key={tick.day}
+                      className={cn(
+                        "absolute inset-y-0 whitespace-nowrap",
+                        tick.year ? "font-semibold text-ink" : "text-ink-muted",
+                        tick.minor && "max-lg:hidden",
+                      )}
+                      style={{ left: `${x(tick.day)}%` }}
+                    >
+                      <span className="absolute left-0 top-0 -translate-x-1/2">{tick.label}</span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute bottom-0 left-0 w-px",
+                          tick.year ? "h-3 bg-ink-muted" : "h-1.5 bg-ink-faint",
+                        )}
+                      />
+                    </span>
+                  ))}
                   {marks.map(([date, docs]) => {
                     const left = x(toDay(date));
                     if (left < -0.5 || left > 100.5) return null;
@@ -228,31 +249,18 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
                         onBlur={() => setAt(null)}
                         onPointerEnter={(e) => e.pointerType === "mouse" && setAt(date)}
                         onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}
-                        className="group absolute top-0 flex h-6 w-5 -translate-x-1/2 items-end justify-center"
+                        className="group absolute bottom-0 flex h-8 w-5 -translate-x-1/2 items-end justify-center"
                         style={{ left: `${left}%` }}
                       >
                         <span
                           className={cn(
-                            "h-3.5 w-[3px] origin-bottom bg-band-stain transition-[scale] duration-(--settle) ease-(--ease-settle)",
-                            at === date && "scale-y-150",
+                            "h-4 w-[3px] origin-bottom bg-mark transition-[scale] duration-(--settle) ease-(--ease-settle)",
+                            at === date && "scale-y-[1.6]",
                           )}
                         />
                       </Link>
                     );
                   })}
-                  {ticks.map((tick) => (
-                    <span
-                      key={tick.day}
-                      className={cn(
-                        "absolute bottom-0 -translate-x-1/2 whitespace-nowrap",
-                        tick.year ? "font-semibold text-band-ink" : "text-band-muted",
-                        tick.minor && "max-lg:hidden",
-                      )}
-                      style={{ left: `${x(tick.day)}%` }}
-                    >
-                      {tick.label}
-                    </span>
-                  ))}
                 </div>
               </div>
               <p className="text-right [grid-area:value] md:text-left">

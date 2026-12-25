@@ -6,9 +6,7 @@ import { cn } from "@/lib/utils";
 const LOOKS = {
   solid: "bg-solid text-solid-ink hover:bg-solid-hover",
   outline: "border border-line-strong hover:border-ink hover:bg-surface",
-  /** On the dark band. */
-  band: "bg-band-ink text-band hover:bg-white",
-  alert: "bg-alert text-surface hover:opacity-90",
+  alert: "bg-mark text-surface hover:opacity-90",
 };
 
 export const buttonClass = (look: keyof typeof LOOKS, className?: string) =>
@@ -23,7 +21,6 @@ export const buttonClass = (look: keyof typeof LOOKS, className?: string) =>
 const IDLE = {
   solid: "disabled:bg-ground disabled:text-ink-muted disabled:inset-ring disabled:inset-ring-line",
   outline: "disabled:text-ink-muted",
-  band: "disabled:bg-band-raised disabled:text-band-muted",
   alert: "disabled:opacity-50",
 };
 
@@ -56,7 +53,7 @@ export function Problem({ message, action, onAction }: { message: string; action
   return (
     <div role="alert" className="unfold-in grid grid-rows-[1fr]">
       <div className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded bg-alert-soft px-4 py-3 text-sm text-alert">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded bg-surface px-4 py-3 text-sm text-mark">
           <p className="min-w-0 wrap-anywhere">{message}</p>
           {action && (
             <button type="button" onClick={onAction} className="textlink font-medium">
@@ -153,19 +150,19 @@ export function Choice<T extends string>({
   const index = options.findIndex((o) => o.value === value);
   return (
     <fieldset
-      className="relative grid h-11 rounded border border-band-raised text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-band-stain"
+      className="relative grid h-11 rounded border border-line-strong p-1 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       <legend className="sr-only">{label}</legend>
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 left-0 rounded bg-band-raised transition-[translate] duration-(--travel) ease-(--ease-travel)"
-        style={{ width: `${100 / options.length}%`, translate: `${index * 100}% 0` }}
+        className="absolute inset-y-1 left-1 rounded-[2px] bg-surface transition-[translate] duration-(--travel) ease-(--ease-travel)"
+        style={{ width: `calc((100% - 0.5rem) / ${options.length})`, translate: `${index * 100}% 0` }}
       />
       {options.map((option) => (
         <label
           key={option.value}
-          className="relative grid cursor-pointer place-items-center whitespace-nowrap px-4 text-band-muted max-md:px-3 transition-colors hover:text-band-ink has-checked:text-band-ink"
+          className="relative grid cursor-pointer place-items-center whitespace-nowrap px-4 text-ink-muted max-md:px-3 transition-colors hover:text-ink has-checked:text-ink"
         >
           <input
             type="radio"
