@@ -19,6 +19,9 @@ Dates: when no clinical date can be found the document is saved with a provision
 chunks from the saved extraction. We deliberately do not trust a silent "today": it can make an old report
 look like the latest reading.
 
+Misread values: `correct_result` replaces one value in the saved extraction, keeping what was first read
+beside it, and rebuilds the same way.
+
 VRAM ordering: extraction runs in gpu_mode(extractor.gpu_mode) (LIFT for the lift VLM, CHAT for an
 Ollama-served vision model) and MedCPT embedding in gpu_mode(CHAT) (app.services.gpu_modes) -- lift and the
 chat group can't share an 8GB GPU, so each block evicts the other group first.
@@ -107,28 +110,51 @@ def process_document(db: Session, document: Document) -> None:
         raise
 
 
-def redate_document(db: Session, document: Document, new_date: str) -> None:
-    """Rebuild a document's graph facts and search chunks at the user-supplied clinical date.
+def _rebuild(db: Session, document: Document, data: dict, effective_date: str) -> None:
+    """Replace a document's graph facts and search chunks with ones built from `data` at `effective_date`.
 
-    Uses the saved extraction (no vision-model run). The old facts/chunks are removed first (errors
-    propagate, like a user delete, so a half-redated document is never reported as done), then written
-    again with `new_date`.
+    No vision-model run. The old facts/chunks are removed first (errors propagate, like a user delete, so a
+    half-rebuilt document is never reported as done). The row is only updated at the end: if anything
+    fails, the saved extraction is still the old one and the same request can be sent again.
     """
     from ml.graph.deletion import delete_document_facts
 
-    data = {**document.extracted_data, "document_date": new_date}
     document_id = str(document.id)
     with gpu_mode(CHAT):
         get_retriever().delete_by_document_id(document_id)
     with new_graph_client() as client:
         delete_document_facts(client, document_id)
 
-    document.chunk_count = _write_derived(document, data, new_date, lambda stage, message: None)
+    document.chunk_count = _write_derived(document, data, effective_date, lambda stage, message: None)
     document.extracted_data = data
+    db.add(document)
+
+
+def redate_document(db: Session, document: Document, new_date: str) -> None:
+    """Rebuild a document's facts and chunks at the user-supplied clinical date."""
+    _rebuild(db, document, {**document.extracted_data, "document_date": new_date}, new_date)
     document.document_date = new_date
     document.needs_date = False
-    db.add(document)
     db.commit()
+
+
+def correct_result(db: Session, document: Document, observation_id: str, value: str) -> bool:
+    """Replace one misread value and rebuild the document's facts and chunks from it.
+
+    So the timeline, search and chat all use the corrected number. False if the document has no such
+    result; ValueError if the new value can't be one (see correct_lift_observation).
+    """
+    from ml.graph.observations import correct_lift_observation
+
+    observations = correct_lift_observation(
+        document.extracted_data.get("observations", []), str(document.id), observation_id, value,
+    )
+    if observations is None:
+        return False
+    if observations != document.extracted_data["observations"]:
+        _rebuild(db, document, {**document.extracted_data, "observations": observations}, document.document_date)
+        db.commit()
+    return True
 
 
 def _rollback_ml_writes(document_id) -> None:

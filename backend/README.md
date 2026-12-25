@@ -65,7 +65,7 @@ PostgreSQL (SQLAlchemy)              Chroma (via ml/)      Neo4j (via ml/)
 | Prefix | Endpoints | Backed by |
 |---|---|---|
 | `/api/health` | `POST /api/health` | Postgres, Ollama, Chroma, Neo4j connectivity |
-| `/api/documents` | `GET ` (list), `POST /upload`, `POST /{id}/process`, `GET /{id}`, `PUT /{id}/date`, `DELETE /{id}`, `GET /{id}/events` (SSE; `router_document_events.py`) | `ml.rag.ingest`, `ml.graph` (background task); events from `services/progress.py`; `PUT …/date` rebuilds facts and chunks from the saved extraction |
+| `/api/documents` | `GET ` (list), `POST /upload`, `POST /{id}/process`, `GET /{id}`, `PUT /{id}/date`, `PUT /{id}/results`, `GET /{id}/file`, `DELETE /{id}`, `GET /{id}/events` (SSE; `router_document_events.py`) | `ml.rag.ingest`, `ml.graph` (background task); events from `services/progress.py`; `PUT …/date` and `PUT …/results` rebuild facts and chunks from the saved extraction |
 | `/api/observations`, `/api/timeline` | `GET /api/observations`, `GET /api/timeline` | `ml.graph` (via `graph_reader.py`) |
 | `/api/search` | `GET /evidence` | `ml.rag.retriever.HybridRetriever` |
 | `/api/chat` | `POST /api/chat`, `POST /api/chat/stream` (SSE), `GET /api/chat/messages` | `ml.chains.qa_chain.QAChain` |
@@ -140,7 +140,7 @@ backend/
 │   ├── api/                    # routers — thin passthroughs into ml/ (router_document_events.py holds the SSE route)
 │   ├── database/                # SQLAlchemy models, connection, Alembic migrations
 │   ├── models/                  # Pydantic request/response schemas
-│   ├── services/                 # ml_singletons.py, gpu_modes.py (LIFT/CHAT GPU residency), progress.py (SSE event channel), evidence_search.py (retrieve→rerank→scored citations), document_processor.py (ingest + redate), audit_logger.py, citations.py, graph_reader.py
+│   ├── services/                 # ml_singletons.py, gpu_modes.py (LIFT/CHAT GPU residency), progress.py (SSE event channel), evidence_search.py (retrieve→rerank→scored citations), document_processor.py (ingest, redate, correct a result), audit_logger.py, citations.py, graph_reader.py
 │   └── utils/                    # constants, validators, encryption, sse.py (SSE framing)
 ├── alembic.ini
 └── requirements.txt

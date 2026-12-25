@@ -114,6 +114,7 @@ def test_every_documents_route_the_frontend_calls_is_registered():
     for path, methods in {
         "/api/documents": {"get"}, "/api/documents/upload": {"post"},
         "/api/documents/{document_id}": {"get", "delete"}, "/api/documents/{document_id}/date": {"put"},
+        "/api/documents/{document_id}/results": {"put"}, "/api/documents/{document_id}/file": {"get"},
         "/api/documents/{document_id}/events": {"get"}, "/api/documents/{document_id}/process": {"post"},
         "/api/chat": {"post"}, "/api/chat/stream": {"post"}, "/api/chat/messages": {"get"},
     }.items():

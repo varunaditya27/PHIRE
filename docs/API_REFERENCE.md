@@ -168,6 +168,21 @@ Supply (or correct) a document's clinical date. The backend keeps each document'
 - `404` unknown id; `409` if the document is not `processed` yet.
 - `409` with guidance (delete and upload again) for a document processed before extractions were saved — it has nothing to rebuild from.
 
+### `PUT /api/documents/{document_id}/results`
+Corrects one misread value. The saved extraction is updated and the document's graph facts and search chunks are rebuilt from it, like a date fix, so the timeline, search and chat all use the corrected number. What was first read is kept and returned as the observation's `corrected_from`; sending that value again undoes the correction.
+
+**Request**: `{"observation_id": "3fa85f64-…:ldl_cholesterol", "value": "94"}` (`id` from `GET /api/observations`; the unit and range stay as read).
+**Response**: the updated `DocumentRead`; re-read `GET /api/observations` for the facts.
+- A flag (`interpretation`) was read together with the wrong value. If the result has a printed range the flag is set aside, and restored when the correction is undone.
+- `422` for a blank value, or words where there was a number.
+- `404` unknown document, or no such result in it. The halves of a blood pressure are derived: correct `Blood Pressure` itself (`"118/76"`).
+- `409` as for `/date`.
+- Re-running `/process` reads the file afresh and drops corrections. The app only offers that for failed documents.
+- Free-text sections of the record are indexed as read. If a wrong number was also read there, search can still quote it.
+
+### `GET /api/documents/{document_id}/file`
+The original file as uploaded, with its own content type, `Content-Disposition: inline` and `Cache-Control: no-store`. `404` if the document is unknown or its file is gone. Audited like every other `/api/documents` route.
+
 ### `DELETE /api/documents/{document_id}`
 Removes a document everywhere it was written: its Chroma chunks, its Neo4j facts (observations, medications, conditions, the `Document` node), the stored file, and the Postgres row. `204` on success; `404` unknown id; `409` while the document is still `processing`. Cleanup errors are **not** swallowed (the endpoint returns `500` and keeps the row so you can retry) — a "deleted" document whose facts still answer chat would be a silent privacy failure.
 
@@ -205,7 +220,8 @@ Query parameters (optional):
     "reference_range": "0-100",
     "interpretation": "high",
     "status": null,
-    "observed_date": "2026-08-20"
+    "observed_date": "2026-08-20",
+    "corrected_from": null             // what was first read, if the user corrected the value
   }
 ]
 ```

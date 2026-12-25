@@ -32,6 +32,7 @@ class ObservationRead(BaseModel):
     interpretation: str | None = None
     status: str | None = None  # medication/condition status (e.g. "active", "continued") -- N/A for labs
     observed_date: date | None = None
+    corrected_from: str | None = None  # what was first read, if the user has since corrected the value
 
     model_config = {"from_attributes": True}
 

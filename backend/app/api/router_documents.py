@@ -12,6 +12,7 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
@@ -19,11 +20,11 @@ from starlette.concurrency import run_in_threadpool
 from app.config import get_settings
 from app.database.connection import get_db
 from app.database.schemas import Document
-from app.models.document import DocumentDateUpdate, DocumentRead, DocumentUploadResponse
+from app.models.document import DocumentDateUpdate, DocumentRead, DocumentUploadResponse, ResultCorrection
 from app.services import progress
 from app.services.gpu_modes import CHAT, gpu_mode
 from app.services.ml_singletons import get_retriever, new_graph_client
-from app.services.document_processor import process_document, redate_document
+from app.services.document_processor import correct_result, process_document, redate_document
 from app.utils.constants import SUPPORTED_FILE_TYPES, DocumentStatus
 from app.utils.validators import read_upload_within_limit, validate_upload
 
@@ -125,6 +126,21 @@ def list_documents(db: Session = Depends(get_db)) -> list[Document]:
     return db.query(Document).order_by(Document.uploaded_at.desc()).all()
 
 
+def _editable_document(db: Session, document_id: uuid.UUID) -> Document:
+    """A processed document whose facts can be rebuilt from its saved extraction; 404/409 otherwise."""
+    document = db.get(Document, document_id)
+    if document is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    if document.status != DocumentStatus.PROCESSED.value:
+        raise HTTPException(status_code=409, detail="Document is not processed yet; change it once it finishes.")
+    if document.extracted_data is None:
+        raise HTTPException(
+            status_code=409,
+            detail="This document was processed before extractions were saved; delete it and upload it again.",
+        )
+    return document
+
+
 @router.put("/{document_id}/date", response_model=DocumentRead)
 def set_document_date(document_id: uuid.UUID, body: DocumentDateUpdate, db: Session = Depends(get_db)) -> Document:
     """Supply (or correct) a document's clinical date; its facts and search chunks are rebuilt at that date.
@@ -132,18 +148,42 @@ def set_document_date(document_id: uuid.UUID, body: DocumentDateUpdate, db: Sess
     For a document flagged `needs_date` because no date could be extracted. Uses the saved extraction, so
     it takes seconds, not a re-run of the vision model.
     """
+    document = _editable_document(db, document_id)
+    redate_document(db, document, body.document_date.isoformat())
+    return document
+
+
+@router.put("/{document_id}/results", response_model=DocumentRead)
+def correct_document_result(document_id: uuid.UUID, body: ResultCorrection, db: Session = Depends(get_db)) -> Document:
+    """Correct one misread result. What was first read is kept, and returned as the observation's `corrected_from`."""
+    document = _editable_document(db, document_id)
+    try:
+        found = correct_result(db, document, body.observation_id, body.value)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if not found:
+        raise HTTPException(status_code=404, detail="This document has no such result.")
+    return document
+
+
+@router.get("/{document_id}/file", response_class=FileResponse)
+def get_document_file(document_id: uuid.UUID, db: Session = Depends(get_db)) -> FileResponse:
+    """The original file exactly as uploaded, so a result can be checked against it."""
     document = db.get(Document, document_id)
     if document is None:
         raise HTTPException(status_code=404, detail="Document not found")
-    if document.status != DocumentStatus.PROCESSED.value:
-        raise HTTPException(status_code=409, detail="Document is not processed yet; set its date once it finishes.")
-    if document.extracted_data is None:
-        raise HTTPException(
-            status_code=409,
-            detail="This document was processed before extractions were saved; delete it and upload it again.",
-        )
-    redate_document(db, document, body.document_date.isoformat())
-    return document
+    path = Path(document.storage_path)
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="The original file is no longer on this computer.")
+    return FileResponse(
+        path,
+        media_type=document.content_type,
+        filename=document.filename,
+        content_disposition_type="inline",
+        # The type was declared by whoever uploaded it, so the browser must not guess another one; and a
+        # health record shouldn't be left behind in its cache.
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"},
+    )
 
 
 @router.get("/{document_id}", response_model=DocumentRead)
