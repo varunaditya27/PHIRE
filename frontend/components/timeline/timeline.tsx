@@ -260,6 +260,9 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
               Only outside range
             </button>
           )}
+          <Link href="/summary" className="textlink text-sm md:ml-3">
+            Summary for your doctor
+          </Link>
           {undated > 0 && (
             <Link href="/documents" className="textlink text-sm text-mark md:ml-3">
               {undated === 1 ? "1 record needs a date" : `${undated} records need a date`}

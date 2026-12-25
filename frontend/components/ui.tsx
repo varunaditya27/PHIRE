@@ -190,3 +190,13 @@ export function Outside({ place, className }: { place: Standing; className?: str
     </span>
   );
 }
+
+/** Says that a value is no longer what was read from the record, and what that was. */
+export function Corrected({ from, children }: { from?: string | null; children?: React.ReactNode }) {
+  if (!from) return null;
+  return (
+    <span className="block text-xs text-ink-muted">
+      Corrected by you, first read as {from}.{children}
+    </span>
+  );
+}

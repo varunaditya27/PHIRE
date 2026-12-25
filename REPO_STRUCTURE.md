@@ -41,7 +41,7 @@ phire/
 │       │   ├── __init__.py
 │       │   ├── router_health.py      # POST /api/health, GET /api/ping
 │       │   ├── router_chat.py        # POST /api/chat, POST /api/chat/stream (SSE), GET /api/chat/messages
-│       │   ├── router_documents.py   # GET /api/documents, POST /upload, /process, GET /{id}, PUT /{id}/date, DELETE /{id}
+│       │   ├── router_documents.py   # GET /api/documents, POST /upload, /process, GET /{id}, PUT /{id}/date, PUT /{id}/results, GET /{id}/file, DELETE /{id}
 │       │   ├── router_document_events.py # GET /api/documents/{id}/events (SSE)
 │       │   ├── router_observations.py# GET /api/observations, GET /api/timeline
 │       │   ├── router_search.py      # GET /api/search/evidence
@@ -64,7 +64,7 @@ phire/
 │       │
 │       ├── services/
 │       │   ├── __init__.py
-│       │   ├── document_processor.py  # Background ingestion, transactional rollback, redate (missing-date fix)
+│       │   ├── document_processor.py  # Background ingestion, transactional rollback, redate (missing-date fix), correct_result (misread values)
 │       │   ├── graph_reader.py        # Cypher queries for timeline & observations
 │       │   ├── ml_singletons.py       # Lazy cached ML models (get_extractor: lift or Ollama vision) & the process-wide GPU_LOCK
 │       │   ├── gpu_modes.py           # gpu_mode(LIFT|CHAT): mutually exclusive GPU residency groups
@@ -119,6 +119,7 @@ phire/
 │   │   ├── readings.ts             # Observations → timeline rows, panels, printed ranges
 │   │   ├── readings.test.ts        # npm test
 │   │   ├── glossary.ts             # What each test measures, in one line
+│   │   ├── summary.ts              # What goes on the doctor's summary
 │   │   ├── find.ts, goto.ts        # Matching for the finder; how it tells a page what to open
 │   │   ├── claims.ts               # Verdict wording; splits an answer back into its claims
 │   │   ├── stages.ts               # Wording of pipeline stages

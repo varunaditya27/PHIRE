@@ -72,6 +72,8 @@ export interface ObservationRead {
   interpretation: string | null;
   status: string | null;
   observed_date: string | null;
+  /** What was first read, if the person has since corrected the value. */
+  corrected_from?: string | null;
 }
 
 export interface TimelinePoint {
@@ -203,6 +205,14 @@ export const api = {
         method: "PUT",
         body: JSON.stringify({ document_date: documentDate }),
       }),
+    /** Replace a misread value; the backend rebuilds the document's facts and search passages from it. */
+    correct: (id: string, observationId: string, value: string) =>
+      fetchAPI<DocumentRead>(`/api/documents/${id}/results`, {
+        method: "PUT",
+        body: JSON.stringify({ observation_id: observationId, value }),
+      }),
+    /** The original, exactly as it was added. */
+    file: async (id: string) => (await request(`/api/documents/${id}/file`)).blob(),
     get: (id: string) => fetchAPI<DocumentRead>(`/api/documents/${id}`),
     /** Delete a document and everything derived from it (vectors, graph facts, file). */
     remove: async (id: string) => {

@@ -913,3 +913,40 @@ html[data-developed] :is(.door-words > *, .door .expose) {
     translate: 0 8px;
   }
 }
+
+/* On paper only the summary is left, in the ink and on the sheet the printer has, whatever theme the screen is in. */
+@media print {
+  @page {
+    margin: 13mm 15mm;
+  }
+
+  html,
+  body,
+  .paper-only {
+    background: #fff !important;
+  }
+
+  .paper-only {
+    --ink: #000;
+    --ink-muted: #444;
+    --line: #bbb;
+
+    color: #000;
+    max-width: none;
+    padding: 0 !important;
+    box-shadow: none;
+    font-size: 11pt;
+  }
+
+  #page:has(.paper-only) > :not(main),
+  #page:has(.paper-only) main > :not(:has(.paper-only)),
+  #page:has(.paper-only) .paper-only ~ * {
+    display: none !important;
+  }
+
+  #page:has(.paper-only) :has(> .paper-only) {
+    padding: 0 !important;
+    margin: 0;
+    max-width: none;
+  }
+}

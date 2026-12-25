@@ -16,7 +16,7 @@ import {
 } from "@/lib/readings";
 import { cn } from "@/lib/utils";
 import { Figure } from "@/components/figure";
-import { Outside } from "@/components/ui";
+import { Corrected, Outside } from "@/components/ui";
 import { Plot } from "./plot";
 
 function describe(row: Row) {
@@ -235,6 +235,7 @@ export function TimelineRow({
                               </span>
                               <Beside row={row} reading={r} />
                             </div>
+                            <Corrected from={r.correctedFrom} />
                             {r.documentId && (
                               <Link
                                 href={`/documents#${r.documentId}`}

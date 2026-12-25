@@ -17,6 +17,7 @@ const PAGES = [
   { name: "Ask", href: "/chat" },
   { name: "Records", href: "/documents" },
   { name: "Evidence", href: "/search" },
+  { name: "Summary for your doctor", href: "/summary" },
 ];
 
 /** Kept between openings, so the list is there at once and then brought up to date. */
