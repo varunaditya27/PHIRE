@@ -40,9 +40,9 @@ function Latest({ row }: { row: Row }) {
 }
 
 const group =
-  "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-4 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-ink-muted";
+  "[&_[cmdk-group-heading]]:px-4 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-6 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-ink-muted";
 const item =
-  "group/item flex min-h-11 cursor-pointer items-center gap-3 rounded px-3 py-2 text-sm data-[selected=true]:bg-stain-soft/60";
+  "group/item flex min-h-12 cursor-pointer items-center gap-3 rounded px-4 py-2 text-[0.9375rem] data-[selected=true]:bg-stain-soft/60";
 
 /** Any result, medicine or record by name, from any page. */
 export function Find({ onClose }: { onClose: () => void }) {
@@ -106,20 +106,20 @@ export function Find({ onClose }: { onClose: () => void }) {
       className="slip mx-auto mb-auto mt-[12dvh] w-[min(42rem,calc(100vw-1.5rem))] overflow-hidden text-ink max-md:mt-3"
     >
       <Command label="Find" filter={rank} loop className="flex max-h-[min(34rem,76dvh)] flex-col max-md:max-h-[60dvh]">
-        <div className="flex items-center gap-3 border-b border-line px-5">
+        <div className="flex items-center gap-3 border-b border-line px-6">
           <Search strokeWidth={1.75} aria-hidden="true" className="size-5 shrink-0 text-ink-muted" />
           <Command.Input
             autoFocus
             value={search}
             onValueChange={setSearch}
-            placeholder="Find a result, medicine or record"
-            className="h-14 w-full bg-transparent font-display text-xl outline-none placeholder:text-ink-muted max-md:text-lg"
+            placeholder="Find a result or record"
+            className="h-16 w-full bg-transparent font-display text-xl outline-none placeholder:text-ink-muted max-md:text-lg"
           />
           <kbd aria-hidden="true" className="font-sans text-xs text-ink-muted pointer-coarse:hidden">
             Esc
           </kbd>
         </div>
-        <Command.List className="scroll-py-3 overflow-y-auto overscroll-contain px-2 pb-3">
+        <Command.List className="scroll-py-3 overflow-y-auto overscroll-contain px-2 pb-4">
           {results.length > 0 && (
             <Command.Group heading="Results" className={group}>
               {list(results)}

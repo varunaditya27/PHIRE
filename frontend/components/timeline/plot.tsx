@@ -109,7 +109,7 @@ export function Plot({ row, x, at, open }: PlotProps) {
     <div
       className={cn(
         "absolute inset-x-0 transition-[top,bottom] duration-(--travel) ease-(--ease-settle)",
-        open ? "bottom-3 top-7" : "inset-y-1.5",
+        open ? "bottom-6 top-10" : "inset-y-5",
       )}
     >
       {range && (

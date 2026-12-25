@@ -175,9 +175,9 @@ function Conversation({ past, starters, prefill }: { past: Turn[]; starters: str
               <article
                 key={turn.id}
                 ref={last ? newest : undefined}
-                className={`scroll-mt-0 border-t border-line py-9 first:border-0 md:scroll-mt-[3.9375rem] ${last && turn.fresh ? "min-h-[calc(100dvh-10.5rem)]" : ""}`}
+                className={`scroll-mt-0 border-t border-line py-14 first:border-0 md:scroll-mt-[3.9375rem] ${last && turn.fresh ? "min-h-[calc(100dvh-10.5rem)]" : ""}`}
               >
-                <header className="spine mb-4 items-baseline gap-y-1">
+                <header className="spine mb-5 items-baseline gap-y-1">
                   <time dateTime={turn.askedAt} className="text-sm text-ink-muted">
                     {formatStamp(turn.askedAt)}
                   </time>

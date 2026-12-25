@@ -568,13 +568,15 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 - A cover, once per tab, that folds up into the header; the first time on a computer it develops from unexposed paper to blue. No password: the backend has no accounts.
 - Records show a contact strip: one dot per result against its own printed range, faint until the record is reached for. Evidence scores are shown on a step wedge.
 - Interface text cut and rewritten in plain words throughout.
-- Results are explained as well as drawn. The Timeline opens with a sentence naming what is outside its range; each row says how far from the range it is and how it has changed; range limits, including both halves of a blood pressure, are labelled on the chart; a key names the marks; an opened row says what the test measures. A range is drawn only from the date the lab began printing it.
+- Results are explained as well as drawn. The Timeline opens with a sentence naming what is outside its range; each row says how far from the range it is; range limits, including both halves of a blood pressure, are labelled on the chart; a key names the marks; an opened row says what the test measures and how the result has changed. A range is drawn only from the date the lab began printing it.
 - Evidence scores read "Strong", "Fair" or "Weak" instead of a percentage, which looked like a probability and wasn't one. Contradicted statements no longer show one.
+- Spacing opened up on every page, and anything said twice now said once: closed rows no longer repeat a range the chart already labels, a record has one line of summary, and the "outside range" filter appears only when there are more than two to filter.
 
 - Timeline: an "outside range" filter; when two records disagree about a day, both values are named; the same test in two units is kept on two rows.
 - `npm test`: unit tests for reading printed ranges, flags, change and citations. A range with several tiers ("Deficient <20; Insufficient 20-29; Sufficient 30-100") is shown as printed and never drawn as one band.
 
 **Fixed**
+- On a phone, values in an opened Timeline row were white on white.
 - Backend error messages were shown wrapped in quotation marks; a stopped backend read "Failed to fetch".
 - The first click on the theme switch did nothing when the system theme was dark.
 - All ESLint errors. An axe audit reports no violations on any page, in both themes, at 1440px and 390px, and contrast over imagery was measured from the rendered pixels. Checked in Chrome, Firefox and the Safari engine.

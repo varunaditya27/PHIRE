@@ -17,7 +17,7 @@ import {
   parsePressure,
   parseRange,
   standing,
-  tally,
+  summarise,
 } from "@/lib/readings";
 
 let id = 0;
@@ -215,7 +215,8 @@ test("the overview counts only results that can be compared with something", () 
   const { total, outside } = overview(panels);
   assert.deepEqual([total, outside.map((r) => r.name)], [2, ["Glucose"]]);
   const facts = [lab("A", "1 x", 1, { reference_range: "0 - 2" }), lab("B", "3 x", 3, { reference_range: "0 - 2" })];
-  assert.equal(tally(facts), "1 in range, 1 outside");
+  assert.equal(summarise(facts), "2 results, 1 outside range");
+  assert.equal(summarise(facts.slice(0, 1)), "1 result");
 });
 
 test("a range is only drawn for the time it was the printed one", () => {
