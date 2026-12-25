@@ -157,7 +157,7 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
   return (
     <>
       <Band title="Records">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:justify-center">
           <Button look="band" busy={adding} onClick={() => picker.current?.click()} className="group">
             <Plus
               strokeWidth={2}

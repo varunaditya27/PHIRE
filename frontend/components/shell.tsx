@@ -117,7 +117,7 @@ function PageNames({ active }: { active: number }) {
     <nav
       ref={nav}
       aria-label="Pages"
-      className="relative isolate hidden -translate-y-1 items-baseline gap-7 md:flex lg:gap-10"
+      className="relative isolate hidden -translate-y-1 items-baseline gap-5 md:flex lg:gap-10"
     >
       <span ref={wash} aria-hidden="true" className="absolute left-0 -z-20 h-3 origin-left bg-band-wash opacity-0" />
       {PAGES.map((page, i) => (
@@ -154,13 +154,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       {/* 40px of air at the top of the page, which scrolls away and leaves the 64px row in place. */}
       <header className="z-30 bg-band text-band-ink md:sticky md:-top-10 md:pt-10">
-        <div className="gutter flex h-14 items-center justify-between md:grid md:h-16 md:grid-cols-[11.5rem_minmax(0,1fr)_auto] md:gap-x-8 lg:grid-cols-[13.5rem_minmax(0,1fr)_auto]">
+        <div className="gutter flex h-14 items-center justify-between md:grid md:h-16 md:grid-cols-[1fr_auto_1fr]">
           {/* The two are nudged onto one baseline. */}
           <Link href="/" className="group w-fit md:translate-y-1">
             <Lockup className="h-7" />
           </Link>
           <PageNames active={active} />
-          <ThemeSwitch />
+          <div className="justify-self-end">
+            <ThemeSwitch />
+          </div>
         </div>
       </header>
 
@@ -205,7 +207,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The rest of the dark strip: the controls this page is about, starting in the second column.
+ * The rest of the dark strip: the controls this page is about, centred under the page names.
  * On a phone it also carries the page's title; on a wider screen the header already says it,
  * unless the page isn't in the header (an error, a missing page).
  */
@@ -217,7 +219,7 @@ export function Band({ title, children }: { title: string; children?: React.Reac
           <h1 className={cn("font-display text-3xl font-medium", PAGES.some((p) => p.name === title) && "md:sr-only")}>
             {title}
           </h1>
-          {children && <div className="indent max-md:mt-4">{children}</div>}
+          {children && <div className="max-md:mt-4 md:flex md:flex-col md:items-center">{children}</div>}
         </div>
       </div>
     </ViewTransition>
