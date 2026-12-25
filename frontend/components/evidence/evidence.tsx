@@ -118,7 +118,7 @@ export function Evidence() {
             e.preventDefault();
             void run(mode, text[mode].trim());
           }}
-          className="mt-5 flex items-center gap-3 border-b border-band-muted pb-2 transition-colors focus-within:border-band-stain"
+          className="mt-5 flex w-full max-w-3xl items-center gap-3 border-b border-band-muted pb-2 transition-colors focus-within:border-band-stain"
         >
           <input
             key={mode}

@@ -176,7 +176,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
   return (
     <>
       <Band title="Timeline">
-        <div className="flex flex-wrap items-center min-h-11 gap-x-3 gap-y-3">
+        <div className="flex flex-wrap items-center min-h-11 gap-x-3 gap-y-3 md:justify-center">
           {scopes.length > 1 && <Choice label="Show" options={scopes} value={scope} onChange={setScope} />}
           {outside.size > 0 && (
             <button

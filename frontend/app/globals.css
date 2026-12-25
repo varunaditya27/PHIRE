@@ -216,8 +216,7 @@
   }
 }
 
-/* The same three columns for every page: when, what, and (once there is room) where it comes from.
-   The header sits on them too, so the page names start where the content does. */
+/* The same three columns for every page: when, what, and (once there is room) where it comes from. */
 @utility spine {
   display: grid;
   column-gap: 2rem;

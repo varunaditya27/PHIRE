@@ -483,8 +483,8 @@ not twelve equally important boxes, and not six metric tiles competing for the s
 
 ```text
 ┌────────────────────────────────────────────────────────────┐
-│ PHIRE        Timeline  Ask  Records  Evidence        theme │  band (dark)
-│              the page's controls                           │
+│ PHIRE       Timeline  Ask  Records  Evidence         theme │  band (dark)
+│                    the page's controls                     │
 ├────────────────────────────────────────────────────────────┤
 │ when         what                              where from  │  ground (light)
 └────────────────────────────────────────────────────────────┘
@@ -493,12 +493,12 @@ not twelve equally important boxes, and not six metric tiles competing for the s
 ### The spine
 
 Every page uses the same three columns (`spine` in `globals.css`): **when**, **what**, **where it comes from**. A date, a
-result, its value; a time, an answer, its sources; a match, a passage, its document. The header sits on the same columns, so
-the page names start exactly where the content does. Nothing starts at a fourth place.
+result, its value; a time, an answer, its sources; a match, a passage, its document. Nothing in the content starts at a fourth
+place.
 
 ### The header
 
-The page names are the navigation *and* the title. They are set at display size, so no page repeats its own name underneath.
+The page names are centred in the window, with the page's controls centred under them. They are the navigation *and* the title. They are set at display size, so no page repeats its own name underneath.
 The current one is bright and carries the wash; the others are dim, and the wash is drawn under them on hover. It travels
 between them on a page change, passing behind the words. The logo and the names share a baseline.
 
