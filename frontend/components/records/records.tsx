@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type DocumentRead, type ObservationRead, type ProgressEvent } from "@/lib/api";
 import { describeContents } from "@/lib/readings";
 import { messageOf, useLoad } from "@/lib/use-load";
+import { FullPlate } from "@/components/print";
 import { Band, Body, Footer } from "@/components/shell";
 import { Button, Confirm, Problem } from "@/components/ui";
 import { Record } from "./record";
@@ -294,10 +295,11 @@ function DropLayer({ onDrop }: { onDrop: (files: File[]) => void }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-stain-soft transition-[clip-path] duration-500 ease-(--ease-travel)"
+      className="pointer-events-none fixed inset-0 z-50 print grid items-end p-[6vw] transition-[clip-path] duration-500 ease-(--ease-travel)"
       style={{ clipPath: `circle(${over ? "150vmax" : "0px"} at ${origin.x}px ${origin.y}px)` }}
     >
-      <p className="font-display text-4xl font-medium text-ink">Drop to add</p>
+      <FullPlate plate="kidney" />
+      <p className="relative font-display text-4xl font-medium md:text-5xl">Drop to add</p>
     </div>
   );
 }

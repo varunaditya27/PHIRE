@@ -71,19 +71,23 @@ process behind botanical plates and blueprints. The same pigment is a pathology
 stain (Perls' Prussian blue shows iron in tissue). In both, nothing is drawn by
 hand; the blue only makes what is there visible.
 
-PHIRE does the same with a health record, and takes three things from it:
+PHIRE does the same with a health record. The interface is made of the parts of a print:
 
-- **One sheet.** The light theme is blue paper, the dark theme is the print made
-  on it. The header, the time axis and the page are the same sheet, not stacked panels.
-- **Light is evidence.** A lab's printed range, a cited sentence and a matched
-  word are where the sheet has been exposed: a pale wash on the blue.
-- **One red mark.** Small, like a stamp on a plate. It points at a record (on the
-  time axis, beside a citation), at the page you are on, or at something that needs you.
+- **Paper** is the page: names, figures, tables and everything the person reads or types.
+- **The print** is whatever PHIRE has drawn from the record: the top of each page, the
+  timeline's chart, a record's contact strip. Deep blue, hand-brushed, uneven in tone.
+- **Exposure** is evidence. In a print, a lab's range is the part the light reached; on
+  paper, a cited sentence or a matched word takes the blue.
+- **A white slip** is detail laid on top: the readings behind a row, the contents of a record.
+- **One red mark**, small, like a stamp on a plate. It points at a record, at the page
+  you are on, or at something that needs you.
+
+Each page has its own plate: a heart for the timeline, lungs for Ask, a kidney for Records,
+a retina for Evidence. They are vessel trees grown by our own program
+(`docs/brand/make/`), not stock art, and not diagrams: they are decoration and hidden
+from screen readers.
 
 (Logo, colour names and voice: [docs/BRAND.md](docs/BRAND.md).)
-
-A person learns this once, on the first screen, and it holds everywhere: *where
-the paper is lit, there is something behind it.*
 
 The second idea is **one time axis**. A health record is a set of things that
 happened at the same time as other things. The timeline puts every result,
@@ -103,7 +107,7 @@ Every row, axis and table sits on one grid. Dates, units and ranges are always s
 
 ### 3. Alive
 
-The interface answers the person's hand: a crosshair that settles on real dates, figures that roll when they change, a wash of light when evidence lands. Never urgent, never alarmed.
+The interface answers the person's hand: a crosshair that settles on real dates, figures that roll when they change, blue taking to the paper when evidence lands. Never urgent, never alarmed.
 
 **Warmth must never soften into false certainty, and precision must never harden into clinical detachment.**
 
@@ -249,33 +253,37 @@ Personality comes primarily from:
 
 ```css
 :root {
-  --ground: #c7dce9;       /* blue paper: the page and the header, one sheet */
-  --surface: #f6fafc;      /* a white sheet on it: an opened row, an input, a dialog, a notice */
-  --line: #a6c5d7;
-  --line-strong: #7a9fb6;  /* the edges of the ruler and of controls */
-  --line-sheet: #d0dfe8;   /* rules inside an opened row */
+  --ground: #e3edf2;       /* paper, with a cotton grain */
+  --surface: #fcfdfd;      /* a slip laid on it: details, inputs, dialogs, notices */
+  --line: rgb(62 118 154 / 0.26);   /* translucent, so one rule crosses paper and print */
 
-  --ink: #0b2b47;          /* text, readings, primary buttons */
-  --ink-muted: #35566f;
-  --ink-faint: #4d7390;    /* the page names you are not on; large text only */
-  --dye: #1a5e92;          /* medications and conditions, which are spans and not values */
-
-  --stain: #0d4f84;        /* the name of a source */
-  --stain-line: #3c84b3;
-  --stain-edge: #7ca6be;   /* the printed limit of a range */
-  --stain-soft: #f1f7fa;   /* a range, a citation's wash, a matched word */
-  --stain-sheet: #d8e7ef;  /* the same range inside an opened row, which is already white */
-
+  --ink: #08243d;
+  --ink-muted: #3f5e75;
+  --stain: #0b4f88;        /* the name of a source */
+  --stain-soft: #b9d9ea;   /* a citation's wash, a matched word */
   --mark: #b02213;         /* the one warm colour */
+
+  --print-deep: #052341;   /* where the emulsion pooled: edges, corners */
+  --print: #0b3a66;
+  --print-thin: #1a68a4;   /* where it ran thin: the middle, near the light */
 }
 ```
 
-In the dark theme the ground is Prussian blue itself (`#0c3859`), not a near-black.
+`.print` turns every token over (pale ink, light ranges, `#ffb3a0` for the mark), so a
+component is written once and works on either. The dark theme uses the same values on a
+darkened page (`#071d33`), so the prints are the brightest thing in the room.
 
-### Light means evidence
+### Depth comes from tone and overlap
 
-The pale wash (`--stain-soft`) marks what traces back to a source. Do not use it
-for a button, a heading, a decoration or a mood.
+The blues run from nearly black to nearly white, and every print carries emulsion texture
+and a brushed edge. Layers are real ones: paper, print, slip. `--lift` is the only shadow
+and belongs to slips. No glows, no glass, no gradient that isn't emulsion or exposure.
+
+### Exposure means evidence
+
+`--stain-soft` marks what traces back to a source. Do not use it for a button, a heading,
+a decoration or a mood. How strong a match is, is shown on a **step wedge**: ten tones from
+pale to deep, filled as far as the score goes.
 
 ### Red is small
 
@@ -287,7 +295,7 @@ near each other are red, one of them shouldn't be.
 ### Health-semantic color (critical rule)
 
 No green, amber or red on a health value. PHIRE does not triage. A value outside
-its range is shown by *position*, outside the light band, and by the lab's own
+its range is shown by *position*, outside the exposed band, and by the lab's own
 printed flag as a word. `--mark` never touches a reading, its dot or its flag.
 
 ---
@@ -514,10 +522,24 @@ The page names are centred in the window, with the page's controls centred under
 The current one is dark and underlined by the red mark; the others are faint and darken on hover. The mark travels between
 them on a page change. The logo and the names share a baseline.
 
-The header has 40px of air above it that scrolls away; the 64px row stays, and on the timeline the axis stays under it. The header is the
-same sheet as the page; a hairline appears under it only once the page has scrolled beneath.
+The header has 40px of air above it that scrolls away; the 64px row stays, and on the timeline the axis stays under it. At the top of
+a page the header is clear and the page's plate shows through it; once that has scrolled away it takes a print of its own.
 
 On a phone the names become a bar at the bottom, with icons and labels in reach of a thumb, and the page shows its title.
+
+---
+
+### The chart hangs from the ruler
+
+The timeline's chart is one print, let down from the time axis to the last row. Names are on the paper to its left and figures
+to its right. Opening a row makes its part of the print taller and lays a slip with every reading over it. On a phone each row
+is its own strip, printed from one side of the screen to the other.
+
+### Opening PHIRE
+
+The first page of a tab is the cover: the coated paper is still yellow-green, water runs down it, and the heart comes up blue.
+**Open** folds the sheet up into the header. It asks for no password, because the backend has no accounts
+(`docs/BACKLOG.md`), and a field that protected nothing would be a lie. When accounts exist, they go here (`components/door.tsx`).
 
 ---
 
@@ -1949,8 +1971,10 @@ interfaces (§06). The dark strip made each page two stacked panels. Pink
 filled large areas and shared the screen with a second warm colour for alerts.
 
 Proposed change:
-§01 the cyanotype idea; §05 color. One pigment, one sheet, light for evidence,
-and one warm colour that stays small. Layout, type and motion are unchanged.
+§01 the cyanotype idea; §05 color; §13 the cover, the hanging chart. Paper, print and
+slip as the three layers; plates, brushed edges and exposure as the imagery; one warm
+colour that stays small. (A first version, one flat blue sheet, had no depth and was
+replaced the same day.)
 
 Impact:
 frontend/, docs/BRAND.md and the brand files.
@@ -1974,7 +1998,7 @@ Before delivering any frontend work, perform this review.
 
 ## B. Color
 
-- [ ] Is every pale wash something that traces to a source?
+- [ ] Is every wash of `--stain-soft` something that traces to a source?
 - [ ] Is red small, and pointing at a record, the current page, or something that needs the person?
 - [ ] Are semantic colors meaningful, and never used to imply a diagnosis (§05)?
 - [ ] Is there any unnecessary gradient?
@@ -2119,7 +2143,7 @@ Every major design choice should survive this sentence:
 
 Examples:
 
-> We keep the pale wash for evidence because attribution has to be recognizable at a glance.
+> We keep the exposed blue for evidence because attribution has to be recognizable at a glance.
 
 > We put everything on one time axis because a result means little without what else was happening then.
 

@@ -297,6 +297,16 @@ export function notableFlag(flag: string | null): string | null {
   return /^(normal|unspecified|unknown)$/i.test(word) ? null : word;
 }
 
+/** Where a result sits against its own printed range: 0 at the lower limit, 1 at the upper. Null when there is no range to say. */
+export function againstRange(obs: ObservationRead): number | null {
+  const range = parseRange(obs.reference_range);
+  const value = Number.parseFloat(splitReading(obs).main);
+  if (!range || !Number.isFinite(value) || !/^\d+(\.\d+)?$/.test(splitReading(obs).main)) return null;
+  const lo = range.lo ?? 0;
+  const hi = range.hi ?? lo * 2;
+  return hi > lo ? Math.min(1.55, Math.max(-0.55, (value - lo) / (hi - lo))) : null;
+}
+
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function questionFor(row: Row): string {

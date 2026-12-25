@@ -77,7 +77,7 @@ export function TimelineRow({
   return (
     <li className="unfold -mx-4" data-open={!hidden}>
       <div className="px-4">
-        <div className="bleed group/row border-t border-line" data-open={open}>
+        <div className="lane group/row border-t border-line" data-open={open}>
           <div className="track items-stretch max-md:pt-3">
             <h3 className="[grid-area:name] flex">
               <button
@@ -112,11 +112,11 @@ export function TimelineRow({
               role="img"
               aria-label={describe(row)}
               className={cn(
-                "relative overflow-hidden transition-[height] duration-(--travel) ease-(--ease-settle) [grid-area:plot]",
+                "print strip-phone relative transition-[height] duration-(--travel) ease-(--ease-settle) [grid-area:plot]",
                 row.kind === "number" ? (open ? "h-48" : "h-[4.75rem]") : "h-14",
               )}
             >
-              <div className={cn("absolute inset-0", intro && "sweep-in")}>
+              <div className={cn("absolute inset-0 overflow-hidden", intro && "sweep-in")}>
                 {/* On a phone, and in an open row, the year marks and crosshair stay inside the plot. */}
                 <span aria-hidden="true" className={open ? undefined : "md:hidden"}>
                   {years.map((day) => (
@@ -169,8 +169,8 @@ export function TimelineRow({
 
           <div id={detailId} className="unfold" data-open={open}>
             <div>
-              <div className="track pb-6 pt-2">
-                <div className="max-md:col-span-2 md:col-start-2 md:col-end-4">
+              <div className="track pb-10 pt-4">
+                <div className="slip px-4 pb-5 pt-2 max-md:col-span-2 md:col-start-2 md:col-end-4 md:-ml-1 md:px-5">
                   <table className="w-full text-sm tabular-nums">
                     <thead className="sr-only">
                       <tr>

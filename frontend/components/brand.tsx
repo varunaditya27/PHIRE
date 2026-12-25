@@ -1,6 +1,7 @@
 // The mark is a "p": the stem is the mark every record leaves on the time axis, the bowl a cell.
 // Drawn here so its nucleus can move; the standalone files are in public/brand/, the rules in docs/BRAND.md.
 
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 const BODY =
@@ -21,10 +22,15 @@ export function WorkingMark({ className }: { className?: string }) {
 
 /** Mark and name. Inside a `group`, hovering sends the nucleus once around its cell. */
 export function Lockup({ className }: { className?: string }) {
+  const cell = useId();
   return (
     <svg viewBox="3.6 0 130.2 32" role="img" aria-label="PHIRE" className={cn("overflow-visible", className)}>
-      <path d={BODY} className="fill-mark" />
-      <circle cx="20.1" cy="11.9" r="5.5" className="orbit fill-ground" />
+      {/* The nucleus is a hole, so whatever the mark lies on shows through it. */}
+      <mask id={cell} maskUnits="userSpaceOnUse" x="0" y="0" width="34" height="32">
+        <rect width="34" height="32" fill="#fff" />
+        <circle cx="20.1" cy="11.9" r="5.5" fill="#000" className="orbit" />
+      </mask>
+      <path d={BODY} mask={`url(#${cell})`} className="fill-mark" />
       <path d={LETTERS} transform="translate(40 25.87)" className="fill-ink" />
     </svg>
   );

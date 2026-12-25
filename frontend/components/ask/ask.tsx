@@ -202,7 +202,7 @@ function Conversation({ past, starters, prefill }: { past: Turn[]; starters: str
             );
           })}
 
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-5 mt-auto bg-ground px-5 pb-3 pt-2 indent md:bottom-0 md:mx-0 md:pr-0 md:pb-4 xl:pr-[19rem]">
+          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-5 mt-auto paper px-5 pb-3 pt-2 indent md:bottom-0 md:mx-0 md:pr-0 md:pb-4 xl:pr-[19rem]">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
