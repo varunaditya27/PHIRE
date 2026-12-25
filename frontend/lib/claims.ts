@@ -25,7 +25,11 @@ export function verdict(c: Claim): string {
   }
 }
 
-export const percent = (n: number) => `${Math.round(n * 100)}%`;
+/**
+ * How well a source backs a claim, or fits a search. The score behind it blends several signals (ml/claims/confidence.py)
+ * and is not a probability, so it is never shown as a percentage: "94%" would be read as "94% likely to be true".
+ */
+export const strength = (score: number) => (score >= 0.75 ? "Strong" : score >= ABSTENTION_THRESHOLD ? "Fair" : "Weak");
 
 export const hostOf = (url: string) => {
   try {

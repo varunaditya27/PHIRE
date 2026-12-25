@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import type { Standing } from "@/lib/readings";
 import { cn } from "@/lib/utils";
 
 const LOOKS = {
@@ -175,5 +177,16 @@ export function Choice<T extends string>({
         </label>
       ))}
     </fieldset>
+  );
+}
+
+/** A result outside its range: which way, and by how much. An arrow and words, never a colour. */
+export function Outside({ place, className }: { place: Standing; className?: string }) {
+  const Arrow = place.side === "above" ? ArrowUp : place.side === "below" ? ArrowDown : null;
+  return (
+    <span className={cn("inline-flex items-start gap-0.5 align-top font-semibold", className)}>
+      {Arrow && <Arrow strokeWidth={2.5} className="-ml-0.5 h-[1lh] w-3.5 shrink-0" aria-hidden="true" />}
+      {place.words}
+    </span>
   );
 }

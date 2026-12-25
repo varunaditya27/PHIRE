@@ -5,7 +5,7 @@ import { ChevronDown, Copy } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import type { Claim } from "@/lib/api";
 import { readableDates } from "@/lib/dates";
-import { hostOf, isKept, percent, segmentAnswer, verdict } from "@/lib/claims";
+import { hostOf, isKept, segmentAnswer, strength, verdict } from "@/lib/claims";
 import { cn } from "@/lib/utils";
 import { Tick } from "@/components/ui";
 
@@ -127,9 +127,7 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
                 <Sources claim={claim} />
                 <p className="flex flex-wrap gap-x-2 text-xs text-ink-muted">
                   <span>{verdict(claim)}</span>
-                  {claim.confidence !== null && (
-                    <span className="tabular-nums">{percent(claim.confidence)} confidence</span>
-                  )}
+                  {claim.confidence !== null && <span>{strength(claim.confidence)} support</span>}
                 </p>
               </div>
             </li>

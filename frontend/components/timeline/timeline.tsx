@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import { api, type DocumentRead, type ObservationRead } from "@/lib/api";
 import { formatDay, ticksBetween, toDay } from "@/lib/dates";
-import { buildPanels, isOutside } from "@/lib/readings";
+import { buildPanels, overview, type Row } from "@/lib/readings";
 import { useLoad } from "@/lib/use-load";
 import { cn } from "@/lib/utils";
 import { Band, Body, Footer } from "@/components/shell";
@@ -116,6 +116,54 @@ function Skeleton() {
   );
 }
 
+/** The whole page in one sentence, before any chart. Each name goes to its row. */
+function Overview({ total, outside, onCall }: { total: number; outside: Row[]; onCall: (key: string) => void }) {
+  const name = (row: Row) => (
+    <button key={row.key} type="button" onClick={() => onCall(row.key)} className="textlink">
+      {row.name}
+    </button>
+  );
+  const inside = total - outside.length;
+  return (
+    <p className="mb-5 max-w-3xl text-balance font-display text-xl font-medium md:text-center">
+      {outside.length === 0
+        ? total === 1
+          ? "Your latest result is in range."
+          : `All ${total} of your latest results are in range.`
+        : `${inside || "None"} of your ${total} latest results ${inside === 1 ? "is" : "are"} in range. `}
+      {outside.length === 1 && <>{name(outside[0])} is outside.</>}
+      {outside.length === 2 && (
+        <>
+          {name(outside[0])} and {name(outside[1])} are outside.
+        </>
+      )}
+      {outside.length > 2 && `${outside.length} are outside.`}
+    </p>
+  );
+}
+
+/** What the marks on the chart are. Said once, at its head. */
+function Key({ provisional, className }: { provisional: boolean; className?: string }) {
+  return (
+    <p className={cn("flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-muted", className)}>
+      <span className="flex items-center gap-1.5">
+        <span className="print h-3 w-6 border-y border-stain-edge bg-stain-soft" />
+        Range printed by the lab
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="size-2 rounded-full bg-ink" />
+        Your result
+      </span>
+      {provisional && (
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full border-[1.5px] border-ink" />
+          Date not confirmed
+        </span>
+      )}
+    </p>
+  );
+}
+
 type Scope = "1" | "3" | "all";
 const YEAR = 365.25;
 let introduced = false;
@@ -125,7 +173,9 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
   const [scope, setScope] = useState<Scope>("all");
   const [at, setAt] = useState<string | null>(null);
   const [onlyOutside, setOnlyOutside] = useState(false);
-  const outside = useMemo(() => new Set(panels.flatMap((p) => p.rows.filter(isOutside).map((r) => r.key))), [panels]);
+  const { total, outside: beyond } = useMemo(() => overview(panels), [panels]);
+  const outside = useMemo(() => new Set(beyond.map((r) => r.key)), [beyond]);
+  const [called, setCalled] = useState<{ key: string; times: number }>({ key: "", times: 0 });
   const hides = (key: string) => onlyOutside && !outside.has(key);
   const axis = useRef<HTMLDivElement>(null);
 
@@ -162,6 +212,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
     }
     return [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [documents]);
+  const provisional = panels.some((p) => p.rows.some((r) => r.readings.some((o) => o.provisional)));
   const undated = documents.filter((d) => d.needs_date).length;
   const recordAt = at ? marks.find(([date]) => date === at)?.[1] : null;
 
@@ -186,6 +237,13 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
   return (
     <>
       <Band title="Timeline">
+        {total > 0 && (
+          <Overview
+            total={total}
+            outside={beyond}
+            onCall={(key) => setCalled(({ times }) => ({ key, times: times + 1 }))}
+          />
+        )}
         <div className="flex flex-wrap items-center min-h-11 gap-x-3 gap-y-3 md:justify-center">
           {scopes.length > 1 && <Choice label="Show" options={scopes} value={scope} onChange={setScope} />}
           {outside.size > 0 && (
@@ -195,7 +253,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
               onClick={() => setOnlyOutside(!onlyOutside)}
               className="press h-11 rounded border border-line-strong bg-ground/55 px-4 text-sm text-ink-muted max-md:px-3 hover:text-ink aria-pressed:bg-ink aria-pressed:text-ground"
             >
-              {outside.size} outside range
+              Only outside range
             </button>
           )}
           {undated > 0 && (
@@ -224,7 +282,8 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
                   </span>
                 )}
               </p>
-              <div ref={axis} className="relative h-13 [grid-area:plot]">
+              {/* Room on the left for the numbers on each range's limits. */}
+              <div ref={axis} className="relative ml-10 h-13 [grid-area:plot]">
                 <div className={cn("absolute inset-0", intro && "sweep-in")}>
                   {/* A ruler: dates above, their notches on the edge the chart hangs from. */}
                   {ticks.map((tick) => (
@@ -274,7 +333,10 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
                 </div>
               </div>
               <p className="text-right [grid-area:value] md:text-left">
-                <span key={at ?? "latest"} className="appear inline-block whitespace-nowrap">
+                <span
+                  key={at ?? "latest"}
+                  className={cn("appear inline-block whitespace-nowrap", at && "font-semibold")}
+                >
                   {at ? formatDay(at) : "Latest"}
                 </span>
               </p>
@@ -303,18 +365,22 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
               <div className={cn("brushed absolute -inset-x-5 inset-y-0", intro && "unroll")}>
                 <div className="strip absolute inset-0" />
               </div>
-              {years.map((day) => (
-                <span key={day} className="absolute bottom-9 top-0 w-px bg-line" style={{ left: `${x(day)}%` }} />
-              ))}
-              {at && (
-                <span
-                  className="absolute bottom-9 top-0 z-10 w-px bg-ink/50 transition-[left] duration-(--quick) ease-out"
-                  style={{ left: `${x(toDay(at))}%` }}
-                />
-              )}
+              <Key provisional={provisional} className="absolute left-10 top-3.5 max-md:hidden" />
+              <div className="absolute bottom-9 left-10 right-0 top-0">
+                {years.map((day) => (
+                  <span key={day} className="absolute inset-y-0 w-px bg-line" style={{ left: `${x(day)}%` }} />
+                ))}
+                {at && (
+                  <span
+                    className="absolute inset-y-0 z-10 w-px bg-ink/50 transition-[left] duration-(--quick) ease-out"
+                    style={{ left: `${x(toDay(at))}%` }}
+                  />
+                )}
+              </div>
             </div>
           </div>
 
+          <Key provisional={provisional} className="print sheet pb-4 pt-3 md:hidden" />
           {panels.map((panel) => (
             <section
               key={panel.name}
@@ -335,6 +401,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
                       years={years}
                       filenames={filenames}
                       hidden={hides(row.key)}
+                      called={called.key === row.key ? called.times : 0}
                     />
                   ))}
                 </ul>
