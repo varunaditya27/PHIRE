@@ -50,7 +50,7 @@ Four specimens in `frontend/public/print/`: heart (Timeline and the cover), lung
 rendered as a photogram, soft where the specimen lifted off the paper. `textures.py` makes the emulsion, paper and brushed edges.
 
 - Show part of a plate, large, running off the page. A small whole one is an icon, and these aren't icons.
-- Keep text off the vessels.
+- One to a page, and keep text off the vessels.
 - They set a mood. Never use one to say something about a person's organ.
 
 ## Voice

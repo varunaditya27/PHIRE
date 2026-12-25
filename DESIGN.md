@@ -279,6 +279,19 @@ The blues run from nearly black to nearly white, and every print carries emulsio
 and a brushed edge. Layers are real ones: paper, print, slip. `--lift` is the only shadow
 and belongs to slips. No glows, no glass, no gradient that isn't emulsion or exposure.
 
+### Loud at the threshold, quiet where people read
+
+The spectacle belongs to moments with nothing to read in them: the cover, the top of a page, an empty timeline, dropping a
+file. Behind data it steps back.
+
+- Full emulsion (`exposure`) is for the top of a page and the cover. Under data use `strip`, `sheet` or `emulsion`, which even it out.
+- One plate per page, on the side away from the logo. Never two.
+- Things rest at half strength and come up when used: a range lights fully for the row under the pointer, a record's
+  contact strip is pencilled on the paper until the record is reached for, a record's mark on the axis turns red when its date is.
+- Readings are always the brightest thing in a print.
+- The cover develops once, the first time PHIRE is opened on a computer. After that it is simply there.
+- On a phone a whole group is one print, not a stripe per row.
+
 ### Exposure means evidence
 
 `--stain-soft` marks what traces back to a source. Do not use it for a button, a heading,
@@ -532,8 +545,8 @@ On a phone the names become a bar at the bottom, with icons and labels in reach 
 ### The chart hangs from the ruler
 
 The timeline's chart is one print, let down from the time axis to the last row. Names are on the paper to its left and figures
-to its right. Opening a row makes its part of the print taller and lays a slip with every reading over it. On a phone each row
-is its own strip, printed from one side of the screen to the other.
+to its right. Opening a row makes its part of the print taller and lays a slip with every reading over it. On a phone each group
+is one print, from one side of the screen to the other.
 
 ### Opening PHIRE
 

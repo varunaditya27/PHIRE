@@ -50,7 +50,7 @@ z = 0.62 * wide + 0.72 * pool + 0.20 * hair + 0.16 * tooth
 tint("emulsion.webp", z / z.std(), (74, 164, 220), (2, 20, 42), 20, 40, 40)
 P = 320
 z = 0.9 * n(P, P, 0.9, 0.9, 7) + 0.35 * n(P, P, 0.6, 3.2, 8) + 0.35 * n(P, P, 3.2, 0.6, 9) + 0.12 * n(P, P, 30, 30, 10)
-tint("paper.webp", z / z.std(), (255, 255, 255), (40, 86, 118), 18, 4, 40)
+tint("paper.webp", z / z.std(), (255, 255, 255), (40, 86, 118), 9, 2, 40)
 
 
 # Edges, as masks. A pass of the brush ends in one stroke-wide step; only its last hairs drag.

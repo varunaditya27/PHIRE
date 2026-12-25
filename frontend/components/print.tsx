@@ -5,7 +5,7 @@ export type Plate = "heart" | "lungs" | "kidney" | "eye";
 
 const image = (plate: Plate) => ({ backgroundImage: `url("/print/${plate}.webp")` });
 
-/** The print behind the top of a page: its plate near the light, and the same one again, lifted off the paper, far from it. */
+/** The print behind the top of a page, with its plate where the light falls. The rest is left empty for the page names. */
 export function Exposure({ plate, className }: { plate: Plate; className?: string }) {
   // Each plate is hung so that its best part is what the page shows.
   const top = { heart: "md:-top-[13.5vw]", lungs: "md:-top-[5vw]", kidney: "md:-top-[8vw]", eye: "md:-top-[10vw]" }[
@@ -19,14 +19,7 @@ export function Exposure({ plate, className }: { plate: Plate; className?: strin
         <span
           style={image(plate)}
           className={cn(
-            "plate -bottom-64 -left-44 w-[30rem] opacity-30 blur-[5px] max-md:hidden",
-            !turned && "-scale-x-100",
-          )}
-        />
-        <span
-          style={image(plate)}
-          className={cn(
-            "plate -right-36 -top-16 w-[20rem] opacity-40 md:-right-[13vw] xl:-right-[11vw] md:w-[34vw] xl:w-[min(39vw,40rem)] md:opacity-90",
+            "plate appear -right-36 -top-16 w-[20rem] opacity-40 md:-right-[13vw] xl:-right-[8vw] md:w-[34vw] xl:w-[min(39vw,40rem)] md:opacity-90",
             top,
             turned && "-scale-x-100 md:-right-[16vw] xl:-right-[16vw]",
           )}
@@ -36,17 +29,17 @@ export function Exposure({ plate, className }: { plate: Plate; className?: strin
   );
 }
 
-/** One specimen filling the page, for the two moments that are nothing but the print. */
+/** One specimen filling the page, for the moments that are nothing but the print. */
 export function FullPlate({ plate }: { plate: Plate }) {
   return (
     <div aria-hidden="true" className="exposure absolute inset-0 overflow-hidden">
       <span
         style={image(plate)}
-        className="plate -left-[45vmin] bottom-[-30vmin] w-[95vmin] -scale-x-100 opacity-25 blur-[7px]"
+        className="plate expose -left-[45vmin] bottom-[-30vmin] w-[95vmin] -scale-x-100 opacity-25 blur-[7px]"
       />
       <span
         style={image(plate)}
-        className="plate -right-[42vw] top-[2vh] w-[142vw] md:right-[-4vmin] md:top-[-6vmin] md:w-[116vmin]"
+        className="plate expose -right-[42vw] top-[2vh] w-[142vw] md:right-[-4vmin] md:top-[-6vmin] md:w-[116vmin]"
       />
     </div>
   );

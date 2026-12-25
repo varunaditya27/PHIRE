@@ -264,8 +264,8 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
                       >
                         <span
                           className={cn(
-                            "h-4 w-[3px] origin-bottom bg-mark transition-[scale] duration-(--settle) ease-(--ease-settle)",
-                            at === date && "scale-y-[1.6]",
+                            "h-4 w-[3px] origin-bottom transition-[scale,background-color] duration-(--settle) ease-(--ease-settle)",
+                            at === date ? "scale-y-[1.6] bg-mark" : "bg-ink-muted",
                           )}
                         />
                       </Link>
@@ -323,7 +323,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
             >
               <div className="px-4">
                 <h2 className="pb-3 pt-10 font-display text-xl font-semibold">{panel.name}</h2>
-                <ul>
+                <ul className="max-md:print max-md:sheet">
                   {panel.rows.map((row) => (
                     <TimelineRow
                       key={row.key}

@@ -4,7 +4,9 @@
    Whatever PHIRE draws is a print on it: deep blue, with the evidence left as light. Inside `.print` every token
    turns over, so the same component works on either. The one warm colour is small and points at a record, or at
    something that needs you. See DESIGN.md section 05. */
-:root {
+/* A slip is paper wherever it lies, so it takes the paper's tokens back. */
+:root,
+.slip {
   --ground: #e3edf2;
   --surface: #fcfdfd;
   --line: rgb(62 118 154 / 0.26);
@@ -50,7 +52,8 @@
   color-scheme: light;
 }
 
-[data-theme="dark"] {
+[data-theme="dark"],
+[data-theme="dark"] .slip {
   --ground: #071d33;
   --surface: #0e3050;
   --line: rgb(120 178 214 / 0.2);
@@ -66,7 +69,7 @@
   --wedge-8: #c2e1f1;
   --wedge-9: #edf6fa;
 
-  --grain: url("/print/emulsion.webp") 50% 0 / 1900px fixed;
+  --grain: ;
   --shade: rgb(1 10 20 / 0.65);
   --lift: 0 1px 2px rgb(0 8 18 / 0.5), 0 24px 40px -18px rgb(0 8 18 / 0.8);
 
@@ -74,7 +77,7 @@
 }
 
 [data-theme="dark"],
-.print {
+[data-theme="dark"] .slip {
   --line-strong: #5d9bc3;
 
   --ink: #edf6fa;
@@ -95,13 +98,15 @@
   --mark: #ffb3a0;
 }
 
-.print {
-  --ground: var(--print);
-  --surface: #1b629a;
-  --line: rgb(150 205 236 / 0.24);
-  --stain-soft: #3b86ba;
-
-  color: var(--ink);
+@property --stain-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b9d9ea;
+}
+@property --stain-edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6ba6c6;
 }
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -277,9 +282,42 @@
   }
 }
 
-/* Emulsion, brushed on by hand: long passes of the brush, darker where it pooled. */
+/* Everything drawn on a print uses the same tokens, turned over: pale ink, and light where paper has blue. */
+@utility print {
+  --line-strong: #5d9bc3;
+
+  --ink: #edf6fa;
+  --ink-muted: #b0d0e2;
+  --ink-faint: #9dc4db;
+
+  --solid: #edf6fa;
+  --solid-hover: #ffffff;
+  --solid-ink: #0a3459;
+
+  --dye: #8fd0f0;
+
+  --stain: #b5dff5;
+  --stain-line: #74bbe2;
+
+  --mark: #ffb3a0;
+
+  --ground: var(--print);
+  --surface: #1b629a;
+  --line: rgb(150 205 236 / 0.18);
+  /* A range rests at half light, so the readings are the brightest thing there. The row in use is lit fully. */
+  --stain-soft: #235d90;
+  --stain-edge: #6aa5cb;
+
+  color: var(--ink);
+  transition:
+    --stain-soft var(--settle),
+    --stain-edge var(--settle);
+}
+
+/* Emulsion, brushed on by hand, and evened out: this lies behind things people read. The full texture is for `exposure`. */
 @utility emulsion {
   background:
+    linear-gradient(color-mix(in srgb, var(--print) 55%, transparent) 0 0),
     url("/print/emulsion.webp") 50% 0 / 1400px,
     linear-gradient(90deg, var(--print-deep), var(--print) 46%);
 }
@@ -298,41 +336,45 @@
     linear-gradient(90deg, var(--print-deep), var(--print) 46%);
 }
 
-/* A strip of print running down the page, thin in the middle and pooled along its edges. */
+/* A strip of print running down the page: nearly even where the readings are, pooled along its edges. */
 @utility strip {
   background:
+    linear-gradient(90deg, var(--print-deep), transparent 6% 94%, var(--print-deep)),
+    linear-gradient(
+      90deg,
+      transparent 20%,
+      color-mix(in srgb, var(--print-thin) 34%, transparent) 60%,
+      transparent 96%
+    ),
+    linear-gradient(color-mix(in srgb, var(--print) 50%, transparent) 0 0),
     url("/print/emulsion.webp") 50% 0 / 1400px,
-    linear-gradient(90deg, var(--print-deep), transparent 9% 91%, var(--print-deep)),
-    linear-gradient(90deg, var(--print), color-mix(in srgb, var(--print-thin) 62%, var(--print)) 58%, var(--print));
+    var(--print);
   mask:
     url("/print/edge-left.webp") 0 0 / 22px 1200px repeat-y,
     linear-gradient(#000 0 0) 50% 0 / calc(100% - 43px) 100% no-repeat,
     url("/print/edge-right.webp") 100% 0 / 22px 1200px repeat-y;
 }
 
-/* On a phone each chart is its own strip, printed from one side of the screen to the other. */
-@utility strip-phone {
-  @media (width < 48rem) {
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0 -1.25rem;
-      background:
-        url("/print/emulsion.webp") 50% 0 / 1400px,
-        linear-gradient(
-          90deg,
-          var(--print-deep),
-          var(--print) 22%,
-          color-mix(in srgb, var(--print-thin) 62%, var(--print)) 62%,
-          var(--print)
-        );
-    }
+/* On a phone a whole group is one print, from one side of the screen to the other, so the page doesn't flicker as it scrolls. */
+@utility sheet {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -1.25rem;
+    z-index: -1;
+    background:
+      linear-gradient(color-mix(in srgb, var(--print) 68%, transparent) 0 0),
+      url("/print/emulsion.webp") 50% 0 / 1400px,
+      var(--print);
   }
 }
 
 /* The strip is let down from the ruler. */
 @utility unroll {
-  animation: unroll 1300ms var(--ease-travel) backwards;
+  animation: unroll 800ms var(--ease-travel) backwards;
 }
 @keyframes unroll {
   from {
@@ -355,7 +397,9 @@
   position: absolute;
   aspect-ratio: 1;
   background: 50% / contain no-repeat;
-  animation: expose 1500ms var(--ease-out) backwards;
+}
+@utility expose {
+  animation: expose 1400ms var(--ease-out) backwards;
 }
 @keyframes expose {
   from {
@@ -438,13 +482,18 @@
     position: absolute;
     inset: 0 -1rem;
     z-index: -1;
-    background: rgb(96 166 208 / 0.16);
+    background: rgb(96 166 208 / 0.1);
     border-radius: 3px;
     opacity: 0;
     transition: opacity var(--settle);
   }
   &:not([data-open="true"]):hover::before {
     opacity: 1;
+  }
+  &:hover .print,
+  &[data-open="true"] .print {
+    --stain-soft: #3b86ba;
+    --stain-edge: #9fd3ee;
   }
 }
 
@@ -623,7 +672,7 @@
 
 /* First look at the timeline: time runs once, oldest to newest, and every row fills in step with it. */
 @utility sweep-in {
-  animation: sweep-in 1100ms var(--ease-travel) backwards;
+  animation: sweep-in 850ms var(--ease-travel) backwards;
 }
 @keyframes sweep-in {
   from {
@@ -822,7 +871,7 @@ html[data-staining]::view-transition-new(root) {
 /* Opening PHIRE. The coated paper is still the yellow-green of unexposed iron salts; water runs down it and the blue comes up.
    Opening the record folds the sheet up until only the header is left. */
 .door {
-  transition: clip-path 1100ms var(--ease-travel);
+  transition: clip-path 800ms var(--ease-travel);
   clip-path: inset(0);
 }
 html[data-opened] .door:not([data-lifting]) {
@@ -844,7 +893,7 @@ html[data-opened] .door:not([data-lifting]) {
     linear-gradient(100deg, #aab286, #ced1a6 60%, #d9dab6);
   mask: linear-gradient(transparent 0 38%, #0006 46%, #000 62%) 0 0 / 100% 270% no-repeat;
   mask-position: 0 0;
-  animation: rinse 2300ms cubic-bezier(0.5, 0.05, 0.3, 1) 450ms backwards;
+  animation: rinse 1700ms cubic-bezier(0.5, 0.05, 0.3, 1) 250ms backwards;
 }
 @keyframes rinse {
   from {
@@ -852,7 +901,14 @@ html[data-opened] .door:not([data-lifting]) {
   }
 }
 .door-words > * {
-  animation: surface 900ms var(--ease-out) calc(1500ms + var(--i, 0) * 140ms) backwards;
+  animation: surface 600ms var(--ease-out) calc(1000ms + var(--i, 0) * 100ms) backwards;
+}
+/* The development is for the first time PHIRE is opened on a computer. After that the print is simply there. */
+html[data-developed] .unrinsed {
+  display: none;
+}
+html[data-developed] :is(.door-words > *, .door .expose) {
+  animation: none;
 }
 @keyframes surface {
   from {
