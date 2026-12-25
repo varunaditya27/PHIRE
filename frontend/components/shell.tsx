@@ -235,7 +235,7 @@ export function Band({ title, children }: { title: string; children?: React.Reac
       <div
         className={cn(
           "print relative isolate -mt-14 pt-14 md:-mt-26 md:pt-26",
-          hangs ? "pb-7 md:pb-9" : "pb-16 md:min-h-[18rem]",
+          hangs ? "pb-6 md:pb-7" : "pb-14 md:min-h-[15.5rem]",
         )}
       >
         <Exposure plate={page?.plate ?? "heart"} className={cn("-z-10", !hangs && "brushed")} />

@@ -6,12 +6,13 @@ import { FullPlate } from "@/components/print";
 import { buttonClass } from "@/components/ui";
 
 const KEY = "phire-opened";
+const DEVELOPED = "phire-developed";
 
 /** Runs before the first paint, so a tab that has been opened already never sees the door again. */
-export const DOOR_SCRIPT = `try{sessionStorage.getItem("${KEY}")&&(document.documentElement.dataset.opened="")}catch{}`;
+export const DOOR_SCRIPT = `try{const d=document.documentElement.dataset;sessionStorage.getItem("${KEY}")&&(d.opened="");localStorage.getItem("${DEVELOPED}")&&(d.developed="")}catch{}`;
 
 /**
- * The cover of the record, once per tab. It asks for nothing: PHIRE runs on one person's computer and its backend has no
+ * The cover of the record, once per tab, and developed in front of the person only the first time. It asks for nothing: PHIRE runs on one person's computer and its backend has no
  * accounts, so a password here would only look like protection. When it gains them, this is where they go.
  */
 export function Door() {
@@ -31,6 +32,7 @@ export function Door() {
   const open = () => {
     try {
       sessionStorage.setItem(KEY, "1");
+      localStorage.setItem(DEVELOPED, "1");
     } catch {}
     document.getElementById("page")?.removeAttribute("inert");
     document.documentElement.dataset.opened = "";

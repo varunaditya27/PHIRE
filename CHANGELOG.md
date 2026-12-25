@@ -562,8 +562,8 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 - **Evidence** (was Search): matched words are marked; five more results at a time.
 - Navigation moved from a sidebar to the header, where the page names are set at display size and double as the title; to a bottom bar on phones. They are centred, with each page's controls under them. Every page shares three columns: when, what, where it comes from. A notice names any local service that is down.
 - Visual identity: a cyanotype. The page is paper; the header and the timeline's chart are hand-brushed prints on it, with a lab's range as the part the light reached; details are white slips laid on top. Each page has its own plate (heart, lungs, kidney, retina), grown by `docs/brand/make/plates.py`. One warm colour, always small.
-- A cover, once per tab, that develops from unexposed paper to blue and folds up into the header. No password: the backend has no accounts.
-- Records show a contact strip: one dot per result against its own printed range. Evidence scores are shown on a step wedge.
+- A cover, once per tab, that folds up into the header; the first time on a computer it develops from unexposed paper to blue. No password: the backend has no accounts.
+- Records show a contact strip: one dot per result against its own printed range, faint until the record is reached for. Evidence scores are shown on a step wedge.
 - Interface text cut and rewritten in plain words throughout.
 
 - Timeline: an "outside range" filter; when two records disagree about a day, both values are named; the same test in two units is kept on two rows.

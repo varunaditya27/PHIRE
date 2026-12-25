@@ -112,7 +112,7 @@ export function TimelineRow({
               role="img"
               aria-label={describe(row)}
               className={cn(
-                "print strip-phone relative transition-[height] duration-(--travel) ease-(--ease-settle) [grid-area:plot]",
+                "print relative transition-[height] duration-(--travel) ease-(--ease-settle) [grid-area:plot]",
                 row.kind === "number" ? (open ? "h-48" : "h-[4.75rem]") : "h-14",
               )}
             >
@@ -140,7 +140,7 @@ export function TimelineRow({
                 isText ? "pt-1 md:pt-3" : "-mt-[0.4375rem] md:pt-[0.1875rem] lg:-mt-0.5",
                 intro && "appear",
               )}
-              style={intro ? ({ "--after": "650ms" } as React.CSSProperties) : undefined}
+              style={intro ? ({ "--after": "400ms" } as React.CSSProperties) : undefined}
             >
               {reading ? (
                 <>
