@@ -270,7 +270,7 @@ Personality comes primarily from:
 The stain colours exist for one job: marking what traces back to a source. Do
 not use them for a button, a heading, a decoration or a mood. Diluting pink into
 a general accent destroys the thing it is for. (Two exceptions: the mark itself,
-and the nav underline on the dark band.)
+and the wash under the current page name.)
 
 ### Health-semantic color (critical rule)
 
@@ -328,7 +328,7 @@ There is no monospace and no serif. Tables use tabular figures.
 # 08. TYPE SCALE
 
 ```text
-Page title    48 / 52   Ysabeau (36 on a phone)
+Page names    36 / 42   Ysabeau (28 below 1024px)
 Verdict       36 / 42   Ysabeau
 Figure        28 / 34   Ysabeau
 Panel         22 / 28   Ysabeau
@@ -482,21 +482,29 @@ not twelve equally important boxes, and not six metric tiles competing for the s
 # 13. APPLICATION SHELL
 
 ```text
-┌──────────────────────────────────────────────────┐
-│ mark   Timeline  Ask  Records  Evidence     theme│  band (dark)
-│ Page title                    the page's control │
-├──────────────────────────────────────────────────┤
-│                                                  │
-│                 page content                     │  ground (light)
-└──────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────┐
+│ PHIRE        Timeline  Ask  Records  Evidence        theme │  band (dark)
+│              the page's controls                           │
+├────────────────────────────────────────────────────────────┤
+│ when         what                              where from  │  ground (light)
+└────────────────────────────────────────────────────────────┘
 ```
 
-Navigation runs across the top, because the timeline needs the width. On a phone
-it becomes a bar at the bottom, with icons and labels, in reach of a thumb.
+### The spine
 
-Every page opens with the dark band: its title and the one control that page is
-about (a time range, *Add records*, the search field). On the timeline the time
-axis is part of the band and stays in view.
+Every page uses the same three columns (`spine` in `globals.css`): **when**, **what**, **where it comes from**. A date, a
+result, its value; a time, an answer, its sources; a match, a passage, its document. The header sits on the same columns, so
+the page names start exactly where the content does. Nothing starts at a fourth place.
+
+### The header
+
+The page names are the navigation *and* the title. They are set at display size, so no page repeats its own name underneath.
+The current one is bright and carries the wash; the others are dim, and the wash is drawn under them on hover. It travels
+between them on a page change, passing behind the words. The logo and the names share a baseline.
+
+The header has 40px of air above it that scrolls away; the 64px row stays, and on the timeline the axis stays under it.
+
+On a phone the names become a bar at the bottom, with icons and labels in reach of a thumb, and the page shows its title.
 
 ---
 

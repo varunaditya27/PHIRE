@@ -20,7 +20,7 @@ export function Timeline() {
   if (data?.[0].length) return <Chart observations={data[0]} documents={data[1]} />;
   return (
     <>
-      <Band title="Timeline" className="pb-5 md:pb-6" />
+      <Band title="Timeline">{!data && !error && <div className="h-11" />}</Band>
       {/* Holds the axis's place, so nothing moves when it arrives. */}
       {!data && !error && (
         <div className="bg-band">
@@ -53,7 +53,7 @@ function Empty({ waiting }: { waiting: boolean }) {
     [96, 74],
   ];
   return (
-    <div className="group/empty py-6">
+    <div className="indent group/empty py-6">
       <div aria-hidden="true" className="relative h-40 overflow-hidden md:h-52">
         <div className="absolute inset-x-0 bottom-0 top-1/2 border-t border-stain-edge bg-linear-to-b from-stain-soft" />
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sketch absolute inset-0 size-full">
@@ -175,13 +175,9 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
 
   return (
     <>
-      <Band title="Timeline" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pb-5 md:pb-6">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 max-md:gap-x-3">
-          {undated > 0 && (
-            <Link href="/documents" className="textlink text-sm text-band-stain max-md:order-last">
-              {undated === 1 ? "1 record needs a date" : `${undated} records need a date`}
-            </Link>
-          )}
+      <Band title="Timeline">
+        <div className="flex flex-wrap items-center min-h-11 gap-x-3 gap-y-3">
+          {scopes.length > 1 && <Choice label="Show" options={scopes} value={scope} onChange={setScope} />}
           {outside.size > 0 && (
             <button
               type="button"
@@ -192,7 +188,11 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
               {outside.size} outside range
             </button>
           )}
-          {scopes.length > 1 && <Choice label="Show" options={scopes} value={scope} onChange={setScope} />}
+          {undated > 0 && (
+            <Link href="/documents" className="textlink text-sm text-band-stain md:ml-3">
+              {undated === 1 ? "1 record needs a date" : `${undated} records need a date`}
+            </Link>
+          )}
         </div>
       </Band>
 

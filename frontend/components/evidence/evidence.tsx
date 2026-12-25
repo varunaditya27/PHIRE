@@ -101,13 +101,24 @@ export function Evidence() {
 
   return (
     <>
-      <Band title="Evidence" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+      <Band title="Evidence">
+        <div className="w-fit">
+          <Choice
+            label="What to do"
+            options={MODES}
+            value={mode}
+            onChange={(next) => {
+              setMode(next);
+              setError(null);
+            }}
+          />
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void run(mode, text[mode].trim());
           }}
-          className="order-last flex w-full items-center gap-3 border-b border-band-muted pb-2 md:mt-2 transition-colors focus-within:border-band-stain"
+          className="mt-5 flex items-center gap-3 border-b border-band-muted pb-2 transition-colors focus-within:border-band-stain"
         >
           <input
             key={mode}
@@ -122,15 +133,6 @@ export function Evidence() {
             {field.action}
           </Button>
         </form>
-        <Choice
-          label="What to do"
-          options={MODES}
-          value={mode}
-          onChange={(next) => {
-            setMode(next);
-            setError(null);
-          }}
-        />
       </Band>
 
       <Body className="pt-8">
@@ -144,14 +146,14 @@ export function Evidence() {
               onMore={() => run("search", found.query, Math.min(MOST, found.asked + PAGE))}
             />
           ) : (
-            <p className="text-ink-muted">{field.about}</p>
+            <p className="indent text-ink-muted">{field.about}</p>
           ))}
         {!error &&
           mode === "check" &&
           (checked ? (
             <Verdict key={checked.statement} claim={checked} />
           ) : (
-            <p className="text-ink-muted">{field.about}</p>
+            <p className="indent text-ink-muted">{field.about}</p>
           ))}
         <Footer />
       </Body>
@@ -172,17 +174,15 @@ function Results({
   busy: boolean;
   onMore: () => void;
 }) {
-  if (!results.length) return <p>Nothing matches “{query}”.</p>;
+  if (!results.length) return <p className="indent">Nothing matches “{query}”.</p>;
   return (
     <div className={`transition-opacity duration-(--settle) ${busy ? "opacity-50" : ""}`}>
       <ol className="border-b border-line">
         {results.map((r, i) => (
-          <li
-            key={`${query}-${r.evidence_passage_id}`}
-            className="grid gap-x-12 gap-y-3 border-t border-line py-6 md:grid-cols-[minmax(0,1fr)_15rem]"
-          >
+          <li key={`${query}-${r.evidence_passage_id}`} className="spine gap-y-3 border-t border-line py-6">
+            <div>{typeof r.score === "number" && <Meter value={r.score} label="match" delay={i * 2} />}</div>
             <Excerpt text={readableDates(r.text)} query={query} />
-            <div className="text-sm md:row-start-1 md:col-start-2">
+            <div className="text-sm md:col-start-2 xl:col-start-3">
               <Sources
                 claim={{
                   id: null,
@@ -199,51 +199,54 @@ function Results({
                 {r.source_filename ? "Your record" : "Reference"}
                 {r.page_number !== null && `, page ${r.page_number}`}
               </p>
-              {typeof r.score === "number" && (
-                <p className="mt-2 flex items-center gap-2.5 text-xs tabular-nums text-ink-muted">
-                  <span className="h-1 w-20 bg-line" aria-hidden="true">
-                    <span
-                      className="grow block h-full bg-ink"
-                      style={{ width: percent(r.score), "--i": i * 2 } as React.CSSProperties}
-                    />
-                  </span>
-                  {percent(r.score)} match
-                </p>
-              )}
             </div>
           </li>
         ))}
       </ol>
       {results.length === asked && asked < MOST && (
-        <Button look="outline" busy={busy} onClick={onMore} className="mt-6">
-          Show more
-        </Button>
+        <div className="indent mt-6">
+          <Button look="outline" busy={busy} onClick={onMore}>
+            Show more
+          </Button>
+        </div>
       )}
     </div>
+  );
+}
+
+/** How strongly the models rate it: a bar, and the figure. */
+function Meter({ value, label, delay = 0 }: { value: number; label: string; delay?: number }) {
+  return (
+    <p className="flex items-center gap-2.5 text-sm tabular-nums text-ink-muted md:flex-col md:items-start md:gap-2 md:pt-0.5">
+      {percent(value)} {label}
+      <span className="h-1 w-28 bg-line" aria-hidden="true">
+        <span
+          className="grow block h-full bg-ink"
+          style={{ width: percent(value), "--i": delay } as React.CSSProperties}
+        />
+      </span>
+    </p>
   );
 }
 
 function Verdict({ claim }: { claim: Claim }) {
   const backed = claim.status === "SUPPORTED" || claim.status === "DERIVED";
   return (
-    <div className="max-w-3xl" aria-live="polite">
-      <h2 className="appear font-display text-3xl font-medium">{verdict(claim)}</h2>
-      <p className="mt-5 text-lg">
-        {/* Only a backed statement takes the stain. */}
-        <span className={backed ? "stain stain-in" : undefined} style={{ "--after": "200ms" } as React.CSSProperties}>
-          {readableDates(claim.statement)}
-        </span>
-      </p>
-      <div className="mt-5 text-sm">
+    <div className="spine gap-y-5" aria-live="polite">
+      <div className="max-md:order-last md:pt-2">
+        {claim.confidence !== null && claim.confidence > 0 && <Meter value={claim.confidence} label="confidence" />}
+      </div>
+      <div>
+        <h2 className="appear font-display text-3xl font-medium">{verdict(claim)}</h2>
+        <p className="mt-4 text-lg">
+          {/* Only a backed statement takes the stain. */}
+          <span className={backed ? "stain stain-in" : undefined} style={{ "--after": "200ms" } as React.CSSProperties}>
+            {readableDates(claim.statement)}
+          </span>
+        </p>
+      </div>
+      <div className="text-sm md:col-start-2 xl:col-start-3 xl:pt-3">
         <Sources claim={claim} />
-        {claim.confidence !== null && claim.confidence > 0 && (
-          <p className="mt-2 flex items-center gap-2.5 text-xs tabular-nums text-ink-muted">
-            <span className="h-1 w-20 bg-line" aria-hidden="true">
-              <span className="grow block h-full bg-ink" style={{ width: percent(claim.confidence) }} />
-            </span>
-            {percent(claim.confidence)} confidence
-          </p>
-        )}
       </div>
     </div>
   );

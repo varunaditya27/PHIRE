@@ -8,7 +8,9 @@
   --band-raised: #3b264b;
   --band-ink: #f6f0f9;
   --band-muted: #b9a8c6;
+  --band-dim: #9582a5;
   --band-stain: #ff9ab8;
+  --band-wash: #84365a;
 
   --ground: #f4f1f6;
   --surface: #ffffff;
@@ -74,7 +76,9 @@
   --color-band-raised: var(--band-raised);
   --color-band-ink: var(--band-ink);
   --color-band-muted: var(--band-muted);
+  --color-band-dim: var(--band-dim);
   --color-band-stain: var(--band-stain);
+  --color-band-wash: var(--band-wash);
   --color-ground: var(--ground);
   --color-surface: var(--surface);
   --color-line: var(--line);
@@ -209,6 +213,61 @@
   }
   @media (width >= 64rem) {
     grid-template-columns: 13.5rem minmax(0, 1fr) 11rem;
+  }
+}
+
+/* The same three columns for every page: when, what, and (once there is room) where it comes from.
+   The header sits on them too, so the page names start where the content does. */
+@utility spine {
+  display: grid;
+  column-gap: 2rem;
+
+  @media (width >= 48rem) {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+  }
+  @media (width >= 80rem) {
+    grid-template-columns: 13.5rem minmax(0, 1fr) 17rem;
+  }
+}
+/* Starts at the second column of the spine. */
+@utility indent {
+  @media (width >= 48rem) {
+    padding-left: 13.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-left: 15.5rem;
+  }
+}
+
+/* A page name. The wash under it is drawn from the left on hover; the current page has it already. */
+@utility pagename {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0.16em;
+    height: 0.36em;
+    background: var(--band-wash);
+    opacity: 0.6;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--travel) var(--ease-settle);
+  }
+  &:not([aria-current]):hover::before,
+  &:not([aria-current]):focus-visible::before {
+    transform: scaleX(1);
+  }
+  /* Until the travelling wash has been placed, the current name carries its own. */
+  nav:not([data-placed]) &[aria-current]::before {
+    opacity: 1;
+    transform: scaleX(1);
+    transition: none;
   }
 }
 

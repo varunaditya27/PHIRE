@@ -117,7 +117,7 @@ export function Record({
     <li ref={row} className={cn("unfold -mx-4", entering && "unfold-in")} data-open={!leaving}>
       <div className={cn("px-4", (landed || linked) && "landed")}>
         <div className="bleed group/record border-t border-line" data-open={open}>
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 py-4 md:grid-cols-[8.5rem_minmax(0,1fr)_17rem_auto] md:gap-x-8">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 py-4 md:grid-cols-[11.5rem_minmax(0,1fr)_auto] md:gap-x-8 lg:grid-cols-[13.5rem_minmax(0,1fr)_17rem_auto]">
             <p
               className={cn(
                 "text-sm tabular-nums md:pt-0.5",
@@ -186,7 +186,7 @@ export function Record({
               )}
             </div>
 
-            <p className="flex items-center gap-1.5 text-sm text-ink-muted max-md:col-span-2 max-md:row-start-3 max-md:mt-1 md:pt-0.5">
+            <p className="flex items-center gap-1.5 text-sm text-ink-muted max-lg:mt-1 max-md:col-span-2 max-md:row-start-3 md:max-lg:col-start-2 md:max-lg:row-start-2 lg:pt-0.5">
               {doc.status === "processed" && (
                 <>
                   {landed && <Tick className="shrink-0 text-stain" />}
@@ -195,7 +195,7 @@ export function Record({
               )}
             </p>
 
-            <div className="relative -my-2 size-10 max-md:col-start-2 max-md:row-start-1">
+            <div className="relative -my-2 size-10 max-md:col-start-2 max-md:row-start-1 md:max-lg:col-start-3 md:max-lg:row-start-1">
               {!reading && (
                 <button
                   type="button"
@@ -215,7 +215,7 @@ export function Record({
           {expandable && (
             <div id={detailId} className="unfold" data-open={open}>
               <div>
-                <div className="pb-6 md:pl-[10.5rem]">
+                <div className="pb-6 indent">
                   <Contents facts={facts} />
                   <p className="mt-3 text-xs text-ink-muted">Added {formatStamp(doc.uploaded_at)}</p>
                 </div>

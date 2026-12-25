@@ -19,7 +19,9 @@ export function Records() {
   if (data) return <Shelf initial={data[0]} initialFacts={data[1]} />;
   return (
     <>
-      <Band title="Records" />
+      <Band title="Records">
+        <div className="h-11" />
+      </Band>
       <Body className="pt-8">
         {error ? (
           <Problem message={error} action="Try again" onAction={retry} />
@@ -27,7 +29,7 @@ export function Records() {
           <div role="status" aria-label="Loading your records" className="late">
             <div className="breathe">
               {[46, 38, 52].map((width) => (
-                <div key={width} className="flex h-20 items-center gap-8 border-t border-line">
+                <div key={width} className="spine h-20 items-center border-t border-line max-md:grid-cols-[6rem_1fr]">
                   <span className="h-3 w-24 rounded-sm bg-line" />
                   <span className="h-3 rounded-sm bg-line" style={{ width: `${width}%` }} />
                 </div>
@@ -154,11 +156,8 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
 
   return (
     <>
-      <Band title="Records" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-        <div className="flex items-center gap-x-6 gap-y-3 max-md:flex-col-reverse max-md:items-start">
-          <p className="text-sm text-band-muted">
-            <span className="max-md:hidden">Drop files anywhere. </span>PDF, PNG or JPEG, up to 25 MB
-          </p>
+      <Band title="Records">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button look="band" busy={adding} onClick={() => picker.current?.click()} className="group">
             <Plus
               strokeWidth={2}
@@ -167,6 +166,9 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
             />
             Add records
           </Button>
+          <p className="text-sm text-band-muted">
+            <span className="max-md:hidden">Drop files anywhere. </span>PDF, PNG or JPEG, up to 25 MB
+          </p>
           <input
             ref={picker}
             type="file"
@@ -191,7 +193,7 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
         )}
 
         {documents.length === 0 ? (
-          <div className="py-10">
+          <div className="indent py-10">
             <h2 className="font-display text-2xl font-medium">No records yet</h2>
             <p className="mt-2 max-w-md text-ink-muted">
               Add a lab report, prescription or discharge summary. It is read on this computer and never leaves it.
