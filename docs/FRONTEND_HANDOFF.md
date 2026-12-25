@@ -33,7 +33,8 @@ npm run dev   # Runs on http://localhost:3000 (use `npx next dev -p 3001` if 300
 |---|---|---|
 | `/` **Timeline** | `components/timeline/` | `GET /api/observations` + `GET /api/documents`. `lib/readings.ts` groups observations into one row per metric, medication or condition, and rows into panels. Systolic and diastolic become one row, drawn as bars. The printed `reference_range` is parsed into the exposed band (`parseRange`, only when the text holds exactly one interval; anything else is shown as printed, never guessed, and the tests in `lib/readings.test.ts` hold it to that). Results in different units stay on separate rows. `standing` puts a result in words against the range printed with it and is the only place that decides in, above or below. "Outside range" means the latest value is outside the printed range or carries the lab's flag. Hollow points sit at a provisional date (`needs_date`). `GET /api/timeline` is no longer used by the UI: it carries no range, flag or document. |
 | `/chat` **Ask** | `components/ask/` | `GET /api/chat/messages`, `POST /api/chat/stream`. The backend builds an answer by joining its kept claims, so `segmentAnswer` (`lib/claims.ts`) finds each claim in the text and numbers it; if none match, the text is shown plain. `ABSTENTION_THRESHOLD` there mirrors `ml/chains/qa_chain.py`: keep them equal. Leaving the page aborts the stream; the backend still saves the turn. |
-| `/documents` **Records** | `components/records/` | List, upload (several at once), `watch`, delete, `POST /{id}/process` to retry a failed record, `PUT /{id}/date`. |
+| `/documents` **Records** | `components/records/` | List, upload (several at once), `watch`, delete, `POST /{id}/process` to retry a failed record, `PUT /{id}/date`. "See the original" (`original.tsx`) opens `GET /{id}/file` beside what was read from it, where a misread value is corrected with `PUT /{id}/results`. |
+| `/summary` **Summary** | `components/summary/` | A sheet for the doctor, from the same rows as the Timeline. Printed or saved as PDF by the browser; the `@media print` rules in `globals.css` leave only the sheet. The name typed on it is never stored. Reached from the Timeline and the finder. |
 | `/search` **Evidence** | `components/evidence/` | `GET /api/search/evidence` (asks for 5 more at a time, up to 20) and `POST /api/evidence/verify`. |
 
 The finder (`components/find/`, ⌘K) lists the same rows and records from every page. It hands the choice over through `lib/goto.ts`, not the URL, so test names stay out of the browser history.
@@ -62,6 +63,8 @@ The frontend communicates with the backend exclusively via typed wrappers in [`f
 - `api.documents.remove(id)`: Calls `DELETE /api/documents/{id}` (documents page trash button, confirm dialog; throws the server's `detail` on 409/404)
 - `api.documents.list()`: Calls `GET /api/documents` (documents page loads from the backend)
 - `api.chat.history()`: Calls `GET /api/chat/messages` (chat page rehydrates on mount)
+- `api.documents.correct(id, observationId, value)`: Calls `PUT /api/documents/{id}/results`; reload the observations afterwards
+- `api.documents.file(id)`: The original, as a `Blob`
 - `api.documents.setDate(id, 'YYYY-MM-DD')`: Calls `PUT /api/documents/{id}/date` (supplies a missing clinical date; returns the updated document)
 - `api.documents.get(id)`: Calls `GET /api/documents/{id}` (final status after a stream ends)
 - `api.documents.watch(id, onProgress, signal?)`: SSE stream from `GET /api/documents/{id}/events`; resolves when the server closes it

@@ -9,6 +9,7 @@ import { messageOf, useLoad } from "@/lib/use-load";
 import { FullPlate } from "@/components/print";
 import { Band, Body, Footer } from "@/components/shell";
 import { Button, Confirm, Problem } from "@/components/ui";
+import { Original } from "./original";
 import { Record } from "./record";
 
 const TYPES = ["application/pdf", "image/png", "image/jpeg"];
@@ -60,6 +61,7 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
   const [adding, setAdding] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [doomed, setDoomed] = useState<DocumentRead | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [hash] = useState(() => decodeURIComponent(window.location.hash.slice(1)));
@@ -156,6 +158,7 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
     setAsking(false);
   };
 
+  const viewed = documents.find((d) => d.id === viewing);
   const doomedContents = doomed ? describeContents(facts.filter((o) => o.document_id === doomed.id)) : "";
 
   return (
@@ -221,6 +224,7 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
                   setAsking(true);
                 }}
                 onRetry={() => readAgain(doc)}
+                onOriginal={() => setViewing(doc.id)}
                 onDated={(updated) => {
                   setDocuments((all) => all.map((d) => (d.id === updated.id ? updated : d)));
                   mark(updated.id, "landed");
@@ -232,6 +236,14 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
         <Footer />
       </Body>
 
+      {viewed && (
+        <Original
+          doc={viewed}
+          facts={facts.filter((o) => o.document_id === viewed.id)}
+          onCorrected={async () => setFacts(await api.observations.list())}
+          onClose={() => setViewing(null)}
+        />
+      )}
       <DropLayer onDrop={add} />
       <Confirm
         open={asking}

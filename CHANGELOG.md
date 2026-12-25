@@ -555,6 +555,8 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 **Added**
 - Brand: a mark, lockups, favicon and app icons, web manifest, README banner and social preview, with rules in `docs/BRAND.md`.
 
+- The original record can be opened beside what was read from it, and a misread value corrected there (`GET /api/documents/{id}/file`, `PUT /api/documents/{id}/results`). The first reading is kept and shown, and the correction can be undone. No database migration: it lives in the saved extraction.
+- A summary for a doctor's visit (`/summary`): what is outside its range, medicines, conditions and other results, with earlier values, to print or save as PDF.
 - A finder (⌘K, Ctrl K, or the search button) for any result, medicine or record, by name or by what it is for: "sugar" finds glucose and HbA1c. It opens the row or record, or passes a question to Ask. Built on `cmdk`, loaded on first use.
 - Figures roll digit by digit between dates (`@number-flow/react`), and on a phone a finger drawn along a plot reads off each date.
 
@@ -576,6 +578,8 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 - `npm test`: unit tests for reading printed ranges, flags, change and citations. A range with several tiers ("Deficient <20; Insufficient 20-29; Sufficient 30-100") is shown as printed and never drawn as one band.
 
 **Fixed**
+- Next.js 16.3.1 to 16.5.3 and transitive updates, for a critical advisory; `npm audit` reports none.
+- Links and text inside an opened record could not be clicked or selected.
 - On a phone, values in an opened Timeline row were white on white.
 - Backend error messages were shown wrapped in quotation marks; a stopped backend read "Failed to fetch".
 - The first click on the theme switch did nothing when the system theme was dark.

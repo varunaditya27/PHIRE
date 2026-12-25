@@ -4,6 +4,7 @@ import type { Claim, ObservationRead } from "@/lib/api";
 import { segmentAnswer } from "@/lib/claims";
 import { ticksBetween, toDay } from "@/lib/dates";
 import { rank } from "@/lib/find";
+import { summaryOf } from "@/lib/summary";
 import { whatIs } from "@/lib/glossary";
 import {
   againstRange,
@@ -243,4 +244,27 @@ test("the finder matches names first, then what a test is for", () => {
   assert.equal(rank("Glucose\na1c0-uuid", "a1c", glucose), 0);
   assert.equal(rank("Blood Pressure\nid", "bp"), 0.5);
   assert.equal(rank("apollo_panel_Oct2026.pdf\nid", "panel oct"), 1);
+});
+
+test("a doctor's summary leads with what is outside, and says what was corrected", () => {
+  const range = { reference_range: "< 100" };
+  const { outside, others, medicines } = summaryOf(
+    buildPanels(
+      [
+        lab("LDL", "112 mg/dL", 112, { ...range, observed_date: "2026-04-17" }),
+        lab("LDL", "131 mg/dL", 131, { ...range, observed_date: "2025-06-20" }),
+        lab("Glucose", "96 mg/dL", 96, { ...range, corrected_from: "9.6" }),
+        lab("Metformin", "500 mg", null, { type: "medication", unit: null, status: "discontinued" }),
+        lab("Atorvastatin", "20 mg", null, { type: "medication", unit: null, status: "continued" }),
+      ],
+      [],
+    ),
+  );
+  assert.deepEqual([outside.map((l) => l.row.name), others.map((l) => l.row.name)], [["LDL"], ["Glucose"]]);
+  assert.equal(outside[0].before, "131 in Jun 2025");
+  assert.equal(others[0].latest.correctedFrom, "9.6");
+  assert.deepEqual(
+    medicines.map((m) => `${m.name}, ${m.detail}, ${m.status}`),
+    ["Atorvastatin, 20 mg, Continued", "Metformin, 500 mg, Discontinued"],
+  );
 });

@@ -8,7 +8,7 @@ import { capital, contentsOf, summarise, describeRange, splitReading, standingOf
 import { DOCUMENT_STAGES, toSteps } from "@/lib/stages";
 import { cn } from "@/lib/utils";
 import { WorkingMark } from "@/components/brand";
-import { Outside, Tick } from "@/components/ui";
+import { Corrected, Outside, Tick } from "@/components/ui";
 import { Contact } from "./contact";
 import { DateForm } from "./date-form";
 
@@ -67,6 +67,7 @@ function Contents({ facts }: { facts: ObservationRead[] }) {
                   </span>
                   {place && place.side !== "in" && <Outside place={place} />}
                 </div>
+                <Corrected from={fact.corrected_from} />
                 {range && <span className="block text-xs text-ink-muted md:hidden">{range}</span>}
               </td>
               <td className="w-1/4 py-3 align-baseline text-ink-muted max-md:hidden lg:w-[18.75rem]">{range}</td>
@@ -89,6 +90,7 @@ export function Record({
   onDelete,
   onRetry,
   onDated,
+  onOriginal,
 }: {
   doc: DocumentRead;
   facts: ObservationRead[];
@@ -102,6 +104,7 @@ export function Record({
   onDelete: () => void;
   onRetry: () => void;
   onDated: (doc: DocumentRead) => void;
+  onOriginal: () => void;
 }) {
   const [open, setOpen] = useState(linked);
   const row = useRef<HTMLLIElement>(null);
@@ -161,6 +164,11 @@ export function Record({
                 <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-muted">
                   {landed && <Tick className="shrink-0 text-stain" />}
                   {contents || "Nothing to put on the timeline"}
+                  {!expandable && (
+                    <button type="button" onClick={onOriginal} className="textlink relative ml-2">
+                      See the original
+                    </button>
+                  )}
                 </p>
               )}
               {/* Stays mounted once shown, so it folds away when the record is done. */}
@@ -213,9 +221,14 @@ export function Record({
             <div id={detailId} className="unfold" data-open={open}>
               <div>
                 <div className="pb-14 pt-1 indent">
-                  <div className="slip px-5 py-4 md:-ml-8 md:px-8 md:py-6">
+                  <div className="slip relative px-5 py-4 md:-ml-8 md:px-8 md:py-6">
                     <Contents facts={facts} />
-                    <p className="mt-3 text-xs text-ink-muted">Added {formatStamp(doc.uploaded_at)}</p>
+                    <p className="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+                      <button type="button" onClick={onOriginal} className="textlink text-sm font-medium">
+                        See the original
+                      </button>
+                      <span className="text-xs text-ink-muted">Added {formatStamp(doc.uploaded_at)}</span>
+                    </p>
                   </div>
                 </div>
               </div>

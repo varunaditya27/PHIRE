@@ -832,6 +832,7 @@ A person reads a result to learn one thing: is it where the lab expects it? The 
 - **A flat line looks flat.** Without a range to give scale, small changes are not stretched to fill the row.
 - **Once, in one place.** A closed row holds a name, a chart, a value and one line about it. A range that is drawn isn't also written; a filter for two results that are already named isn't shown. Before adding a line, take one out or put it in the opened row.
 - **Room to breathe.** Rows are 8rem tall, groups 5rem apart. When something doesn't fit, it goes a level down; the spacing doesn't shrink.
+- **Checkable, and correctable.** Every result leads to the record it came from, shown beside what was read. A corrected value always says so, with what was first read, here and on the doctor's summary.
 - **Nothing moves under the pointer.** Rows keep their height on every date.
 
 Grounds: numbers set against a visual range are understood better than numbers in a table, and cause less needless alarm ([van der Mee et al., JMIR 2024](https://www.jmir.org/2024/1/e53993); [Zikmund-Fisher et al., JAMIA 2017](https://iro.uiowa.edu/esploro/outputs/journalArticle/Graphics-help-patients-distinguish-between-urgent/9984094506702771)).

@@ -25,6 +25,8 @@ export interface Reading {
   documentId: string | null;
   /** The record had no date of its own yet, so this sits at the upload date. */
   provisional: boolean;
+  /** What was first read, if the value has been corrected by hand. */
+  correctedFrom: string | null;
 }
 
 export interface Row {
@@ -257,6 +259,7 @@ function toReading(obs: ObservationRead, undatedDocs: Set<string>): Reading {
     flag: obs.type === "medication" || obs.type === "condition" ? obs.status : obs.interpretation,
     documentId: obs.document_id,
     provisional: obs.document_id !== null && undatedDocs.has(obs.document_id),
+    correctedFrom: obs.corrected_from ?? null,
   };
 }
 
@@ -322,6 +325,7 @@ export function buildPanels(observations: ObservationRead[], documents: Document
         low: pair.low.value_numeric,
         rangeText: source?.reference_range ?? obs.reference_range,
         flag: source?.interpretation ?? obs.interpretation,
+        correctedFrom: source?.corrected_from ?? null,
       },
       pressureStem(obs.name) || "Blood Pressure",
     );
