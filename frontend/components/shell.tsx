@@ -9,6 +9,7 @@ import { api, HealthStatus } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Lockup } from "@/components/brand";
 import { Door } from "@/components/door";
+import { FindButton } from "@/components/find/button";
 import { Exposure, type Plate } from "@/components/print";
 
 const PAGES: { name: string; href: string; icon: typeof FileText; plate: Plate }[] = [
@@ -45,7 +46,7 @@ function ThemeSwitch() {
       type="button"
       onClick={swap}
       aria-label="Switch between light and dark"
-      className="press relative -mr-2.5 grid size-11 place-items-center overflow-hidden rounded-full bg-(--print)/70 text-ink"
+      className="press relative -mr-2.5 grid size-11 place-items-center overflow-hidden rounded-full bg-(--print)/90 text-ink"
     >
       <Sun
         strokeWidth={1.75}
@@ -175,7 +176,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <Lockup className="h-7" />
             </Link>
             <PageNames active={active} />
-            <div className="justify-self-end">
+            <div className="flex items-center gap-1.5 justify-self-end">
+              <FindButton />
               <ThemeSwitch />
             </div>
           </div>

@@ -15,31 +15,9 @@ import {
   type Row,
 } from "@/lib/readings";
 import { cn } from "@/lib/utils";
+import { Figure } from "@/components/figure";
 import { Outside } from "@/components/ui";
 import { Plot } from "./plot";
-
-/** The printed figure. When the crosshair moves to another date it rolls in the direction the value went. */
-function Figure({ reading, unit, small }: { reading: Reading; unit: string; small: boolean }) {
-  const [shown, setShown] = useState(reading);
-  const [roll, setRoll] = useState("");
-  if (reading.id !== shown.id) {
-    setRoll((reading.num ?? 0) >= (shown.num ?? 0) ? "roll-up" : "roll-down");
-    setShown(reading);
-  }
-  return (
-    <span
-      key={reading.id}
-      className={cn(
-        "inline-block tabular-nums",
-        roll,
-        small ? "text-sm" : "font-display text-2xl font-medium lg:text-[2.125rem]",
-      )}
-    >
-      {capital(reading.value)}
-      {unit && <span className="ml-1.5 font-sans text-sm font-normal text-ink-muted">{unit}</span>}
-    </span>
-  );
-}
 
 function describe(row: Row) {
   const list = row.readings.map((r) => `${r.value} ${row.unit} on ${r.date ? formatDay(r.date) : "an unknown date"}`);
@@ -55,6 +33,56 @@ function Beside({ row, reading }: { row: Row; reading: Reading }) {
   }
   const place = standing(reading);
   return place && place.side !== "in" && <Outside place={place} />;
+}
+
+/** A value, and in words how it stands and how it has changed. */
+function Shown({
+  row,
+  reading,
+  change,
+}: {
+  row: Row;
+  reading: Reading | undefined;
+  change: ReturnType<typeof changeSince>;
+}) {
+  const isText = row.kind !== "number";
+  if (!reading)
+    return (
+      <span
+        role="img"
+        aria-label="No reading on this date"
+        className={cn("block text-line-strong", isText ? "text-sm" : "font-display text-2xl lg:text-[2.125rem]")}
+      >
+        –
+      </span>
+    );
+  const place = row.kind === "span" ? null : standing(reading, row.printed);
+  // A medicine's or condition's status: "Continued", "Resolved".
+  const status = row.kind === "span" && reading.flag !== reading.value ? notableFlag(reading.flag) : null;
+  const others = alsoReported(row, reading);
+  return (
+    <div>
+      {isText ? (
+        <span className="block text-sm">{capital(reading.value)}</span>
+      ) : (
+        <Figure reading={reading} unit={row.unit} />
+      )}
+      <div className="text-xs text-ink-muted">
+        {place && <p>{place.side === "in" ? place.words : <Outside place={place} className="text-ink" />}</p>}
+        {status && <p>{capital(status)}</p>}
+        {change && (
+          <p className="whitespace-nowrap">
+            {change.change} since {formatMonth(change.since)}
+          </p>
+        )}
+        {others.length > 0 && (
+          <p>
+            {others.length === 1 ? "Another record says" : "Other records say"} {others.join(", ")}
+          </p>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export function TimelineRow({
@@ -99,10 +127,6 @@ export function TimelineRow({
   const reading = at ? row.readings.findLast((r) => r.date === at) : latest;
   const change = at ? null : changeSince({ ...row, readings: visible });
   const isText = row.kind !== "number";
-  const place = reading && row.kind !== "span" ? standing(reading, row.printed) : null;
-  // A medicine's or condition's status: "Continued", "Resolved".
-  const status = reading && row.kind === "span" && reading.flag !== reading.value ? notableFlag(reading.flag) : null;
-  const others = reading ? alsoReported(row, reading) : [];
 
   return (
     <li ref={item} className="unfold -mx-4" data-open={!hidden}>
@@ -142,8 +166,8 @@ export function TimelineRow({
               role="img"
               aria-label={describe(row)}
               className={cn(
-                "print relative transition-[height] duration-(--travel) ease-(--ease-settle) [grid-area:plot]",
-                row.kind === "number" ? (open ? "h-48" : "h-[5.5rem]") : "h-14",
+                "print relative touch-pan-y transition-[height] duration-(--travel) ease-(--ease-settle) [grid-area:plot]",
+                row.kind === "number" ? (open ? "h-48" : "h-[5.625rem]") : "h-14",
               )}
             >
               <div className="absolute inset-0 overflow-hidden">
@@ -174,31 +198,15 @@ export function TimelineRow({
               )}
               style={intro ? ({ "--after": "400ms" } as React.CSSProperties) : undefined}
             >
-              {reading ? (
-                <>
-                  <Figure reading={reading} unit={isText ? "" : row.unit} small={isText} />
-                  <div className="text-xs text-ink-muted md:mt-px">
-                    {place && (
-                      <p>{place.side === "in" ? place.words : <Outside place={place} className="text-ink" />}</p>
-                    )}
-                    {status && <p>{capital(status)}</p>}
-                    {change && (
-                      <p className="whitespace-nowrap">
-                        {change.change} since {formatMonth(change.since)}
-                      </p>
-                    )}
-                    {others.length > 0 && (
-                      <p>
-                        {others.length === 1 ? "Another record says" : "Other records say"} {others.join(", ")}
-                      </p>
-                    )}
+              <div className="grid *:col-start-1 *:row-start-1">
+                <Shown row={row} reading={reading} change={change} />
+                {/* The latest keeps its place while another date is shown, so nothing moves under the crosshair. */}
+                {at && (
+                  <div aria-hidden="true" className="invisible">
+                    <Shown row={row} reading={latest} change={changeSince({ ...row, readings: visible })} />
                   </div>
-                </>
-              ) : (
-                <span className="font-display text-2xl text-line-strong" aria-label="No reading on this date">
-                  –
-                </span>
-              )}
+                )}
+              </div>
             </div>
           </div>
 

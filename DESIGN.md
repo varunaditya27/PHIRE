@@ -819,6 +819,21 @@ Avoid donut charts unless the proportion itself matters.
 
 Every chart plotting a health metric must make the data's source and time range legible — a trend line with no dates and no provenance is not trustworthy in this product.
 
+### Nobody should have to work it out
+
+A person reads a result to learn one thing: is it where the lab expects it? The page says so before it shows how.
+
+- **In words first.** The Timeline opens with one sentence: how many latest results are in range, and which aren't. Every row says "In range" or "2 above range", then "Down 77 since Aug 2024".
+- **Distance, not judgement.** The words repeat the printed range and measure the gap. Never "slightly", "good" or "worrying": half a unit is nothing for glucose and a lot for potassium.
+- **Limits are labelled on the chart.** The number sits at the edge of the band it belongs to. A marker that needs explaining is in the key at the top.
+- **The lab's flag stands as the lab's.** If it disagrees with the printed range, the row says "Flagged high by the lab".
+- **Say what the test is.** An opened row starts with one plain line from `lib/glossary.ts`. It defines the test and never interprets the result.
+- **No made-up certainty.** Evidence scores blend several signals and are not probabilities. They read "Strong", "Fair" or "Weak", and a contradicted statement gets no score.
+- **A flat line looks flat.** Without a range to give scale, small changes are not stretched to fill the row.
+- **Nothing moves under the pointer.** Rows keep their height on every date.
+
+Grounds: numbers set against a visual range are understood better than numbers in a table, and cause less needless alarm ([van der Mee et al., JMIR 2024](https://www.jmir.org/2024/1/e53993); [Zikmund-Fisher et al., JAMIA 2017](https://iro.uiowa.edu/esploro/outputs/journalArticle/Graphics-help-patients-distinguish-between-urgent/9984094506702771)).
+
 ---
 
 # 23. METRICS
@@ -1404,6 +1419,8 @@ Never ship default shadcn styling as the finished product.
 The library provides primitives.
 
 **The product owns the visual identity.**
+
+In use: **NumberFlow** (figures roll to their value at another date) and **cmdk** (the finder's keyboard handling and list semantics, unstyled). A library is added when it makes a result quicker to read or to reach. Motion already covered by CSS and `<ViewTransition>` doesn't get one.
 
 ---
 

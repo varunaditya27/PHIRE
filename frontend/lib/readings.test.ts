@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { Claim, ObservationRead } from "@/lib/api";
 import { segmentAnswer } from "@/lib/claims";
 import { ticksBetween, toDay } from "@/lib/dates";
+import { rank } from "@/lib/find";
 import { whatIs } from "@/lib/glossary";
 import {
   againstRange,
@@ -232,4 +233,13 @@ test("a test is explained by what it measures, and never mistaken for another", 
   assert.match(whatIs("Urine Protein")!, /urine/);
   assert.equal(whatIs("Urine Glucose"), null);
   assert.equal(whatIs("Something else"), null);
+});
+
+test("the finder matches names first, then what a test is for", () => {
+  const glucose = ["Blood sugar", whatIs("Glucose")!];
+  assert.equal(rank("Glucose\nid", "gluc", glucose), 1);
+  assert.equal(rank("Glucose\nid", "blood sugar", glucose), 0.25);
+  assert.equal(rank("Glucose\na1c0-uuid", "a1c", glucose), 0);
+  assert.equal(rank("Blood Pressure\nid", "bp"), 0.5);
+  assert.equal(rank("apollo_panel_Oct2026.pdf\nid", "panel oct"), 1);
 });

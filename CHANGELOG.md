@@ -555,6 +555,9 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 **Added**
 - Brand: a mark, lockups, favicon and app icons, web manifest, README banner and social preview, with rules in `docs/BRAND.md`.
 
+- A finder (⌘K, Ctrl K, or the search button) for any result, medicine or record, by name or by what it is for: "sugar" finds glucose and HbA1c. It opens the row or record, or passes a question to Ask. Built on `cmdk`, loaded on first use.
+- Figures roll digit by digit between dates (`@number-flow/react`), and on a phone a finger drawn along a plot reads off each date.
+
 **Changed**
 - **Timeline** (was Dashboard): every result, medication and condition on one time axis with a crosshair, instead of one chart per unit beside a list of cards. Rows are grouped into panels a patient would recognise, show the lab's printed range, and open to every reading with its source record. Time range filter.
 - **Ask** (was Chat): each sentence of an answer is numbered to its source; statements the verifier rejected are listed with the reason. Openers come from the person's own records. Timestamps, copy with sources, retry, and the stream is aborted on leaving the page.
@@ -565,6 +568,8 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 - A cover, once per tab, that folds up into the header; the first time on a computer it develops from unexposed paper to blue. No password: the backend has no accounts.
 - Records show a contact strip: one dot per result against its own printed range, faint until the record is reached for. Evidence scores are shown on a step wedge.
 - Interface text cut and rewritten in plain words throughout.
+- Results are explained as well as drawn. The Timeline opens with a sentence naming what is outside its range; each row says how far from the range it is and how it has changed; range limits, including both halves of a blood pressure, are labelled on the chart; a key names the marks; an opened row says what the test measures. A range is drawn only from the date the lab began printing it.
+- Evidence scores read "Strong", "Fair" or "Weak" instead of a percentage, which looked like a probability and wasn't one. Contradicted statements no longer show one.
 
 - Timeline: an "outside range" filter; when two records disagree about a day, both values are named; the same test in two units is kept on two rows.
 - `npm test`: unit tests for reading printed ranges, flags, change and citations. A range with several tiers ("Deficient <20; Insufficient 20-29; Sufficient 30-100") is shown as printed and never drawn as one band.
