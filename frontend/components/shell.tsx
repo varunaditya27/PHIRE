@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, ViewTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import { ChartSpline, FileText, MessageCircleQuestion, Moon, ScanSearch, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { api, HealthStatus } from "@/lib/api";
@@ -80,6 +80,63 @@ function ServiceNotice() {
   );
 }
 
+/** The page names. One wash sits behind them and slides to whichever is current, so it never crosses over the letters. */
+function PageNames({ active }: { active: number }) {
+  const nav = useRef<HTMLElement>(null);
+  const wash = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const place = (travel: boolean) => {
+      const name = nav.current?.querySelector<HTMLElement>("[aria-current]");
+      if (!nav.current || !wash.current) return;
+      const { style } = wash.current;
+      style.opacity = name ? "1" : "0";
+      if (!name?.offsetWidth) return;
+      const size = parseFloat(getComputedStyle(name).fontSize);
+      style.transition = travel
+        ? "translate var(--travel) var(--ease-travel), width var(--travel) var(--ease-travel)"
+        : "none";
+      style.height = `${size * 0.36}px`;
+      style.top = `${name.offsetTop + name.offsetHeight - size * 0.52}px`;
+      style.width = `${name.offsetWidth}px`;
+      style.translate = `${name.offsetLeft}px 0`;
+      nav.current.dataset.placed = "";
+    };
+    place(nav.current?.dataset.placed !== undefined);
+    // Fonts arriving or the window changing size move the names; the wash goes along without a journey.
+    let first = true;
+    const resized = new ResizeObserver(() => {
+      if (!first) place(false);
+      first = false;
+    });
+    resized.observe(nav.current!);
+    return () => resized.disconnect();
+  }, [active]);
+
+  return (
+    <nav
+      ref={nav}
+      aria-label="Pages"
+      className="relative isolate hidden -translate-y-1 items-baseline gap-7 md:flex lg:gap-10"
+    >
+      <span ref={wash} aria-hidden="true" className="absolute left-0 -z-20 h-3 origin-left bg-band-wash opacity-0" />
+      {PAGES.map((page, i) => (
+        <Link
+          key={page.href}
+          href={page.href}
+          aria-current={i === active ? "page" : undefined}
+          className={cn(
+            "pagename font-display text-2xl font-medium transition-colors duration-(--settle) lg:text-3xl",
+            i === active ? "text-band-ink" : "text-band-dim hover:text-band-ink",
+          )}
+        >
+          {page.name}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const active = PAGES.findIndex((p) => p.href === pathname);
@@ -95,34 +152,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       <ServiceNotice />
 
-      <header className="z-30 bg-band text-band-ink md:sticky md:top-0">
-        <div className="gutter flex h-14 items-center md:h-16">
-          <Link href="/" className="group">
+      {/* 40px of air at the top of the page, which scrolls away and leaves the 64px row in place. */}
+      <header className="z-30 bg-band text-band-ink md:sticky md:-top-10 md:pt-10">
+        <div className="gutter flex h-14 items-center justify-between md:grid md:h-16 md:grid-cols-[11.5rem_minmax(0,1fr)_auto] md:gap-x-8 lg:grid-cols-[13.5rem_minmax(0,1fr)_auto]">
+          {/* The two are nudged onto one baseline. */}
+          <Link href="/" className="group w-fit md:translate-y-1">
             <Lockup className="h-7" />
           </Link>
-          <nav aria-label="Pages" className="ml-14 hidden h-full gap-9 md:flex">
-            {PAGES.map((page, i) => (
-              <Link
-                key={page.href}
-                href={page.href}
-                aria-current={i === active ? "page" : undefined}
-                className={cn(
-                  "relative flex h-full items-center text-sm transition-colors",
-                  i === active ? "text-band-ink" : "text-band-muted hover:text-band-ink",
-                )}
-              >
-                {page.name}
-                {i === active && (
-                  <ViewTransition name="nav-mark" share="travel" default="none">
-                    <span className="absolute inset-x-0 bottom-3 h-0.5 bg-band-stain" />
-                  </ViewTransition>
-                )}
-              </Link>
-            ))}
-          </nav>
-          <div className="ml-auto">
-            <ThemeSwitch />
-          </div>
+          <PageNames active={active} />
+          <ThemeSwitch />
         </div>
       </header>
 
@@ -152,7 +190,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 i === active ? "text-band-ink" : "text-band-muted",
               )}
             >
-              <page.icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+              <page.icon
+                className={cn("size-5 transition-colors duration-(--settle)", i === active && "text-band-stain")}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
               {page.name}
             </Link>
           ))}
@@ -162,22 +204,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The dark strip every page opens with: its title, and the one control that page is about. */
-export function Band({
-  title,
-  children,
-  className,
-}: {
-  title: string;
-  children?: React.ReactNode;
-  className?: string;
-}) {
+/**
+ * The rest of the dark strip: the controls this page is about, starting in the second column.
+ * On a phone it also carries the page's title; on a wider screen the header already says it,
+ * unless the page isn't in the header (an error, a missing page).
+ */
+export function Band({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <ViewTransition name="band" share="travel band" default="none">
       <div className="bg-band text-band-ink">
-        <div className={cn("gutter pb-8 pt-5 md:pt-8", className)}>
-          <h1 className="font-display text-3xl font-medium md:text-4xl">{title}</h1>
-          {children}
+        <div className="gutter pb-6 pt-4 md:pb-5 md:pt-3">
+          <h1 className={cn("font-display text-3xl font-medium", PAGES.some((p) => p.name === title) && "md:sr-only")}>
+            {title}
+          </h1>
+          {children && <div className="indent max-md:mt-4">{children}</div>}
         </div>
       </div>
     </ViewTransition>

@@ -560,7 +560,7 @@ rules that replace the old ones, are in `DESIGN.md` (change record in §68).
 - **Ask** (was Chat): each sentence of an answer is numbered to its source; statements the verifier rejected are listed with the reason. Openers come from the person's own records. Timestamps, copy with sources, retry, and the stream is aborted on leaving the page.
 - **Records** (was Documents): what each record contributed, several uploads at once, drop anywhere, retry for failed records. Citations link here.
 - **Evidence** (was Search): matched words are marked; five more results at a time.
-- Navigation moved from a sidebar to the top, and to a bottom bar on phones. A notice names any local service that is down.
+- Navigation moved from a sidebar to the header, where the page names are set at display size and double as the title; to a bottom bar on phones. Header and every page share three columns: when, what, where it comes from. A notice names any local service that is down.
 - Interface text cut and rewritten in plain words throughout.
 
 - Timeline: an "outside range" filter; when two records disagree about a day, both values are named; the same test in two units is kept on two rows.

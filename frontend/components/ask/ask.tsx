@@ -132,11 +132,11 @@ function Conversation({ past, starters, prefill }: { past: Turn[]; starters: str
 
   return (
     <>
-      <Band title="Ask" className="md:pb-7" />
+      <Band title="Ask" />
       <Body>
-        <div className="flex max-w-[69rem] flex-1 flex-col">
+        <div className="flex flex-1 flex-col">
           {turns.length === 0 && (
-            <div className="max-w-2xl py-10">
+            <div className="indent py-10 xl:pr-[19rem]">
               {starters.length > 0 ? (
                 <ul>
                   {starters.map((q) => (
@@ -177,18 +177,20 @@ function Conversation({ past, starters, prefill }: { past: Turn[]; starters: str
                 ref={last ? newest : undefined}
                 className={`scroll-mt-0 border-t border-line py-9 first:border-0 md:scroll-mt-[3.9375rem] ${last && turn.fresh ? "min-h-[calc(100dvh-10.5rem)]" : ""}`}
               >
-                <header className="mb-4 grid items-baseline gap-x-16 gap-y-1 lg:grid-cols-[minmax(0,1fr)_18rem]">
-                  <h2 className="w-fit font-display text-2xl font-medium wrap-anywhere">{turn.question}</h2>
-                  <time dateTime={turn.askedAt} className="text-xs text-ink-muted max-lg:row-start-1">
+                <header className="spine mb-4 items-baseline gap-y-1">
+                  <time dateTime={turn.askedAt} className="text-sm text-ink-muted">
                     {formatStamp(turn.askedAt)}
                   </time>
+                  <h2 className="w-fit font-display text-2xl font-medium wrap-anywhere">{turn.question}</h2>
                 </header>
                 {turn.answer ? (
                   <Answer content={turn.answer.content} claims={turn.answer.claims} fresh={turn.fresh} />
                 ) : turn.id === waiting ? (
-                  <Steps steps={steps.length ? steps : [{ stage: "connect", label: "Sending your question" }]} />
+                  <div className="indent">
+                    <Steps steps={steps.length ? steps : [{ stage: "connect", label: "Sending your question" }]} />
+                  </div>
                 ) : (
-                  <div className="max-w-2xl">
+                  <div className="indent xl:pr-[19rem]">
                     <Problem
                       message={turn.error ? `This couldn't be answered. ${turn.error}` : "This was never answered."}
                       action={waiting ? undefined : "Ask again"}
@@ -200,7 +202,7 @@ function Conversation({ past, starters, prefill }: { past: Turn[]; starters: str
             );
           })}
 
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-5 mt-auto bg-ground px-5 pb-3 pt-2 md:bottom-0 md:mx-0 md:px-0 md:pb-4">
+          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-5 mt-auto bg-ground px-5 pb-3 pt-2 indent md:bottom-0 md:mx-0 md:pr-0 md:pb-4 xl:pr-[19rem]">
             <form
               onSubmit={(e) => {
                 e.preventDefault();

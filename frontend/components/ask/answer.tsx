@@ -74,8 +74,8 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
   const point = (n: number) => ({ onPointerEnter: () => setLit(n), onPointerLeave: () => setLit(0) });
 
   return (
-    <div className="grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr]">
-      <div>
+    <div className="spine gap-y-5 xl:grid-rows-[auto_1fr]">
+      <div className="md:col-start-2">
         <p className="text-lg">
           {segments.map((s, i) =>
             s.claim ? (
@@ -104,7 +104,7 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
 
       {cited.length > 0 && (
         <ol
-          className="space-y-3 text-sm max-lg:border-t max-lg:border-line max-lg:pt-4 lg:row-span-2"
+          className="space-y-3 text-sm max-xl:border-t max-xl:border-line max-xl:pt-4 md:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:pt-1"
           aria-label="Sources"
         >
           {cited.map((claim, i) => (
@@ -134,7 +134,7 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
         </ol>
       )}
 
-      <div className={cn("text-sm", fresh && "appear")} style={after(segments.length, 300)}>
+      <div className={cn("text-sm md:col-start-2", fresh && "appear")} style={after(segments.length, 300)}>
         <div className="flex items-center gap-6">
           <CopyAnswer content={content} cited={cited} />
           {dropped.length > 0 && (
