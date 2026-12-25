@@ -118,7 +118,7 @@ export function Evidence() {
             e.preventDefault();
             void run(mode, text[mode].trim());
           }}
-          className="mt-5 flex w-full items-center md:max-w-xl lg:max-w-[calc(100%-31rem)] gap-3 border-b border-ink-muted pb-2 transition-colors focus-within:border-ink"
+          className="mt-7 flex w-full items-center md:max-w-xl lg:max-w-[calc(100%-31rem)] gap-3 border-b border-ink-muted pb-2 transition-colors focus-within:border-ink"
         >
           <input
             key={mode}
@@ -135,7 +135,7 @@ export function Evidence() {
         </form>
       </Band>
 
-      <Body className="pt-8">
+      <Body className="pt-10">
         {error && <Problem message={error} />}
         {!error &&
           mode === "search" &&
@@ -181,7 +181,7 @@ function Results({
         {results.map((r, i) => (
           <li
             key={`${query}-${r.evidence_passage_id}`}
-            className="spine items-baseline gap-y-3 border-t border-line py-6"
+            className="spine items-baseline gap-y-4 border-t border-line py-10"
           >
             <div>{typeof r.score === "number" && <Meter value={r.score} label="match" delay={i * 2} />}</div>
             <Excerpt text={readableDates(r.text)} query={query} />
@@ -198,7 +198,7 @@ function Results({
                   source_span: null,
                 }}
               />
-              <p className="text-xs text-ink-muted">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 {r.source_filename ? "Your record" : "Reference"}
                 {r.page_number !== null && `, page ${r.page_number}`}
               </p>
@@ -235,7 +235,7 @@ function Wedge({ value, delay }: { value: number; delay: number }) {
 /** How strongly the models rate it: in a word, and as a wedge. */
 function Meter({ value, label, delay = 0 }: { value: number; label: string; delay?: number }) {
   return (
-    <p className="flex items-center gap-2.5 text-sm text-ink-muted md:flex-col md:items-start md:gap-2">
+    <p className="flex items-center gap-2.5 text-sm text-ink-muted md:flex-col md:items-start md:gap-2.5">
       {strength(value)} {label}
       <Wedge value={value} delay={delay} />
     </p>

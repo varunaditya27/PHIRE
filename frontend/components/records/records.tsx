@@ -24,7 +24,7 @@ export function Records() {
       <Band title="Records">
         <div className="h-11" />
       </Band>
-      <Body className="pt-8">
+      <Body className="pt-10">
         {error ? (
           <Problem message={error} action="Try again" onAction={retry} />
         ) : (
@@ -189,7 +189,7 @@ function Shelf({ initial, initialFacts }: { initial: DocumentRead[]; initialFact
         </div>
       </Band>
 
-      <Body className="pt-6">
+      <Body className="pt-10">
         {problem && (
           <div className="mb-6">
             <Problem message={problem} action="Dismiss" onAction={() => setProblem(null)} />

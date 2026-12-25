@@ -196,20 +196,6 @@ export function overview(panels: Panel[]): { total: number; outside: Row[] } {
   return { total: judged.length, outside: judged.filter(isOutside) };
 }
 
-/** "9 in range, 1 outside", for one record. */
-export function tally(facts: ObservationRead[]): string | null {
-  const sides = contentsOf(facts).map((f) => standingOf(f)?.side);
-  const inside = sides.filter((s) => s === "in").length;
-  const outside = sides.filter((s) => s && s !== "in").length;
-  if (!inside && !outside) return null;
-  if (!outside) return inside === 1 ? "In range" : `All ${inside} in range`;
-  return inside
-    ? `${inside} in range, ${outside} outside`
-    : outside === 1
-      ? "Outside range"
-      : `All ${outside} outside range`;
-}
-
 /** A medicine or condition the latest record still speaks of as current. */
 export function isOngoing(row: Row): boolean {
   const status = latestOf(row).flag ?? "";
@@ -400,6 +386,15 @@ export function describeContents(observations: ObservationRead[]): string {
   return [count(results, "result"), count(of("medication"), "medication"), count(of("condition"), "condition")]
     .filter(Boolean)
     .join(", ");
+}
+
+/** A record in one line: "12 results, 1 outside range". What else it holds is there when it is opened. */
+export function summarise(facts: ObservationRead[]): string {
+  const results = contentsOf(facts).filter((f) => f.type !== "medication" && f.type !== "condition");
+  if (!results.length) return describeContents(facts);
+  const outside = results.filter((f) => (standingOf(f)?.side ?? "in") !== "in").length;
+  if (results.length === 1) return outside ? "1 result, outside range" : "1 result";
+  return `${results.length} results${outside ? `, ${outside} outside range` : ""}`;
 }
 
 /** A record's facts as printed on it: without the systolic and diastolic numbers split out of "148/92". */

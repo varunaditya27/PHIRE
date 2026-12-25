@@ -823,13 +823,15 @@ Every chart plotting a health metric must make the data's source and time range 
 
 A person reads a result to learn one thing: is it where the lab expects it? The page says so before it shows how.
 
-- **In words first.** The Timeline opens with one sentence: how many latest results are in range, and which aren't. Every row says "In range" or "2 above range", then "Down 77 since Aug 2024".
+- **In words first.** The Timeline opens with one sentence: how many latest results are in range, and which aren't. Every row says "In range" or "2 above range". How it has changed is the first thing in the opened row.
 - **Distance, not judgement.** The words repeat the printed range and measure the gap. Never "slightly", "good" or "worrying": half a unit is nothing for glucose and a lot for potassium.
 - **Limits are labelled on the chart.** The number sits at the edge of the band it belongs to. A marker that needs explaining is in the key at the top.
 - **The lab's flag stands as the lab's.** If it disagrees with the printed range, the row says "Flagged high by the lab".
 - **Say what the test is.** An opened row starts with one plain line from `lib/glossary.ts`. It defines the test and never interprets the result.
-- **No made-up certainty.** Evidence scores blend several signals and are not probabilities. They read "Strong", "Fair" or "Weak", and a contradicted statement gets no score.
+- **No made-up certainty.** Evidence scores blend several signals and are not probabilities. They read "Strong", "Fair" or "Weak". An answer mentions support only when it is less than strong, and a contradicted statement gets no score.
 - **A flat line looks flat.** Without a range to give scale, small changes are not stretched to fill the row.
+- **Once, in one place.** A closed row holds a name, a chart, a value and one line about it. A range that is drawn isn't also written; a filter for two results that are already named isn't shown. Before adding a line, take one out or put it in the opened row.
+- **Room to breathe.** Rows are 8rem tall, groups 5rem apart. When something doesn't fit, it goes a level down; the spacing doesn't shrink.
 - **Nothing moves under the pointer.** Rows keep their height on every date.
 
 Grounds: numbers set against a visual range are understood better than numbers in a table, and cause less needless alarm ([van der Mee et al., JMIR 2024](https://www.jmir.org/2024/1/e53993); [Zikmund-Fisher et al., JAMIA 2017](https://iro.uiowa.edu/esploro/outputs/journalArticle/Graphics-help-patients-distinguish-between-urgent/9984094506702771)).

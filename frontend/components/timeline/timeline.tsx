@@ -104,7 +104,7 @@ function Skeleton() {
           </div>
         </div>
         {[70, 52, 60, 44, 66].map((width, i) => (
-          <div key={i} className="track relative h-[4.75rem] items-center border-t border-line">
+          <div key={i} className="track relative h-32 items-center border-t border-line">
             <span className="h-3 rounded-sm bg-line [grid-area:name]" style={{ width: `${width}%` }} />
             <span className="print h-px [grid-area:plot] max-md:h-14">
               <span className="breathe block h-px bg-line-strong" />
@@ -126,7 +126,7 @@ function Overview({ total, outside, onCall }: { total: number; outside: Row[]; o
   );
   const inside = total - outside.length;
   return (
-    <p className="mb-5 max-w-3xl text-balance font-display text-xl font-medium md:text-center">
+    <p className="mb-7 max-w-3xl text-balance font-display text-xl font-medium md:mb-8 md:text-2xl md:mt-5 md:text-center">
       {outside.length === 0
         ? total === 1
           ? "Your latest result is in range."
@@ -146,14 +146,10 @@ function Overview({ total, outside, onCall }: { total: number; outside: Row[]; o
 /** What the marks on the chart are. Said once, at its head. */
 function Key({ provisional, className }: { provisional: boolean; className?: string }) {
   return (
-    <p className={cn("flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-muted", className)}>
+    <p className={cn("flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-ink-muted", className)}>
       <span className="flex items-center gap-1.5">
         <span className="print h-3 w-6 border-y border-stain-edge bg-stain-soft" />
         Range printed by the lab
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="size-2 rounded-full bg-ink" />
-        Your result
       </span>
       {provisional && (
         <span className="flex items-center gap-1.5">
@@ -253,7 +249,8 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
         {total > 0 && <Overview total={total} outside={beyond} onCall={call} />}
         <div className="flex flex-wrap items-center min-h-11 gap-x-3 gap-y-3 md:justify-center">
           {scopes.length > 1 && <Choice label="Show" options={scopes} value={scope} onChange={setScope} />}
-          {outside.size > 0 && (
+          {/* One or two are named in the sentence, and go to their rows. */}
+          {(outside.size > 2 || onlyOutside) && (
             <button
               type="button"
               aria-pressed={onlyOutside}
@@ -388,7 +385,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
               <div className={cn("brushed absolute -inset-x-5 inset-y-0", intro && "unroll")}>
                 <div className="strip absolute inset-0" />
               </div>
-              <Key provisional={provisional} className="absolute left-10 top-3.5 max-md:hidden" />
+              <Key provisional={provisional} className="absolute left-10 top-7 max-md:hidden" />
               <div className="absolute bottom-9 left-10 right-0 top-0">
                 {years.map((day) => (
                   <span key={day} className="absolute inset-y-0 w-px bg-line" style={{ left: `${x(day)}%` }} />
@@ -403,7 +400,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
             </div>
           </div>
 
-          <Key provisional={provisional} className="print sheet pb-4 pt-3 md:hidden" />
+          <Key provisional={provisional} className="print sheet pb-5 pt-5 md:hidden" />
           {panels.map((panel) => (
             <section
               key={panel.name}
@@ -411,7 +408,7 @@ function Chart({ observations, documents }: { observations: ObservationRead[]; d
               data-open={panel.rows.some((r) => !hides(r.key))}
             >
               <div className="px-4">
-                <h2 className="pb-3 pt-10 font-display text-xl font-semibold">{panel.name}</h2>
+                <h2 className="pb-4 pt-20 font-display text-xl max-md:pt-14 font-semibold">{panel.name}</h2>
                 <ul className="max-md:print max-md:sheet">
                   {panel.rows.map((row) => (
                     <TimelineRow

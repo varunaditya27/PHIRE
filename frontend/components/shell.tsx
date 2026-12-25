@@ -237,7 +237,7 @@ export function Band({ title, children }: { title: string; children?: React.Reac
       <div
         className={cn(
           "print relative isolate -mt-14 pt-14 md:-mt-26 md:pt-26",
-          hangs ? "pb-6 md:pb-7" : "pb-14 md:min-h-[15.5rem]",
+          hangs ? "pb-9 md:pb-11" : "pb-14 md:min-h-[15.5rem]",
         )}
       >
         <Exposure plate={page?.plate ?? "heart"} className={cn("-z-10", !hangs && "brushed")} />
@@ -247,7 +247,7 @@ export function Band({ title, children }: { title: string; children?: React.Reac
           >
             {title}
           </h1>
-          {children && <div className="max-md:mt-4 md:flex md:flex-col md:items-center">{children}</div>}
+          {children && <div className="max-md:mt-6 md:flex md:flex-col md:items-center">{children}</div>}
         </div>
       </div>
     </ViewTransition>

@@ -35,16 +35,8 @@ function Beside({ row, reading }: { row: Row; reading: Reading }) {
   return place && place.side !== "in" && <Outside place={place} />;
 }
 
-/** A value, and in words how it stands and how it has changed. */
-function Shown({
-  row,
-  reading,
-  change,
-}: {
-  row: Row;
-  reading: Reading | undefined;
-  change: ReturnType<typeof changeSince>;
-}) {
+/** A value, and in words how it stands. */
+function Shown({ row, reading }: { row: Row; reading: Reading | undefined }) {
   const isText = row.kind !== "number";
   if (!reading)
     return (
@@ -67,14 +59,9 @@ function Shown({
       ) : (
         <Figure reading={reading} unit={row.unit} />
       )}
-      <div className="text-xs text-ink-muted">
+      <div className="mt-0.5 text-sm text-ink-muted">
         {place && <p>{place.side === "in" ? place.words : <Outside place={place} className="text-ink" />}</p>}
         {status && <p>{capital(status)}</p>}
-        {change && (
-          <p className="whitespace-nowrap">
-            {change.change} since {formatMonth(change.since)}
-          </p>
-        )}
         {others.length > 0 && (
           <p>
             {others.length === 1 ? "Another record says" : "Other records say"} {others.join(", ")}
@@ -125,26 +112,27 @@ export function TimelineRow({
   const detailId = useId();
   const latest = row.readings[row.readings.length - 1];
   const reading = at ? row.readings.findLast((r) => r.date === at) : latest;
-  const change = at ? null : changeSince({ ...row, readings: visible });
+  const change = changeSince({ ...row, readings: visible });
   const isText = row.kind !== "number";
 
   return (
     <li ref={item} className="unfold -mx-4" data-open={!hidden}>
       <div className="px-4">
         <div className="lane group/row border-t border-line" data-open={open}>
-          <div className="track items-stretch max-md:pt-3">
+          <div className="track items-stretch max-md:pb-2 max-md:pt-[1.5625rem]">
             <h3 className="[grid-area:name] flex">
               <button
                 type="button"
                 onClick={() => setOpen(!open)}
                 aria-expanded={open}
                 aria-controls={detailId}
-                className="flex w-full gap-x-2 py-1 text-left max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)] max-md:content-start md:items-start md:justify-between md:py-3.5"
+                className="flex w-full gap-x-2 py-1 text-left max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)] max-md:content-start md:items-start md:justify-between md:py-6"
               >
                 <span className="max-md:contents">
                   <span className="block leading-snug">{row.name}</span>
-                  {row.rangeText && (
-                    <span className="mt-0.5 line-clamp-2 text-xs text-ink-muted max-md:order-last max-md:col-span-2">
+                  {/* A range that is drawn has its numbers on the chart. One that can't be is given here as printed. */}
+                  {row.rangeText && !row.range && !row.pressure && (
+                    <span className="mt-1 line-clamp-2 text-xs text-ink-muted max-md:order-last max-md:col-span-2">
                       {row.rangeText}
                     </span>
                   )}
@@ -167,7 +155,7 @@ export function TimelineRow({
               aria-label={describe(row)}
               className={cn(
                 "print relative touch-pan-y transition-[height] duration-(--travel) ease-(--ease-settle) [grid-area:plot]",
-                row.kind === "number" ? (open ? "h-48" : "h-[5.625rem]") : "h-14",
+                row.kind === "number" ? (open ? "h-60" : "h-32 max-md:h-28") : "h-[4.5rem] max-md:h-12",
               )}
             >
               <div className="absolute inset-0 overflow-hidden">
@@ -191,19 +179,19 @@ export function TimelineRow({
 
             <div
               className={cn(
-                "pb-1 text-right [grid-area:value] md:mt-0 md:pb-3 md:text-left",
+                "pb-1 text-right [grid-area:value] md:mt-0 md:pb-6 md:text-left",
                 // Sits the figure on the same line as the name beside it.
-                isText ? "pt-1 md:pt-3" : "-mt-[0.4375rem] md:pt-[0.1875rem] lg:-mt-0.5",
+                isText ? "pt-1 md:pt-[1.5625rem]" : "-mt-[0.4375rem] md:pt-[0.8125rem] lg:pt-[0.6875rem]",
                 intro && "appear",
               )}
               style={intro ? ({ "--after": "400ms" } as React.CSSProperties) : undefined}
             >
               <div className="grid *:col-start-1 *:row-start-1">
-                <Shown row={row} reading={reading} change={change} />
+                <Shown row={row} reading={reading} />
                 {/* The latest keeps its place while another date is shown, so nothing moves under the crosshair. */}
                 {at && (
                   <div aria-hidden="true" className="invisible">
-                    <Shown row={row} reading={latest} change={changeSince({ ...row, readings: visible })} />
+                    <Shown row={row} reading={latest} />
                   </div>
                 )}
               </div>
@@ -212,9 +200,18 @@ export function TimelineRow({
 
           <div id={detailId} className="unfold" data-open={open}>
             <div>
-              <div className="track pb-10 pt-4">
-                <div className="slip px-4 pb-5 pt-2 max-md:col-span-2 md:col-start-2 md:col-end-4 md:-ml-1 md:px-5">
-                  {what && <p className="border-b border-line pb-2.5 pt-1.5 text-sm">{what}</p>}
+              <div className="track pb-14 pt-6">
+                <div className="slip px-5 pb-7 pt-5 max-md:col-span-2 md:col-start-2 md:col-end-4 md:-ml-1 md:px-8 md:pb-8 md:pt-7">
+                  {(what || change) && (
+                    <p className="mb-4 max-w-prose text-pretty">
+                      {what}
+                      {change && (
+                        <span className="block text-ink-muted not-first:mt-1">
+                          {change.change} since {formatMonth(change.since)}.
+                        </span>
+                      )}
+                    </p>
+                  )}
                   <table className="w-full text-sm tabular-nums">
                     <thead className="sr-only">
                       <tr>
@@ -227,11 +224,11 @@ export function TimelineRow({
                     <tbody>
                       {row.readings.toReversed().map((r) => (
                         <tr key={r.id} className="border-t border-line first:border-0">
-                          <td className="w-32 py-2 pr-4 align-baseline text-ink-muted">
+                          <td className="w-32 py-3 pr-4 align-baseline text-ink-muted">
                             {r.date ? formatDay(r.date) : "No date"}
                             {r.provisional && <span className="block text-xs text-mark">Date not confirmed</span>}
                           </td>
-                          <td className="py-2 pr-4 align-baseline">
+                          <td className="py-3 pr-4 align-baseline">
                             <div className="flex flex-wrap gap-x-3">
                               <span>
                                 {capital(r.value)} {row.kind !== "span" && row.unit}
@@ -247,10 +244,10 @@ export function TimelineRow({
                               </Link>
                             )}
                           </td>
-                          <td className="py-2 pr-4 align-baseline text-ink-muted max-md:hidden">
+                          <td className="py-3 pr-4 align-baseline text-ink-muted max-md:hidden">
                             {describeRange(r.rangeText)}
                           </td>
-                          <td className="w-2/5 max-w-0 truncate py-2 text-right align-baseline max-md:hidden">
+                          <td className="w-2/5 max-w-0 truncate py-3 text-right align-baseline max-md:hidden">
                             {r.documentId && (
                               <Link href={`/documents#${r.documentId}`} className="textlink text-stain">
                                 {filenames.get(r.documentId) ?? "Record"}
@@ -263,7 +260,7 @@ export function TimelineRow({
                   </table>
                   <Link
                     href={`/chat?q=${encodeURIComponent(questionFor(row))}`}
-                    className="group/ask mt-4 inline-flex items-center gap-1 text-sm font-medium"
+                    className="group/ask mt-6 inline-flex items-center gap-1 text-sm font-medium"
                   >
                     <span className="textlink">{questionFor(row)}</span>
                     <ArrowUpRight

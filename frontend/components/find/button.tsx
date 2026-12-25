@@ -35,13 +35,11 @@ export function FindButton() {
         onClick={() => setOpen(true)}
         onPointerEnter={load}
         aria-keyshortcuts="Meta+K Control+K"
-        className="press flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-(--print)/90 text-sm text-ink lg:px-4"
+        title={mac ? "Find (⌘K)" : "Find (Ctrl K)"}
+        aria-label="Find"
+        className="press grid size-11 place-items-center rounded-full bg-(--print)/90 text-ink"
       >
-        <Search strokeWidth={1.75} aria-hidden="true" className="size-5 lg:size-4" />
-        <span className="max-lg:sr-only">Find</span>
-        <kbd aria-hidden="true" className="font-sans text-ink-muted max-lg:hidden pointer-coarse:hidden">
-          {mac ? "⌘K" : "Ctrl K"}
-        </kbd>
+        <Search strokeWidth={1.75} aria-hidden="true" className="size-5" />
       </button>
       {open && <Find onClose={() => setOpen(false)} />}
     </>

@@ -410,6 +410,7 @@
 
 /* A white slip laid over the print. */
 @utility slip {
+  color: var(--ink); /* laid on a print, it would otherwise inherit the print's white */
   background: var(--surface);
   border-radius: 3px;
   box-shadow: var(--lift);

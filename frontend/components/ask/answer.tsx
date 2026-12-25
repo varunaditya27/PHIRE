@@ -77,7 +77,7 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
   const point = (n: number) => ({ onPointerEnter: () => setLit(n), onPointerLeave: () => setLit(0) });
 
   return (
-    <div className="spine gap-y-5 xl:grid-rows-[auto_1fr]">
+    <div className="spine gap-y-7 xl:grid-rows-[auto_1fr]">
       <div className="md:col-start-2">
         <p className="text-pretty text-lg">
           {segments.map((s, i) =>
@@ -107,7 +107,7 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
 
       {cited.length > 0 && (
         <ol
-          className="space-y-3 text-sm max-xl:border-t max-xl:border-line max-xl:pt-4 md:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:pt-1"
+          className="space-y-5 text-sm max-xl:border-t max-xl:border-line max-xl:pt-6 md:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:pt-1"
           aria-label="Sources"
         >
           {cited.map((claim, i) => (
@@ -125,9 +125,12 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
               <span className="font-semibold text-mark">{i + 1}</span>
               <div>
                 <Sources claim={claim} />
-                <p className="flex flex-wrap gap-x-2 text-xs text-ink-muted">
+                <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-ink-muted">
                   <span>{verdict(claim)}</span>
-                  {claim.confidence !== null && <span>{strength(claim.confidence)} support</span>}
+                  {/* Worth a word only when the backing is less than strong. */}
+                  {claim.confidence !== null && strength(claim.confidence) !== "Strong" && (
+                    <span>{strength(claim.confidence)} support</span>
+                  )}
                 </p>
               </div>
             </li>
@@ -162,7 +165,10 @@ export function Answer({ content, claims, fresh }: { content: string; claims: Cl
           <div id={`${id}-dropped`} className="unfold" data-open={open}>
             <ul>
               {dropped.map((claim, i) => (
-                <li key={i} className="mt-3 grid gap-x-6 border-t border-line pt-3 md:grid-cols-[minmax(0,1fr)_14rem]">
+                <li
+                  key={i}
+                  className="mt-4 grid gap-x-6 gap-y-1 border-t border-line pt-4 md:grid-cols-[minmax(0,1fr)_14rem]"
+                >
                   <p>{readableDates(claim.statement)}</p>
                   <div className="text-ink-muted">
                     {isKeptStatus(claim) ? "Weak evidence" : verdict(claim)}
