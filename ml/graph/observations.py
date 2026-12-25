@@ -226,6 +226,8 @@ def build_lift_observations(
             "interpretation": obs.get("interpretation") or None,
             "effective": effective_date,
         })
+        if obs.get("corrected_from"):
+            result[-1]["corrected_from"] = obs["corrected_from"]
         expansion = expand(code, val_str, unit)
         if expansion:
             if expansion.primary:
@@ -235,6 +237,57 @@ def build_lift_observations(
                 for name, number, derived_unit in expansion.extras
             )
     return result
+
+
+# "245,000": how a person types what the report prints; _split_value would stop at the comma.
+_THOUSANDS_RE = re.compile(r"^-?\d{1,3}(,\d{3})+(\.\d+)?$")
+
+
+def correct_lift_observation(
+    observations: list[dict], document_id: str, observation_id: str, new_value: str,
+) -> list[dict] | None:
+    """A copy of a saved extraction with one misread value replaced; None if observation_id isn't in it.
+
+    What was first read is kept in `corrected_from`, so a correction is always visible as one, and setting
+    the value back to it removes the mark. Unit and range stay as read. The flag ("high") was read together
+    with the wrong value, so where there is a printed range to judge by it is set aside, and comes back if
+    the correction is undone. With no range it is all there is to go on, and stays. The parts derived from a
+    composite reading ("Blood Pressure (Systolic)") aren't in the extraction: correct the reading itself.
+
+    Raises ValueError if a value that held a number is replaced by one that doesn't.
+    """
+    matches = [
+        i for i, obs in enumerate(observations)
+        if obs.get("name") and _stable_id(document_id, resolve_metric(obs["name"])) == observation_id
+    ]
+    if not matches:
+        return None
+    index = matches[-1]  # a name listed twice becomes one fact, and the last one written is the one shown
+    current = observations[index]
+    old = str(current.get("value", "")).strip()
+
+    new = new_value.strip()
+    if _THOUSANDS_RE.match(new):
+        new = new.replace(",", "")
+    if re.search(r"\d", old) and not re.search(r"\d", new):
+        raise ValueError("Enter the number as it is printed on the record.")
+    # Some extractions leave the unit inside the value ("94 mg/dL"); replacing the value must not lose it.
+    if not current.get("unit"):
+        _, inline_unit = _split_value(old)
+        if inline_unit and inline_unit not in new:
+            new = f"{new} {inline_unit}"
+
+    as_read = current.get("corrected_from") or old
+    corrected = {**current, "value": new}
+    corrected.pop("corrected_from", None)
+    if "interpretation_as_read" in corrected:
+        corrected["interpretation"] = corrected.pop("interpretation_as_read")
+    if new != as_read:
+        corrected["corrected_from"] = as_read
+        if corrected.get("interpretation") and corrected.get("reference_range"):
+            corrected["interpretation_as_read"] = corrected["interpretation"]
+            corrected["interpretation"] = None
+    return [*observations[:index], corrected, *observations[index + 1:]]
 
 
 def _derived_observation(code: str, value: float, unit: str, document_id: str, effective_date: str | None) -> dict:
@@ -268,7 +321,8 @@ def write_observations(
         MERGE (o:Observation {id: obs.id})
         SET o.code = obs.code, o.raw_value = obs.raw_value, o.value = obs.value,
             o.unit = obs.unit, o.reference_range = obs.reference_range,
-            o.interpretation = obs.interpretation, o.effective = obs.effective
+            o.interpretation = obs.interpretation, o.effective = obs.effective,
+            o.corrected_from = obs.corrected_from
         MERGE (p)-[:HAS_OBSERVATION]->(o)
         MERGE (o)-[:FROM_DOCUMENT]->(d)
         """,

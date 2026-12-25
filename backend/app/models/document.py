@@ -9,7 +9,7 @@ representation (observations extracted from it).
 from datetime import date, datetime
 from uuid import UUID
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from app.utils.constants import DocumentStatus
 
@@ -46,3 +46,17 @@ class DocumentDateUpdate(BaseModel):
         if value > date.today():
             raise ValueError("document_date cannot be in the future")
         return value
+
+
+class ResultCorrection(BaseModel):
+    """What the record really says, for a result that was misread. The unit stays as read."""
+
+    observation_id: str
+    value: str = Field(min_length=1, max_length=100)
+
+    @field_validator("value")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("value cannot be blank")
+        return value.strip()
