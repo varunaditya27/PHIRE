@@ -1,3 +1,5 @@
+![PHIRE. Your health record on one timeline. Every answer with its source.](docs/brand/banner.png)
+
 # PHIRE: Personal Health Intelligence and Reasoning Engine
 
 **Privacy-preserving, evidence-attributed healthcare AI powered by local LLMs**
@@ -93,10 +95,10 @@ curl -X POST http://localhost:8000/api/health
 
 ### First Use
 
-1. **Dashboard**: Navigate to `http://localhost:3000` to see your health overview.
+1. **Timeline**: open `http://localhost:3000`: every result, medication and condition on one time axis.
 2. **Upload Records**: Go to `http://localhost:3000/documents` and upload a PDF or scanned lab report. If no date can be found in a document, the page asks you for it (it never silently assumes today).
 3. **Ask Questions**: Open `http://localhost:3000/chat` and ask "What was my most recent LDL level?".
-4. **Inspect Evidence**: Expand the Claim Verification audit trail to view exact confidence scores and source citations.
+4. **Inspect Evidence**: every sentence of an answer is numbered to its source and confidence; "statements left out" shows what the verifier rejected and why.
 
 Both long waits show live progress over Server-Sent Events: uploads display each ingestion stage (loading the vision model, reading the document, indexing, saving to your timeline), and chat displays each pipeline stage (reading records, searching evidence, drafting, verifying claim *i* of *n*).
 
@@ -132,7 +134,7 @@ It clears, using the targets in `backend/.env`: PostgreSQL (`documents`, `chat_m
 - [x] LIFT/CHAT GPU modes so lift and the chat models share an 8GB GPU by swapping (`backend/app/services/gpu_modes.py`)
 - [x] Document ingestion: single-pass visual extraction via `datalab-to/lift` 9.7B VLM (4-bit NF4, ~6.5GiB peak on an 8GB GPU), or an Ollama vision model on CPU-only machines (`PHIRE_EXTRACTOR=auto|lift|ollama`)
 - [x] Backend API integration (FastAPI with 9 routers, HIPAA audit logging, LIFT/CHAT GPU modes)
-- [x] Frontend UI (Next.js 16 App Router: Dashboard, Chat, Documents, Search)
+- [x] Frontend UI (Next.js 16 App Router: Timeline, Ask, Records, Evidence)
 
 **Extended (post-core)**
 - [ ] Fitness recommendations (HAR model)
@@ -146,7 +148,7 @@ See [docs/FEATURES_ALIGNED.md](docs/FEATURES_ALIGNED.md) for the complete featur
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: Next.js 16, React 19, TypeScript, TailwindCSS, Lucide Icons, Recharts
+- **Frontend**: Next.js 16, React 19, TypeScript, Tailwind CSS, Lucide icons (charts are hand-built SVG)
 - **Backend**: FastAPI, Python 3.12, SQLAlchemy, Alembic, PostgreSQL
 - **LLM & VLM**: Ollama (`medgemma:4b` for chat, and for document extraction on CPU-only machines), `datalab-to/lift` (9.7B parameter schema-guided VLM for single-pass visual document extraction on GPU machines)
 - **Embeddings / Reranking**: `ncbi/MedCPT` (dual encoder + cross-encoder)
@@ -162,6 +164,7 @@ See [docs/FEATURES_ALIGNED.md](docs/FEATURES_ALIGNED.md) for the complete featur
 - **[docs/CODEBASE_AUDIT.md](docs/CODEBASE_AUDIT.md)** - Comprehensive master audit of features, inconsistencies, bugs, and design decisions
 - **[docs/BACKLOG.md](docs/BACKLOG.md)** - Known gaps, tech debt, and open design questions across all subsystems
 - **[docs/API_REFERENCE.md](docs/API_REFERENCE.md)** - Full request/response reference for every backend endpoint
+- **[docs/BRAND.md](docs/BRAND.md)** - Logo files, colour, type and voice
 - **[docs/FRONTEND_HANDOFF.md](docs/FRONTEND_HANDOFF.md)** - Frontend UI architecture, page inventory, and active tasks
 - **[docs/BACKEND_HANDOFF.md](docs/BACKEND_HANDOFF.md)** - Backend integration history, verification tests, architecture, Docker and GPU details
 - **[docs/CPU_SETUP.md](docs/CPU_SETUP.md)** - Running on a laptop without an NVIDIA GPU (setup, measured timings, limits)

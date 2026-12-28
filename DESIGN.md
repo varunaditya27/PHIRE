@@ -64,44 +64,52 @@ Do not spend either on decoration. Every screen should make it obvious that PHIR
 
 # 01. THE DESIGN LANGUAGE
 
-## Private Ledger
+## The Cyanotype
 
-The name is literal, not decorative: **private**, because PHI never leaves the
-machine — there is no cloud dashboard to design for, only a personal space;
-**ledger**, because the product's core mechanic is an attributed record —
-every generated claim is an entry that cites its source, the way a ledger
-line cites its receipt. The visual language should make both of those true
-at a glance, before a user reads a word of copy.
+A cyanotype is a print made with light on paper coated in Prussian blue: the
+process behind botanical plates and blueprints. The same pigment is a pathology
+stain (Perls' Prussian blue shows iron in tissue). In both, nothing is drawn by
+hand; the blue only makes what is there visible.
 
-The visual language combines:
+PHIRE does the same with a health record. The interface is made of the parts of a print:
 
-**editorial typography**
-+
-**precise product UI**
-+
-**warm physical materials**
-+
-**restrained data visualization**
-+
-**subtle tactile motion**
+- **Paper** is the page: names, figures, tables and everything the person reads or types.
+- **The print** is whatever PHIRE has drawn from the record: the top of each page, the
+  timeline's chart, a record's contact strip. Deep blue, hand-brushed, uneven in tone.
+- **Exposure** is evidence. In a print, a lab's range is the part the light reached; on
+  paper, a cited sentence or a matched word takes the blue.
+- **A white slip** is detail laid on top: the readings behind a row, the contents of a record.
+- **One red mark**, small, like a stamp on a plate. It points at a record, at the page
+  you are on, or at something that needs you.
 
-The result should feel closer to a well-designed personal health record — the kind a thoughtful clinician would keep for themselves — than to a wellness-app dashboard or a hospital EHR.
+Each page has its own plate: a heart for the timeline, lungs for Ask, a kidney for Records,
+a retina for Evidence. They are vessel trees grown by our own program
+(`docs/brand/make/`), not stock art, and not diagrams: they are decoration and hidden
+from screen readers.
+
+(Logo, colour names and voice: [docs/BRAND.md](docs/BRAND.md).)
+
+The second idea is **one time axis**. A health record is a set of things that
+happened at the same time as other things. The timeline puts every result,
+medication and condition on the same axis, so a statin and the LDL it moved are
+read together. (The precedent is Powsner and Tufte's graphical summary of
+patient status, not the analytics dashboard.)
 
 ### Three qualities must coexist
 
 ### 1. Human
 
-Use warmth, plain language, and thoughtful copy. A person reading about their own body should never feel like they're reading a lab printout.
+Use plain language. Name things the way a patient would ("Blood sugar", "Kidney and salts"), not the way a lab or a pipeline does.
 
 ### 2. Precise
 
-Use grids, alignment, typography, hierarchy, consistent spacing, and predictable interactions. Precision is how the interface earns trust — sloppy layout reads as sloppy reasoning.
+Every row, axis and table sits on one grid. Dates, units and ranges are always shown. Sloppy layout reads as sloppy reasoning.
 
 ### 3. Alive
 
-The interface should respond to the user's actions with subtle motion and state changes, without ever feeling urgent or alarmed.
+The interface answers the person's hand: a crosshair that settles on real dates, figures that roll when they change, blue taking to the paper when evidence lands. Never urgent, never alarmed.
 
-None of these qualities should overpower the others. In particular: **human warmth must never soften into false certainty, and precision must never harden into cold clinical detachment.**
+**Warmth must never soften into false certainty, and precision must never harden into clinical detachment.**
 
 ---
 
@@ -241,104 +249,67 @@ Personality comes primarily from:
 
 # 05. COLOR SYSTEM
 
-## Base
-
-The interface uses a warm neutral foundation — paper and ink, like a
-personal study rather than a clinic waiting room — and deliberately avoids
-both clinical pure-white and the blue/teal "healthtech" default.
+`frontend/app/globals.css` holds the values, with a dark counterpart for each.
 
 ```css
 :root {
-  --canvas: #F5F1E8;
-  --surface: #FBF9F3;
-  --surface-raised: #FFFFFF;
-  --surface-subtle: #ECE7DA;
+  --ground: #e3edf2;       /* paper, with a cotton grain */
+  --surface: #fcfdfd;      /* a slip laid on it: details, inputs, dialogs, notices */
+  --line: rgb(62 118 154 / 0.26);   /* translucent, so one rule crosses paper and print */
 
-  --ink: #1C1A15;
-  --ink-secondary: #55503F;
-  --ink-muted: #7A755F;
-  --ink-faint: #9C9782;
+  --ink: #08243d;
+  --ink-muted: #3f5e75;
+  --stain: #0b4f88;        /* the name of a source */
+  --stain-soft: #b9d9ea;   /* a citation's wash, a matched word */
+  --mark: #b02213;         /* the one warm colour */
 
-  --line: #DDD6C4;
-  --line-strong: #C2BAA2;
-
-  /* Ledger accent — primary actions, selection, interactive emphasis */
-  --accent: #8C3F2B;
-  --accent-hover: #732F1F;
-  --accent-soft: #EFDCD2;
-
-  /* Evidence accent — reserved exclusively for citations, source
-     attribution, and confidence framing. See §05 "Evidence color". */
-  --evidence: #96742A;
-  --evidence-hover: #7C5E1E;
-  --evidence-soft: #F1E6C8;
-
-  --positive: #33684D;
-  --positive-soft: #E1EBE3;
-
-  --warning: #96631F;
-  --warning-soft: #F0E4CC;
-
-  --danger: #9C4437;
-  --danger-soft: #F1DED9;
-
-  --info: #3F5F72;
-  --info-soft: #DEE7EA;
+  --print-deep: #052341;   /* where the emulsion pooled: edges, corners */
+  --print: #0b3a66;
+  --print-thin: #1a68a4;   /* where it ran thin: the middle, near the light */
 }
 ```
 
-## Color philosophy
+`.print` turns every token over (pale ink, light ranges, `#ffb3a0` for the mark), so a
+component is written once and works on either. The dark theme uses the same values on a
+darkened page (`#071d33`), so the prints are the brightest thing in the room.
 
-The interface is predominantly:
+### Depth comes from tone and overlap
 
-- warm neutral
-- ink
-- paper
-- oxide
+The blues run from nearly black to nearly white, and every print carries emulsion texture
+and a brushed edge. Layers are real ones: paper, print, slip. `--lift` is the only shadow
+and belongs to slips. No glows, no glass, no gradient that isn't emulsion or exposure.
 
-Color should feel **material**, not synthetic, and never like a diagnostic instrument.
+### Loud at the threshold, quiet where people read
 
-### Accent color
+The spectacle belongs to moments with nothing to read in them: the cover, the top of a page, an empty timeline, dropping a
+file. Behind data it steps back.
 
-Oxide is the primary accent.
+- Full emulsion (`exposure`) is for the top of a page and the cover. Under data use `strip`, `sheet` or `emulsion`, which even it out.
+- One plate per page, on the side away from the logo. Never two.
+- Things rest at half strength and come up when used: a range lights fully for the row under the pointer, a record's
+  contact strip is pencilled on the paper until the record is reached for, a record's mark on the axis turns red when its date is.
+- Readings are always the brightest thing in a print.
+- The cover develops once, the first time PHIRE is opened on a computer. After that it is simply there.
+- On a phone a whole group is one print, not a stripe per row.
 
-Use it for:
+### Exposure means evidence
 
-- primary actions
-- selected states
-- important links
-- key interactive emphasis
-- meaningful highlights
+`--stain-soft` marks what traces back to a source. Do not use it for a button, a heading,
+a decoration or a mood. How strong a match is, is shown on a **step wedge**: ten tones from
+pale to deep, filled as far as the score goes.
 
-Do not paint entire sections in accent color.
+### Red is small
 
-Do not turn every icon into the accent color.
-
-Do not use the accent merely because there is empty space.
-
-### Evidence color (unique to this product)
-
-`--evidence` is a second accent that exists for exactly one job: marking
-where something on screen traces back to a source record. A citation mark
-next to a generated claim, the "from your visit on [date]" reference, a
-confidence explanation, an evidence drawer's active tab — all render in
-this ochre, never in oxide.
-
-This is the one place the palette departs from "one accent, used sparingly"
-— deliberately, because attribution is PHIRE's core trust mechanism (§35),
-not a secondary UI detail. Over repeated use, a person should be able to
-learn "ochre means this is backed by something in my record" without
-reading a label.
-
-Do not use `--evidence` for anything that isn't a citation or attribution
-signal — diluting it to a general second accent color destroys the thing
-it's for.
+`--mark` is the only warm colour, and it is never an area larger than a button.
+It points at a record, at the current page, or at something that needs the
+person: a missing date, a record that couldn't be read, a deletion. If two things
+near each other are red, one of them shouldn't be.
 
 ### Health-semantic color (critical rule)
 
-`--positive`, `--warning`, `--danger` may be used for genuine state (a value trending favorably, a flagged inconsistency between two claims, a system error) — never as a stand-in for a clinical judgment PHIRE is not qualified to make.
-
-Do not color-code a lab value, symptom, or trend red/green/yellow as if it were a verdict. PHIRE surfaces evidence and context; it does not triage. If a value needs visual distinction, prefer neutral emphasis (weight, position, a short label) over stoplight color, unless the claim is genuinely about system state (data freshness, sync status, extraction confidence) rather than about the user's health.
+No green, amber or red on a health value. PHIRE does not triage. A value outside
+its range is shown by *position*, outside the exposed band, and by the lab's own
+printed flag as a word. `--mark` never touches a reading, its dot or its flag.
 
 ---
 
@@ -358,101 +329,49 @@ Do not use as default visual identity:
 - black + emerald glow
 - pastel rainbow dashboards
 - the generic "digital health" teal-and-white palette
+- navy with electric blue, or indigo with violet
 
 A domain-specific problem may require a different semantic color.
 
-If it does, preserve the underlying neutral foundation, and preserve the rule in §05 that semantic color is never used to imply a diagnosis, and that `--evidence` is never repurposed as a general-use accent.
+If it does, preserve the single-pigment foundation, and preserve the rule in §05 that color never implies a diagnosis and that neither the wash nor the red mark is a general-use accent.
 
 ---
 
 # 07. TYPOGRAPHY
 
-Typography is a primary part of the product identity.
+Two families, both committed to `frontend/app/fonts/` so that neither the build
+nor the browser asks another server for them.
 
-## Primary typeface
+## Ysabeau Office
 
-**IBM Plex Sans**
+Display: page titles, panel names, questions, figures. A Garamond skeleton with
+the serifs taken off: calm and formal without looking clinical. Its figures are
+lining and tabular, so a column of results lines up. Use it at 20px and above.
 
-Use it for:
+## Atkinson Hyperlegible Next
 
-- navigation
-- buttons
-- forms
-- tables
-- body copy
-- labels
-- metrics
-- interface text
+Everything else: interface, body, tables, small print. It was drawn by the
+Braille Institute so that characters can't be mistaken for each other (1 l I,
+0 O, 5 S), which matters when the characters are a dose or a result.
 
-It has enough character to avoid generic system typography while remaining extremely functional.
-
-## Editorial typeface
-
-**Newsreader**
-
-Use sparingly for:
-
-- major contextual headings
-- narrative summaries (e.g. a plain-language synopsis of a trend across visits)
-- human-centered moments
-- important empty states
-- occasional editorial emphasis
-
-Do not use Newsreader everywhere, and never for a claim's supporting evidence or a numeric value — those stay in the functional or mono type.
-
-The contrast between IBM Plex Sans and Newsreader should feel intentional.
-
-## Data / technical typeface
-
-**IBM Plex Mono**
-
-Use only where it improves comprehension:
-
-- record IDs
-- timestamps
-- lab values and units
-- source citations / evidence references
-- compact numerical metadata
-
-Do not use monospace merely to make the interface look "developer-ish".
-
-## Dense-table typeface
-
-**IBM Plex Sans Condensed**
-
-PHIRE's density comes from real clinical/personal data — lab panels,
-medication lists, multi-visit comparison tables (§21, §53) — not from
-shrinking the primary typeface. Use the Condensed cut, at the same weight
-and size steps as Plex Sans, specifically for wide tabular data where the
-regular cut would force horizontal scrolling or awkward truncation.
-
-Do not use it for prose, labels, or anything read as a sentence — it is a
-table-density tool, not a stylistic variant of the interface font.
+There is no monospace and no serif. Tables use tabular figures.
 
 ---
 
 # 08. TYPE SCALE
 
-Use a restrained scale.
-
 ```text
-Display       56 / 64
-Hero          48 / 56
-Page title    36 / 44
-Section       24 / 32
-Subsection    18 / 26
-Body          15 / 24
-Small         13 / 20
-Micro         11 / 16
+Page names    36 / 42   Ysabeau (28 below 1024px)
+Verdict       36 / 42   Ysabeau
+Figure        28 / 34   Ysabeau
+Panel         22 / 28   Ysabeau
+Answer        19 / 30   Atkinson
+Body          17 / 26   Atkinson
+Small         15 / 22   Atkinson
+Micro         13 / 18   Atkinson
 ```
 
-Typography must scale responsively.
-
-Do not use enormous headings simply because there is available space.
-
-Do not use all-caps as a substitute for hierarchy.
-
-Use weight, size, spacing, and position to establish hierarchy.
+Nothing is set smaller than 13px. No all-caps labels. Use weight, size, spacing and position for hierarchy.
 
 ---
 
@@ -595,39 +514,45 @@ not twelve equally important boxes, and not six metric tiles competing for the s
 
 # 13. APPLICATION SHELL
 
-The application shell should be quiet.
-
-Desktop structure:
-
 ```text
-┌────────────────┬──────────────────────────────────┐
-│                │                                  │
-│                │          PAGE CONTENT             │
-│   NAVIGATION   │                                  │
-│                │                                  │
-│                │                                  │
-└────────────────┴──────────────────────────────────┘
+┌────────────────────────────────────────────────────────────┐
+│ PHIRE       Timeline  Ask  Records  Evidence         theme │  band (dark)
+│                    the page's controls                     │
+├────────────────────────────────────────────────────────────┤
+│ when         what                              where from  │  ground (light)
+└────────────────────────────────────────────────────────────┘
 ```
 
-Navigation must support the product.
+### The spine
 
-It must not become the visual centerpiece.
+Every page uses the same three columns (`spine` in `globals.css`): **when**, **what**, **where it comes from**. A date, a
+result, its value; a time, an answer, its sources; a match, a passage, its document. Nothing in the content starts at a fourth
+place.
 
-### Sidebar
+### The header
 
-Use:
+The page names are centred in the window, with the page's controls centred under them. They are the navigation *and* the title. They are set at display size, so no page repeats its own name underneath.
+The current one is dark and underlined by the red mark; the others are faint and darken on hover. The mark travels between
+them on a page change. The logo and the names share a baseline.
 
-- clear labels
-- restrained active state
-- subtle separators
-- deliberate grouping
+The header has 40px of air above it that scrolls away; the 64px row stays, and on the timeline the axis stays under it. At the top of
+a page the header is clear and the page's plate shows through it; once that has scrolled away it takes a print of its own.
 
-Avoid:
+On a phone the names become a bar at the bottom, with icons and labels in reach of a thumb, and the page shows its title.
 
-- glowing active items
-- excessive icons
-- decorative section headers
-- pill-shaped navigation items everywhere
+---
+
+### The chart hangs from the ruler
+
+The timeline's chart is one print, let down from the time axis to the last row. Names are on the paper to its left and figures
+to its right. Opening a row makes its part of the print taller and lays a slip with every reading over it. On a phone each group
+is one print, from one side of the screen to the other.
+
+### Opening PHIRE
+
+The first page of a tab is the cover: the coated paper is still yellow-green, water runs down it, and the heart comes up blue.
+**Open** folds the sheet up into the header. It asks for no password, because the backend has no accounts
+(`docs/BACKLOG.md`), and a field that protected nothing would be a lie. When accounts exist, they go here (`components/door.tsx`).
 
 ---
 
@@ -674,22 +599,13 @@ Use a card when content needs:
 
 Do not use a card simply because the content exists. A single claim with its evidence is often better as a structured block within a flowing record than as an isolated card.
 
-### Default card
-
-```css
-background: var(--surface-raised);
-border: 1px solid var(--line);
-border-radius: 10px;
-box-shadow: none;
-```
+PHIRE currently has none. Lists are rows between hairlines; a row that opens takes `--surface` as its background.
 
 ### Radius system
 
 ```text
-2px   → technical / compact controls
-6px   → small controls
-10px  → cards / panels
-14px  → large interactive surfaces
+4px   → controls, dialogs, an opened row
+0     → everything else
 ```
 
 Do not use 24px, 32px, or 40px radii as a default.
@@ -903,6 +819,24 @@ Avoid donut charts unless the proportion itself matters.
 
 Every chart plotting a health metric must make the data's source and time range legible — a trend line with no dates and no provenance is not trustworthy in this product.
 
+### Nobody should have to work it out
+
+A person reads a result to learn one thing: is it where the lab expects it? The page says so before it shows how.
+
+- **In words first.** The Timeline opens with one sentence: how many latest results are in range, and which aren't. Every row says "In range" or "2 above range". How it has changed is the first thing in the opened row.
+- **Distance, not judgement.** The words repeat the printed range and measure the gap. Never "slightly", "good" or "worrying": half a unit is nothing for glucose and a lot for potassium.
+- **Limits are labelled on the chart.** The number sits at the edge of the band it belongs to. A marker that needs explaining is in the key at the top.
+- **The lab's flag stands as the lab's.** If it disagrees with the printed range, the row says "Flagged high by the lab".
+- **Say what the test is.** An opened row starts with one plain line from `lib/glossary.ts`. It defines the test and never interprets the result.
+- **No made-up certainty.** Evidence scores blend several signals and are not probabilities. They read "Strong", "Fair" or "Weak". An answer mentions support only when it is less than strong, and a contradicted statement gets no score.
+- **A flat line looks flat.** Without a range to give scale, small changes are not stretched to fill the row.
+- **Once, in one place.** A closed row holds a name, a chart, a value and one line about it. A range that is drawn isn't also written; a filter for two results that are already named isn't shown. Before adding a line, take one out or put it in the opened row.
+- **Room to breathe.** Rows are 8rem tall, groups 5rem apart. When something doesn't fit, it goes a level down; the spacing doesn't shrink.
+- **Checkable, and correctable.** Every result leads to the record it came from, shown beside what was read. A corrected value always says so, with what was first read, here and on the doctor's summary.
+- **Nothing moves under the pointer.** Rows keep their height on every date.
+
+Grounds: numbers set against a visual range are understood better than numbers in a table, and cause less needless alarm ([van der Mee et al., JMIR 2024](https://www.jmir.org/2024/1/e53993); [Zikmund-Fisher et al., JAMIA 2017](https://iro.uiowa.edu/esploro/outputs/journalArticle/Graphics-help-patients-distinguish-between-urgent/9984094506702771)).
+
 ---
 
 # 23. METRICS
@@ -1035,27 +969,27 @@ If real imagery is unavailable, use typography, diagrams, or data instead of fak
 
 # 28. MOTION LANGUAGE
 
-Motion should make the product feel physical and calm.
+Three moves, each tied to a meaning. Everything that moves is one of them.
 
-The motion language is:
-
-**quick, quiet, precise.**
-
-Never:
-
-**bouncy, floaty, theatrical**, and never anything that could read as an alert or alarm when the underlying content is routine.
-
-### Timing
+| Move | Meaning | Where |
+|---|---|---|
+| **Travel** | something you already see goes somewhere | the nav mark, the header's height, the range glide, a question becoming the heading of its answer |
+| **Stain** | evidence attaches | citations washing in under a sentence, matched words, a record that has just been read, dropping a file |
+| **Press** | a control answers the hand | buttons sinking, figures rolling, ticks drawing, chevrons turning |
 
 ```text
-Instant feedback       100–140ms
-Micro interaction      140–180ms
-Standard transition    180–240ms
-Panel / drawer         240–320ms
-Large transition       320–450ms
+--quick   130ms   hover, press, what is leaving
+--settle  240ms   what is arriving or changing in place
+--travel  420ms   anything that crosses the screen
 ```
 
-Do not make ordinary UI interactions take 600ms.
+The one longer movement is the timeline's opening sweep (1.1s, once per visit):
+time runs from the oldest record to the newest and every row fills in step.
+
+The tokens and utilities are in `globals.css`. Add to them; do not write one-off
+durations in a component. `prefers-reduced-motion` turns all of it off.
+
+Never bouncy, floaty or theatrical, and never anything that could read as an alarm.
 
 ---
 
@@ -1251,7 +1185,7 @@ Every AI-generated claim shown to the user must communicate:
 - confidence, expressed honestly (e.g. "based on 2 of your last 3 visits" beats a bare "87%")
 - what the user can do next (verify, dismiss, ask why)
 
-Never imply certainty the system does not have. Never present an inference as a fact from the record. Never let a claim appear on screen without a visible path back to its source, rendered in `--evidence` (§05) so attribution is recognizable at a glance — this is the one non-negotiable rule in this document, because it is the product's core trust mechanism, not a UI nicety.
+Never imply certainty the system does not have. Never present an inference as a fact from the record. Never let a claim appear on screen without a visible path back to its source, rendered in the stain (§05) so attribution is recognizable at a glance — this is the one non-negotiable rule in this document, because it is the product's core trust mechanism, not a UI nicety.
 
 Always keep visible, in whatever restrained form fits the screen, that PHIRE is a decision-support tool — not a diagnosis, not a substitute for a clinician, not for emergencies. This does not need to be a scary banner; it needs to be honestly present.
 
@@ -1304,12 +1238,9 @@ Prefer:
 
 ```text
 Timeline
+Ask
 Records
-Claims & Evidence
-Insights
-Fitness & Nutrition
-Reports
-Settings
+Evidence
 ```
 
 Avoid:
@@ -1492,6 +1423,8 @@ The library provides primitives.
 
 **The product owns the visual identity.**
 
+In use: **NumberFlow** (figures roll to their value at another date) and **cmdk** (the finder's keyboard handling and list semantics, unstyled). A library is added when it makes a result quicker to read or to reach. Motion already covered by CSS and `<ViewTransition>` doesn't get one.
+
 ---
 
 # 44. BENTO GRIDS
@@ -1517,7 +1450,7 @@ merely because it looks trendy.
 
 # 45. GRADIENTS
 
-Gradients are not part of the default visual language.
+Gradients are not part of the default visual language. One exists: a range with no lower or upper limit ("under 100") fades out on its open side, because that is what an open range means.
 
 A gradient may be introduced only when it has a clear purpose:
 
@@ -1555,7 +1488,7 @@ unless they have a clear relationship to the product's content.
 
 The default background is:
 
-**warm, quiet, textured through typography and layout rather than decoration.**
+**plain slide glass: quiet, structured by typography and hairlines rather than decoration.**
 
 ---
 
@@ -2034,6 +1967,52 @@ Impact:
 
 Do not silently alter the design system.
 
+### Change record
+
+**2026-12-25: Private Ledger → The Stained Slide**
+
+```text
+Current rule:
+Warm cream canvas, Newsreader headings, oxide accent, ochre for evidence,
+IBM Plex for everything else, a left sidebar, cards.
+
+Problem:
+Cream paper, an editorial serif and a terracotta accent have become the most
+common look of generated interfaces (§02 in spirit, though not on its list).
+Nothing about it belonged to a health record. Oxide and ochre were close enough
+that "ochre means evidence" could not be learned. Charts grouped by unit put
+glucose and LDL on one axis and medications nowhere.
+
+Proposed change:
+§01 the two-dye idea and the shared time axis; §05 color; §07-08 type;
+§13 shell; §15 radius; §28 motion.
+
+Impact:
+All of frontend/. No backend, ml or API change.
+```
+
+**2026-12-25: The Stained Slide → The Cyanotype**
+
+```text
+Current rule:
+Violet for the interface, pink for evidence, a dark strip across the top of
+every page.
+
+Problem:
+The violet tint was not liked, and violet is itself a default of generated
+interfaces (§06). The dark strip made each page two stacked panels. Pink
+filled large areas and shared the screen with a second warm colour for alerts.
+
+Proposed change:
+§01 the cyanotype idea; §05 color; §13 the cover, the hanging chart. Paper, print and
+slip as the three layers; plates, brushed edges and exposure as the imagery; one warm
+colour that stays small. (A first version, one flat blue sheet, had no depth and was
+replaced the same day.)
+
+Impact:
+frontend/, docs/BRAND.md and the brand files.
+```
+
 ---
 
 # 69. ANTI-SLOP REVIEW
@@ -2052,18 +2031,16 @@ Before delivering any frontend work, perform this review.
 
 ## B. Color
 
-- [ ] Is the warm neutral foundation preserved?
-- [ ] Is oxide used intentionally?
+- [ ] Is every wash of `--stain-soft` something that traces to a source?
+- [ ] Is red small, and pointing at a record, the current page, or something that needs the person?
 - [ ] Are semantic colors meaningful, and never used to imply a diagnosis (§05)?
-- [ ] Is `--evidence` used only for citations/attribution, never as a general second accent (§05)?
 - [ ] Is there any unnecessary gradient?
 - [ ] Is there any neon color?
 - [ ] Is color being used to compensate for weak hierarchy?
 
 ## C. Typography
 
-- [ ] Is IBM Plex Sans used consistently?
-- [ ] Is Newsreader used only where it adds meaning?
+- [ ] Is Ysabeau kept to 20px and above, and Atkinson used for the rest?
 - [ ] Is typography doing the work of hierarchy?
 - [ ] Is there unnecessary uppercase text?
 - [ ] Are random words highlighted for decoration?
@@ -2199,19 +2176,17 @@ Every major design choice should survive this sentence:
 
 Examples:
 
-> We use warm canvas because it creates a calmer reading environment for someone reviewing their own health data.
+> We keep the exposed blue for evidence because attribution has to be recognizable at a glance.
 
-> We use oxide for primary actions because it creates a restrained, distinctive interaction color.
+> We put everything on one time axis because a result means little without what else was happening then.
 
-> We use Newsreader for narrative summaries because those moments are interpretive rather than clinical.
+> We set small text in Atkinson Hyperlegible because misreading a digit in a result matters.
 
 > We use tables for lab panels because users need to scan and compare values across visits.
 
 > We never color-code a symptom red/yellow/green because that would imply a clinical judgment the system isn't making.
 
 > We show a citation on every generated claim because attribution is how the user decides whether to trust it.
-
-> We give citations their own accent color, distinct from primary actions, because attribution needs to be recognizable at a glance, not just present in the markup.
 
 If the sentence cannot be completed honestly:
 

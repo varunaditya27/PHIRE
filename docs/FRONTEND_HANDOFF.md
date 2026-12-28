@@ -1,8 +1,8 @@
 # Frontend Handoff: Architecture, Implemented UI, and Integration Guide
 
 **Audience**: Shashwati (`frontend/`, `evaluation/`) & Frontend Maintainers.  
-**As of**: 2026-10-05 (reviewed end to end in real Chrome against the Docker stack).  
-**Status**: The Next.js UI is built and verified with Dashboard, Chat, Document Ingestion, and Search views, live SSE progress, a mobile layout, and a missing-document-date prompt. This document maps the architecture, live routes, data flows, and what is still open.
+**As of**: 2026-12-25 (`[0.10.0]` redesign; driven in real Chrome against a stand-in API, not yet against the Docker stack).  
+**Status**: The UI has four pages (Timeline, Ask, Records, Evidence) with live SSE progress, a phone layout and light and dark themes. This document maps the architecture, routes, data flows, and what is still open.
 
 ---
 
@@ -27,35 +27,29 @@ npm run dev   # Runs on http://localhost:3000 (use `npx next dev -p 3001` if 300
 
 ---
 
-## 2. Implemented Pages & UI Inventory
+## 2. Pages
 
-| Route | File Path | Description & Features |
+| Route | Component | Data and behaviour |
 |---|---|---|
-| **`/` (Dashboard)** | [`frontend/app/page.tsx`](file:///home/varun/Projects/PHIRE/frontend/app/page.tsx) | **Patient Overview & Health Timeline**: Fetches `GET /api/timeline` and `GET /api/observations`. Renders one Recharts chart **per unit** (`components/timeline-chart.tsx`: mg/dL, mmHg, %, … so unlike scales never share an axis; 8-colour palette legible in light and dark; series with no numeric readings skipped; blood pressure charted as Systolic and Diastolic) and a **Latest Readings** feed (latest per metric, newest first; conditions/medications show their status; units are not repeated — `lib/readings.ts`). A banner links to the Documents page when any document needs a date. |
-| **`/chat` (Medical Chat)** | [`frontend/app/chat/page.tsx`](file:///home/varun/Projects/PHIRE/frontend/app/chat/page.tsx) | **Evidence-Attributed Assistant**: Multi-turn chat interface calling `POST /api/chat/stream` (SSE): while the backend works, a live step checklist (`components/progress-steps.tsx`) shows each stage with a per-step elapsed timer, replacing the old static spinner. Features expandable per-claim audit trails with NLI status badges (`SUPPORTED`, `DERIVED`, `CONFLICTING`, `UNSUPPORTED`), confidence percentages, and source file citations. |
-| **`/documents` (Ingestion)** | [`frontend/app/documents/page.tsx`](file:///home/varun/Projects/PHIRE/frontend/app/documents/page.tsx) | **Document Uploader**: Drag-and-drop file uploader (PDF, PNG, JPEG) up to 25MB calling `POST /api/documents/upload`. Live ingestion progress over SSE from `GET /api/documents/{id}/events` (stage checklist on each card: queued → loading vision model → reading document → indexing → saving to timeline → done/failed); the old 2.5s polling is gone. On stream end the page re-reads the final row via `GET /api/documents/{id}`. A processed document flagged `needs_date` (no date could be extracted) shows an inline date prompt (`components/date-needed-prompt.tsx`) that calls `PUT /api/documents/{id}/date`; the backend then rebuilds that document's facts and search chunks at the user's date. |
-| **`/search` (Explorer)** | [`frontend/app/search/page.tsx`](file:///home/varun/Projects/PHIRE/frontend/app/search/page.tsx) | **Evidence & Claim Explorer**: Tab 1 executes hybrid search via `GET /api/search/evidence`. Tab 2 allows direct NLI claim verification via `POST /api/evidence/verify`. |
+| `/` **Timeline** | `components/timeline/` | `GET /api/observations` + `GET /api/documents`. `lib/readings.ts` groups observations into one row per metric, medication or condition, and rows into panels. Systolic and diastolic become one row, drawn as bars. The printed `reference_range` is parsed into the exposed band (`parseRange`, only when the text holds exactly one interval; anything else is shown as printed, never guessed, and the tests in `lib/readings.test.ts` hold it to that). Results in different units stay on separate rows. `standing` puts a result in words against the range printed with it and is the only place that decides in, above or below. "Outside range" means the latest value is outside the printed range or carries the lab's flag. Hollow points sit at a provisional date (`needs_date`). `GET /api/timeline` is no longer used by the UI: it carries no range, flag or document. |
+| `/chat` **Ask** | `components/ask/` | `GET /api/chat/messages`, `POST /api/chat/stream`. The backend builds an answer by joining its kept claims, so `segmentAnswer` (`lib/claims.ts`) finds each claim in the text and numbers it; if none match, the text is shown plain. `ABSTENTION_THRESHOLD` there mirrors `ml/chains/qa_chain.py`: keep them equal. Leaving the page aborts the stream; the backend still saves the turn. |
+| `/documents` **Records** | `components/records/` | List, upload (several at once), `watch`, delete, `POST /{id}/process` to retry a failed record, `PUT /{id}/date`. "See the original" (`original.tsx`) opens `GET /{id}/file` beside what was read from it, where a misread value is corrected with `PUT /{id}/results`. |
+| `/summary` **Summary** | `components/summary/` | A sheet for the doctor, from the same rows as the Timeline. Printed or saved as PDF by the browser; the `@media print` rules in `globals.css` leave only the sheet. The name typed on it is never stored. Reached from the Timeline and the finder. |
+| `/search` **Evidence** | `components/evidence/` | `GET /api/search/evidence` (asks for 5 more at a time, up to 20) and `POST /api/evidence/verify`. |
+
+The finder (`components/find/`, ⌘K) lists the same rows and records from every page. It hands the choice over through `lib/goto.ts`, not the URL, so test names stay out of the browser history.
+
+The shell calls `POST /api/health` once per visit and says which service is down, if one is.
 
 ---
 
-## 3. Design System & Tokens
+## 3. Design System
 
-Defined in [`frontend/app/globals.css`](file:///home/varun/Projects/PHIRE/frontend/app/globals.css) and [`DESIGN.md`](file:///home/varun/Projects/PHIRE/DESIGN.md):
-- **Color Palette**:
-  - `Canvas`: `--background` (`#FAF8F5` light / `#18181B` dark)
-  - `Surface`: `--card` (`#FFFFFF` light / `#27272A` dark)
-  - `Accent / Ochre`: `--primary` (`#96742A` light / `#D4AF37` dark)
-  - `Evidence / Slate`: `var(--evidence)` (`#3B5B6D` light / `#6895AC` dark)
-  - `Positive / Oxide Green`: `var(--positive)` (`#2B6E4E` light / `#4ADE80` dark)
-  - `Danger / Oxide Red`: `var(--danger)` (`#8C3F2B` light / `#F87171` dark)
-- **Typography Pairings**:
-  - Body: `IBM Plex Sans` (`var(--font-sans)`)
-  - Headings / Editorial: `Newsreader` (`var(--font-editorial)`)
-  - Numerical metrics / IDs / Spans: `IBM Plex Mono` (`var(--font-mono)`)
-
----
-
-**Cross-cutting UI (added `[0.8.1]`):** below the `md` breakpoint the sidebar becomes a compact top bar (`MobileNav` in `components/sidebar.tsx`) and page padding shrinks, so the app is usable at 390px; a wellness/not-a-medical-device disclaimer is shown in the sidebar and under the chat input; the documents card badge follows the live SSE stream (it used to read "Uploaded" for the whole run); search and verifier results link to their public source URL.
+[`DESIGN.md`](../DESIGN.md) has the rules and the reasons; [`frontend/app/globals.css`](../frontend/app/globals.css) has the
+tokens and the motion utilities. In one line each: the page is paper, whatever PHIRE draws is a cyanotype print on it
+(`.print` turns the colour tokens over), exposure marks evidence, details are white slips, one small red mark points at a record
+or at something that needs the person, health values are never coloured as verdicts, and everything that moves is a *travel*, a *stain* or a *press*.
+Page transitions use React's `<ViewTransition>`; browsers without support simply cut.
 
 ---
 
@@ -69,6 +63,8 @@ The frontend communicates with the backend exclusively via typed wrappers in [`f
 - `api.documents.remove(id)`: Calls `DELETE /api/documents/{id}` (documents page trash button, confirm dialog; throws the server's `detail` on 409/404)
 - `api.documents.list()`: Calls `GET /api/documents` (documents page loads from the backend)
 - `api.chat.history()`: Calls `GET /api/chat/messages` (chat page rehydrates on mount)
+- `api.documents.correct(id, observationId, value)`: Calls `PUT /api/documents/{id}/results`; reload the observations afterwards
+- `api.documents.file(id)`: The original, as a `Blob`
 - `api.documents.setDate(id, 'YYYY-MM-DD')`: Calls `PUT /api/documents/{id}/date` (supplies a missing clinical date; returns the updated document)
 - `api.documents.get(id)`: Calls `GET /api/documents/{id}` (final status after a stream ends)
 - `api.documents.watch(id, onProgress, signal?)`: SSE stream from `GET /api/documents/{id}/events`; resolves when the server closes it
@@ -95,4 +91,4 @@ SSE is read with `frontend/lib/sse.ts`'s `readSSE()` (fetch + stream reader, so 
 5. ~~**Type Alignment**~~ — **done** (`Claim.source_span` is `[number, number] | null`, `ObservationRead.value`/`observed_date` are nullable, `Claim.source_filenames`, `DocumentRead.document_date`/`needs_date`).
 6. ~~**Observation Status Badges**~~ — **done**: conditions and medications show their status as the card's headline value on the dashboard.
 
-**Still open** (details in `docs/BACKLOG.md` §1): no automated frontend tests (a Playwright smoke test is the natural next step — the `[0.8.1]` review drove every page with `playwright-core` + system Chrome), chat has no "clear conversation" or timestamps, navigating away mid-chat does not abort the stream, the dashboard has no date-range filter, no accessibility pass yet, and `frontend/lib/api.ts` still has a few `any` types (existing ESLint errors).
+**Still open** (details in `docs/BACKLOG.md` §1): no browser smoke test, and no "clear conversation" (the backend has no endpoint for it).

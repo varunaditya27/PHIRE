@@ -41,7 +41,7 @@ phire/
 │       │   ├── __init__.py
 │       │   ├── router_health.py      # POST /api/health, GET /api/ping
 │       │   ├── router_chat.py        # POST /api/chat, POST /api/chat/stream (SSE), GET /api/chat/messages
-│       │   ├── router_documents.py   # GET /api/documents, POST /upload, /process, GET /{id}, PUT /{id}/date, DELETE /{id}
+│       │   ├── router_documents.py   # GET /api/documents, POST /upload, /process, GET /{id}, PUT /{id}/date, PUT /{id}/results, GET /{id}/file, DELETE /{id}
 │       │   ├── router_document_events.py # GET /api/documents/{id}/events (SSE)
 │       │   ├── router_observations.py# GET /api/observations, GET /api/timeline
 │       │   ├── router_search.py      # GET /api/search/evidence
@@ -64,7 +64,7 @@ phire/
 │       │
 │       ├── services/
 │       │   ├── __init__.py
-│       │   ├── document_processor.py  # Background ingestion, transactional rollback, redate (missing-date fix)
+│       │   ├── document_processor.py  # Background ingestion, transactional rollback, redate (missing-date fix), correct_result (misread values)
 │       │   ├── graph_reader.py        # Cypher queries for timeline & observations
 │       │   ├── ml_singletons.py       # Lazy cached ML models (get_extractor: lift or Ollama vision) & the process-wide GPU_LOCK
 │       │   ├── gpu_modes.py           # gpu_mode(LIFT|CHAT): mutually exclusive GPU residency groups
@@ -88,30 +88,47 @@ phire/
 │   ├── eslint.config.mjs
 │   ├── README.md
 │   │
-│   ├── app/
-│   │   ├── layout.tsx              # Root layout (fonts, ThemeProvider, Sidebar)
-│   │   ├── globals.css             # Global Tailwind tokens & design tokens
-│   │   ├── page.tsx                # Dashboard (timeline charts & observations)
-│   │   ├── chat/
-│   │   │   └── page.tsx            # Evidence-Attributed Medical Chat UI
-│   │   ├── documents/
-│   │   │   └── page.tsx            # Drag-and-drop document uploader & status
-│   │   └── search/
-│   │       └── page.tsx            # Hybrid evidence search & claim verifier
+│   ├── app/                         # Routes only: each page sets its title and renders a component
+│   │   ├── layout.tsx              # Fonts, theme, shell
+│   │   ├── globals.css             # Design tokens and the motion system (see DESIGN.md)
+│   │   ├── fonts/                  # Ysabeau Office, Atkinson Hyperlegible Next (OFL), self-hosted
+│   │   ├── icon.svg, favicon.ico, apple-icon.png, manifest.ts
+│   │   ├── page.tsx                # Timeline
+│   │   ├── chat/page.tsx           # Ask
+│   │   ├── documents/page.tsx      # Records
+│   │   ├── search/page.tsx         # Evidence
+│   │   ├── error.tsx, not-found.tsx
 │   │
 │   ├── components/
-│   │   ├── sidebar.tsx             # Main navigation & theme toggle
-│   │   ├── progress-steps.tsx      # Live SSE stage checklist (chat + documents)
-│   │   ├── timeline-chart.tsx      # One Recharts line chart per unit group (dashboard)
-│   │   └── theme-provider.tsx      # next-themes provider wrapper
+│   │   ├── brand.tsx               # Lockup and the working mark
+│   │   ├── door.tsx                # The cover, once per tab
+│   │   ├── print.tsx               # The cyanotype plates behind each page
+│   │   ├── shell.tsx               # Header, phone tab bar, service notice, page band and body
+│   │   ├── ui.tsx                  # Button, Problem, Confirm, Choice, Tick
+│   │   ├── figure.tsx              # A result whose digits roll between dates
+│   │   ├── find/                   # The finder (⌘K): button, find
+│   │   ├── steps.tsx               # Live SSE stage list
+│   │   ├── timeline/               # timeline (axis, crosshair), row, plot, use-span
+│   │   ├── ask/                    # ask (conversation), answer (numbered sentences and sources)
+│   │   ├── records/                # records (upload, delete), record (row), contact (strip), date-form
+│   │   └── evidence/               # evidence (search and statement check)
 │   │
 │   ├── lib/
-│   │   ├── api.ts                  # Typed backend fetch wrapper & models (+ chat.stream, documents.watch)
+│   │   ├── api.ts                  # Typed backend client (+ chat.stream, documents.watch)
 │   │   ├── sse.ts                  # fetch-based Server-Sent Events reader (works for POST)
-│   │   ├── readings.ts             # Observation presentation helpers (unit-aware value split, latest per metric)
-│   │   └── utils.ts                # Tailwind clsx/twMerge utility
+│   │   ├── readings.ts             # Observations → timeline rows, panels, printed ranges
+│   │   ├── readings.test.ts        # npm test
+│   │   ├── glossary.ts             # What each test measures, in one line
+│   │   ├── summary.ts              # What goes on the doctor's summary
+│   │   ├── find.ts, goto.ts        # Matching for the finder; how it tells a page what to open
+│   │   ├── claims.ts               # Verdict wording; splits an answer back into its claims
+│   │   ├── stages.ts               # Wording of pipeline stages
+│   │   ├── dates.ts                # Date formats and axis ticks
+│   │   ├── use-load.ts             # Load-once hook with retry
+│   │   └── utils.ts                # clsx + tailwind-merge
 │   │
-│   └── public/                     # Static assets & SVG icons
+│   ├── public/brand/               # Logo files and app icons (see docs/BRAND.md)
+│   └── public/print/               # Plates, emulsion, paper and brushed edges (made by docs/brand/make/)
 │
 ├── ml/                              # VARUN OWNS — see ml/README.md
 │   ├── README.md                    # Architecture, quick start, model choices, feature status

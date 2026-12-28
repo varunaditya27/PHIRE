@@ -11,7 +11,7 @@ structured fields (code/value/unit/date) this API's response contract
 needs.
 
 Schema (see ml/graph/observations.py for the authoritative version):
-    (:Patient {id:"self"})-[:HAS_OBSERVATION]->(:Observation {code, raw_value, value, unit, reference_range, interpretation, effective})
+    (:Patient {id:"self"})-[:HAS_OBSERVATION]->(:Observation {code, raw_value, value, unit, reference_range, interpretation, effective, corrected_from?})
     (:Patient {id:"self"})-[:HAS_MEDICATION]->(:Medication {code, dosage, frequency, status, effective})
     (:Patient {id:"self"})-[:HAS_CONDITION]->(:Condition {code, status, effective})
     (...)-[:FROM_DOCUMENT]->(:Document {id, filename})
@@ -28,7 +28,8 @@ MATCH (:Patient {id: $patient_id})-[:HAS_OBSERVATION]->(o:Observation)
 OPTIONAL MATCH (o)-[:FROM_DOCUMENT]->(d:Document)
 RETURN o.id AS id, o.code AS code, o.raw_value AS raw_value, o.value AS value,
        o.unit AS unit, o.reference_range AS reference_range,
-       o.interpretation AS interpretation, o.effective AS effective, d.id AS document_id
+       o.interpretation AS interpretation, o.effective AS effective,
+       o.corrected_from AS corrected_from, d.id AS document_id
 ORDER BY o.effective
 """
 
@@ -64,6 +65,7 @@ def _observation_row_to_read(row: dict) -> ObservationRead:
         reference_range=row.get("reference_range"),
         interpretation=row.get("interpretation"),
         observed_date=_parse_date(row.get("effective")),
+        corrected_from=row.get("corrected_from"),
     )
 
 

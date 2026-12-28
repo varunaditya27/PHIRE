@@ -1,163 +1,952 @@
 @import "tailwindcss";
 
+/* Colour comes from the cyanotype: Prussian blue brushed onto cotton paper and printed by light. The page is the paper.
+   Whatever PHIRE draws is a print on it: deep blue, with the evidence left as light. Inside `.print` every token
+   turns over, so the same component works on either. The one warm colour is small and points at a record, or at
+   something that needs you. See DESIGN.md section 05. */
+/* A slip is paper wherever it lies, so it takes the paper's tokens back. */
+:root,
+.slip {
+  --ground: #e3edf2;
+  --surface: #fcfdfd;
+  --line: rgb(62 118 154 / 0.26);
+  --line-strong: #7ea5bd;
+
+  --ink: #08243d;
+  --ink-muted: #3f5e75;
+  --ink-faint: #587a90;
+
+  --solid: #0a3459;
+  --solid-hover: #0f4f82;
+  --solid-ink: #f6fafc;
+
+  --dye: #12609b;
+
+  --stain: #0b4f88;
+  --stain-line: #2f7fb4;
+  --stain-soft: #b9d9ea;
+  --stain-edge: #6ba6c6;
+
+  --mark: #b02213;
+
+  /* The print: its body, where the emulsion pooled, and where it ran thin. */
+  --print: #0b3a66;
+  --print-deep: #052341;
+  --print-thin: #1a68a4;
+
+  --wedge-0: #bfdcea;
+  --wedge-1: #9fcbe1;
+  --wedge-2: #7fbad9;
+  --wedge-3: #5fa9d0;
+  --wedge-4: #4792c0;
+  --wedge-5: #2f7baf;
+  --wedge-6: #17649f;
+  --wedge-7: #114e80;
+  --wedge-8: #0b3960;
+  --wedge-9: #052341;
+
+  --grain: url("/print/paper.webp") 0 0 / 320px;
+  --shade: rgb(4 28 54 / 0.62);
+  --lift: 0 1px 2px rgb(5 35 65 / 0.18), 0 24px 40px -22px rgb(5 35 65 / 0.55);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"],
+[data-theme="dark"] .slip {
+  --ground: #071d33;
+  --surface: #0e3050;
+  --line: rgb(120 178 214 / 0.2);
+
+  --wedge-0: #123c5e;
+  --wedge-1: #164c76;
+  --wedge-2: #1b5d8e;
+  --wedge-3: #1f6da6;
+  --wedge-4: #3986b9;
+  --wedge-5: #539ecb;
+  --wedge-6: #6db7de;
+  --wedge-7: #98cce7;
+  --wedge-8: #c2e1f1;
+  --wedge-9: #edf6fa;
+
+  --grain: ;
+  --shade: rgb(2 14 28 / 0.66);
+  --lift: 0 1px 2px rgb(0 8 18 / 0.5), 0 24px 40px -18px rgb(0 8 18 / 0.8);
+
+  color-scheme: dark;
+}
+
+[data-theme="dark"],
+[data-theme="dark"] .slip {
+  --line-strong: #5d9bc3;
+
+  --ink: #edf6fa;
+  --ink-muted: #b0d0e2;
+  --ink-faint: #9dc4db;
+
+  --solid: #edf6fa;
+  --solid-hover: #ffffff;
+  --solid-ink: #0a3459;
+
+  --dye: #8fd0f0;
+
+  --stain: #b5dff5;
+  --stain-line: #74bbe2;
+  --stain-soft: #1d5b8a;
+  --stain-edge: #9fd3ee;
+
+  --mark: #ffb3a0;
+}
+
+@property --stain-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b9d9ea;
+}
+@property --stain-edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6ba6c6;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-border: var(--border);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  
-  --color-evidence: var(--evidence);
-  --color-evidence-hover: var(--evidence-hover);
-  --color-evidence-soft: var(--evidence-soft);
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-solid: var(--solid);
+  --color-solid-hover: var(--solid-hover);
+  --color-solid-ink: var(--solid-ink);
+  --color-dye: var(--dye);
+  --color-stain: var(--stain);
+  --color-stain-line: var(--stain-line);
+  --color-stain-soft: var(--stain-soft);
+  --color-stain-edge: var(--stain-edge);
+  --color-mark: var(--mark);
 
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-editorial: var(--font-newsreader), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-ysabeau), var(--font-atkinson), ui-sans-serif, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.875rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.625rem;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.25rem;
+
+  --radius-*: initial;
+  --radius: 4px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+@layer base {
+  html {
+    overflow-y: scroll;
+    scrollbar-color: var(--line-strong) var(--ground);
+    background: var(--ground);
+  }
+
+  /* Keeps a row reached with the keyboard clear of the sticky time axis. */
+  html:has([data-axis]) {
+    scroll-padding-top: 11rem;
+  }
+
+  html {
+    accent-color: var(--dye);
+    caret-color: var(--dye);
+  }
+
+  body {
+    background: var(--grain) var(--ground);
+    color: var(--ink);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-family: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--dye);
+    color: var(--ground);
+  }
+
+  mark {
+    background: linear-gradient(var(--stain-soft), var(--stain-soft)) no-repeat;
+    color: inherit;
+    padding-inline: 0.12em;
+    margin-inline: -0.12em;
+    animation: wash 360ms var(--ease-settle) calc(var(--i, 0) * 45ms) backwards;
+  }
+
+  dialog {
+    margin: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Page gutter, shared by the band and the content so every column lines up. */
+@utility gutter {
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* One grid for the time axis and every row under it: name, plot, value. */
+@utility track {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "name value" "plot plot";
+  column-gap: 1.25rem;
+
+  @media (width >= 48rem) {
+    grid-template-columns: 11.5rem minmax(0, 1fr) 10.5rem;
+    grid-template-areas: "name plot value";
+    column-gap: 2rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: 13.5rem minmax(0, 1fr) 11rem;
+  }
+}
+
+/* The same three columns for every page: when, what, and (once there is room) where it comes from. */
+@utility spine {
+  display: grid;
+  column-gap: 2rem;
+
+  @media (width >= 48rem) {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+  }
+  @media (width >= 80rem) {
+    grid-template-columns: 13.5rem minmax(0, 1fr) 17rem;
+  }
+}
+/* Starts at the second column of the spine. */
+@utility indent {
+  @media (width >= 48rem) {
+    padding-left: 13.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-left: 15.5rem;
+  }
+}
+
+/* Everything drawn on a print uses the same tokens, turned over: pale ink, and light where paper has blue. */
+@utility print {
+  --line-strong: #5d9bc3;
+
+  --ink: #edf6fa;
+  --ink-muted: #b0d0e2;
+  --ink-faint: #9dc4db;
+
+  --solid: #edf6fa;
+  --solid-hover: #ffffff;
+  --solid-ink: #0a3459;
+
+  --dye: #8fd0f0;
+
+  --stain: #b5dff5;
+  --stain-line: #74bbe2;
+
+  --mark: #ffb3a0;
+
+  --ground: var(--print);
+  --surface: #1b629a;
+  --line: rgb(150 205 236 / 0.18);
+  /* A range rests at half light, so the readings are the brightest thing there. The row in use is lit fully. */
+  --stain-soft: #235d90;
+  --stain-edge: #6aa5cb;
+
+  color: var(--ink);
+  transition:
+    --stain-soft var(--settle),
+    --stain-edge var(--settle);
+}
+
+/* Emulsion, brushed on by hand, and evened out: this lies behind things people read. The full texture is for `exposure`. */
+@utility emulsion {
+  background:
+    linear-gradient(color-mix(in srgb, var(--print) 55%, transparent) 0 0),
+    url("/print/emulsion.webp") 50% 0 / 1400px,
+    linear-gradient(90deg, var(--print-deep), var(--print) 46%);
+}
+
+/* The page's own paper, for something that has to cover what scrolls beneath it. */
+@utility paper {
+  background: var(--grain) var(--ground);
+}
+
+/* The print at the top of a page. Light falls from the upper right, where its plate lies. */
+@utility exposure {
+  background:
+    url("/print/emulsion.webp") 50% 0 / 1400px,
+    radial-gradient(48rem 17rem at 92% 0, var(--print-thin), transparent 78%),
+    radial-gradient(30rem 12rem at 0 34%, color-mix(in srgb, var(--print-thin) 60%, transparent), transparent 74%),
+    linear-gradient(90deg, var(--print-deep), var(--print) 46%);
+}
+
+/* A strip of print running down the page: nearly even where the readings are, pooled along its edges. */
+@utility strip {
+  background:
+    linear-gradient(90deg, var(--print-deep), transparent 6% 94%, var(--print-deep)),
+    linear-gradient(
+      90deg,
+      transparent 20%,
+      color-mix(in srgb, var(--print-thin) 34%, transparent) 60%,
+      transparent 96%
+    ),
+    linear-gradient(color-mix(in srgb, var(--print) 50%, transparent) 0 0),
+    url("/print/emulsion.webp") 50% 0 / 1400px,
+    var(--print);
+  mask:
+    url("/print/edge-left.webp") 0 0 / 22px 1200px repeat-y,
+    linear-gradient(#000 0 0) 50% 0 / calc(100% - 43px) 100% no-repeat,
+    url("/print/edge-right.webp") 100% 0 / 22px 1200px repeat-y;
+}
+
+/* On a phone a whole group is one print, from one side of the screen to the other, so the page doesn't flicker as it scrolls. */
+@utility sheet {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -1.25rem;
+    z-index: -1;
+    background:
+      linear-gradient(color-mix(in srgb, var(--print) 68%, transparent) 0 0),
+      url("/print/emulsion.webp") 50% 0 / 1400px,
+      var(--print);
+  }
+}
+
+/* The strip is let down from the ruler. */
+@utility unroll {
+  animation: unroll 800ms var(--ease-travel) backwards;
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Ends where the brush was lifted. */
+@utility brushed {
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 47px) no-repeat,
+    url("/print/edge-bottom.webp") 50% 100% / 1600px 48px repeat-x;
+}
+
+/* A specimen laid on the paper while it was exposed. */
+@utility plate {
+  position: absolute;
+  aspect-ratio: 1;
+  background: 50% / contain no-repeat;
+}
+@utility expose {
+  animation: expose 1400ms var(--ease-out) backwards;
+}
+@keyframes expose {
+  from {
+    opacity: 0;
+    filter: blur(18px);
+  }
+}
+
+/* A white slip laid over the print. */
+@utility slip {
+  color: var(--ink); /* laid on a print, it would otherwise inherit the print's white */
+  background: var(--surface);
+  border-radius: 3px;
+  box-shadow: var(--lift);
+}
+
+/* A page name. The current one carries the same red mark a record leaves on the time axis. */
+@utility pagename {
+  position: relative;
+
+  /* Until the travelling mark has been placed, the current name carries its own. */
+  nav:not([data-placed]) &[aria-current]::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--mark);
+  }
+}
+
+/* A thin bar that sweeps while the current step is running. */
+@utility running {
+  background: linear-gradient(90deg, transparent, currentColor, transparent) 0 0 / 40% 100% no-repeat;
+  animation: sweep 1.6s linear infinite;
+}
+
+@keyframes sweep {
+  from {
+    background-position: -70% 0;
+  }
+  to {
+    background-position: 170% 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------
+   Motion. Three moves, each tied to a meaning:
+     travel  something the person already sees goes to a new place (axis, rows, nav mark, thumb)
+     stain   light washes in from the left where evidence is attached (citations, matches, new records)
+     press   a control answers the finger
+   Nothing animates just because it entered the screen. Durations live here so they stay related.
+   --------------------------------------------------------------------------------------------------------- */
 :root {
-  /* Core Foundation from DESIGN.md */
-  --canvas: #F5F1E8;
-  --surface: #FBF9F3;
-  --surface-raised: #FFFFFF;
-  --surface-subtle: #ECE7DA;
-
-  --ink: #1C1A15;
-  --ink-secondary: #55503F;
-  --ink-muted: #7A755F;
-  --ink-faint: #9C9782;
-
-  --line: #DDD6C4;
-  --line-strong: #C2BAA2;
-
-  /* Ledger accent */
-  --accent-base: #8C3F2B;
-  --accent-hover: #732F1F;
-  --accent-soft: #EFDCD2;
-
-  /* Evidence accent */
-  --evidence: #96742A;
-  --evidence-hover: #7C5E1E;
-  --evidence-soft: #F1E6C8;
-
-  --positive: #33684D;
-  --positive-soft: #E1EBE3;
-
-  --warning: #96631F;
-  --warning-soft: #F0E4CC;
-
-  --danger: #9C4437;
-  --danger-soft: #F1DED9;
-
-  --info: #3F5F72;
-  --info-soft: #DEE7EA;
-
-  /* Map to UI standard variables */
-  --background: var(--canvas);
-  --foreground: var(--ink);
-  
-  --primary: var(--accent-base);
-  --primary-foreground: #FFFFFF;
-  
-  --secondary: var(--surface-subtle);
-  --secondary-foreground: var(--ink);
-  
-  --muted: var(--surface);
-  --muted-foreground: var(--ink-muted);
-  
-  --accent: var(--accent-base);
-  --accent-foreground: #FFFFFF;
-  
-  --border: var(--line);
-  --card: var(--surface-raised);
-  --card-foreground: var(--ink);
+  --quick: 130ms;
+  --settle: 240ms;
+  --travel: 420ms;
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-travel: cubic-bezier(0.6, 0, 0.1, 1);
 }
 
-[data-theme='dark'] {
-  /* We will invert these slightly for a dark mode while maintaining the warm neutral feel if needed, 
-     but DESIGN.md prefers paper/ink. For now, we will maintain dark mode support by using a warm dark palette. */
-  --canvas: #1C1A15;
-  --surface: #26241D;
-  --surface-raised: #2F2D25;
-  --surface-subtle: #161510;
-
-  --ink: #F5F1E8;
-  --ink-secondary: #D4CDBC;
-  --ink-muted: #9C9782;
-  --ink-faint: #7A755F;
-
-  --line: #423F36;
-  --line-strong: #5E5A4D;
-
-  /* Ledger accent */
-  --accent-base: #A85A46;
-  --accent-hover: #C2705C;
-  --accent-soft: #3D1E16;
-
-  /* Evidence accent */
-  --evidence: #B8964C;
-  --evidence-hover: #CFA95E;
-  --evidence-soft: #382A0F;
-
-  --positive: #4A8C69;
-  --positive-soft: #142E20;
-
-  --warning: #B88540;
-  --warning-soft: #38250B;
-
-  --danger: #C26255;
-  --danger-soft: #3D120B;
-
-  --info: #5B849C;
-  --info-soft: #172A36;
-  
-  /* Map to UI standard variables */
-  --background: var(--canvas);
-  --foreground: var(--ink);
-  
-  --primary: var(--accent-base);
-  --primary-foreground: #FFFFFF;
-  
-  --secondary: var(--surface-subtle);
-  --secondary-foreground: var(--ink);
-  
-  --muted: var(--surface);
-  --muted-foreground: var(--ink-muted);
-  
-  --accent: var(--accent-base);
-  --accent-foreground: #FFFFFF;
-  
-  --border: var(--line);
-  --card: var(--surface-raised);
-  --card-foreground: var(--ink);
+/* Focus rings close in on the control instead of blinking on. */
+@media (prefers-reduced-motion: no-preference) {
+  :focus-visible {
+    animation: focus-in var(--settle) var(--ease-settle);
+  }
+}
+@keyframes focus-in {
+  from {
+    outline-offset: 9px;
+    outline-color: transparent;
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+/* A row under the hand: the light catches it from edge to edge. */
+@utility lane {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -1rem;
+    z-index: -1;
+    background: rgb(96 166 208 / 0.1);
+    border-radius: 3px;
+    opacity: 0;
+    transition: opacity var(--settle);
+  }
+  &:not([data-open="true"]):hover::before {
+    opacity: 1;
+  }
+  &:hover .print,
+  &[data-open="true"] .print {
+    --stain-soft: #3b86ba;
+    --stain-edge: #9fd3ee;
+  }
 }
 
-/* Custom Scrollbar - removed futuristic look */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+/* Buttons sink a little under the pointer and come back slower than they went down. */
+@utility press {
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick),
+    opacity var(--quick),
+    scale var(--settle) var(--ease-settle);
+
+  &:active:not(:disabled) {
+    scale: 0.965;
+    transition-duration: var(--quick), var(--quick), var(--quick), var(--quick), 60ms;
+  }
 }
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+
+/* A link's underline is always there; on hover it thickens and moves off the letters. */
+@utility textlink {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition:
+    text-underline-offset var(--settle) var(--ease-settle),
+    text-decoration-color var(--quick),
+    color var(--quick);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+
+  &:hover {
+    text-underline-offset: 0.32em;
+    text-decoration-color: currentColor;
+  }
 }
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 4px;
+
+/* A range between two limits. Strongest at its limits, which is where it matters. */
+@utility pooled {
+  background: linear-gradient(
+    var(--stain-soft),
+    color-mix(in srgb, var(--stain-soft) 62%, transparent) 26%,
+    color-mix(in srgb, var(--stain-soft) 46%, transparent) 44% 56%,
+    color-mix(in srgb, var(--stain-soft) 62%, transparent) 74%,
+    var(--stain-soft)
+  );
 }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-muted);
+
+/* Wash behind text. `--stained: 1` fills it; the default is an underline-high sliver. */
+@utility stain {
+  background-image: linear-gradient(var(--stain-soft), var(--stain-soft));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0.34em;
+  box-decoration-break: clone;
+  transition: background-size var(--settle) var(--ease-settle);
+
+  &[data-lit="true"] {
+    background-size: 100% 100%;
+  }
+}
+/* First appearance: the wash runs along the line. Set --i to run them one after another. */
+@utility stain-in {
+  animation: stain-in 520ms var(--ease-settle) calc(var(--i, 0) * 170ms + var(--after, 0ms)) backwards;
+}
+@keyframes stain-in {
+  from {
+    background-size: 0% 0.34em;
+  }
+}
+
+@keyframes wash {
+  from {
+    background-size: 0% 100%;
+  }
+}
+/* A record that has just landed: its row is washed once, then dries. */
+@utility landed {
+  position: relative;
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 4px;
+    background: var(--stain-soft);
+    opacity: 0;
+    animation: landed 2400ms;
+  }
+}
+@keyframes landed {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 1;
+    animation-timing-function: var(--ease-settle);
+  }
+  25% {
+    clip-path: inset(0);
+    animation-timing-function: linear;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0);
+    opacity: 0;
+  }
+}
+
+@utility appear {
+  animation: appear var(--settle) ease-out calc(var(--i, 0) * 170ms + var(--after, 0ms)) backwards;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Height that opens and closes: a one-row grid going 0fr to 1fr. */
+@utility unfold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--travel) var(--ease-settle);
+
+  & > * {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 5px;
+    visibility: hidden;
+    transition: visibility var(--travel);
+  }
+  &[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+  &[data-open="true"] > * {
+    visibility: visible;
+  }
+}
+/* The same opening, for something that has just been added to a list. */
+@utility unfold-in {
+  animation: unfold-in var(--travel) var(--ease-settle);
+}
+@keyframes unfold-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+/* A figure that changes rolls: up when it rose, down when it fell. */
+@utility roll-up {
+  animation: roll var(--settle) var(--ease-settle);
+  --from: 0.45em;
+}
+@keyframes roll {
+  from {
+    transform: translateY(var(--from));
+    opacity: 0;
+  }
+}
+
+/* A tick that draws itself. */
+@utility draw {
+  stroke-dasharray: 1;
+  animation: draw 320ms var(--ease-settle) backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* First look at the timeline: time runs once, oldest to newest, and every row fills in step with it. */
+@utility sweep-in {
+  animation: sweep-in 850ms var(--ease-travel) backwards;
+}
+@keyframes sweep-in {
+  from {
+    clip-path: inset(-20px 100% -20px -20px);
+  }
+  to {
+    clip-path: inset(-20px -20px -20px -20px);
+  }
+}
+
+@utility grow {
+  transform-origin: 0 50%;
+  animation: grow var(--travel) var(--ease-settle) calc(var(--i, 0) * 45ms) backwards;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The working cell: the product's mark, with its nucleus drifting while a step runs. */
+@utility drift {
+  animation: drift 2.4s ease-in-out infinite;
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1px, 4px);
+  }
+  50% {
+    transform: translate(-6px, 3px);
+  }
+  75% {
+    transform: translate(-5px, -2px);
+  }
+}
+@utility orbit {
+  .group:hover &,
+  .group:focus-visible & {
+    animation: drift 1100ms var(--ease-travel);
+  }
+}
+
+/* The empty timeline's line, drawn while its button has the pointer or focus. */
+@utility sketch {
+  clip-path: inset(0 96% 0 0);
+  transition: clip-path 700ms var(--ease-travel);
+
+  .group\/empty:has(a:hover, a:focus-visible) & {
+    clip-path: inset(0);
+  }
+}
+@utility sketch-dot {
+  scale: 0;
+  transition: scale var(--settle) var(--ease-settle);
+
+  .group\/empty:has(a:hover, a:focus-visible) & {
+    scale: 1;
+    transition-delay: calc(var(--i) * 130ms);
+  }
+}
+
+/* A placeholder only shows itself if the wait is long enough to notice. */
+@utility late {
+  animation: appear var(--settle) ease-out 250ms backwards;
+}
+
+@utility breathe {
+  animation: breathe 1.8s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from {
+    opacity: 0.35;
+  }
+}
+
+dialog {
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity var(--settle),
+    translate var(--settle) var(--ease-settle),
+    overlay var(--settle) allow-discrete,
+    display var(--settle) allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  &::backdrop {
+    background: var(--shade);
+    opacity: 0;
+    transition:
+      opacity var(--settle),
+      overlay var(--settle) allow-discrete,
+      display var(--settle) allow-discrete;
+  }
+  &[open]::backdrop {
+    opacity: 1;
+  }
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Between pages: the band stretches to its new height, the nav mark travels, the content cross-fades. */
+::view-transition-group(.travel) {
+  animation-duration: var(--travel);
+  animation-timing-function: var(--ease-travel);
+}
+/* The page names stay put, above the print that changes beneath them. */
+::view-transition-old(header) {
+  display: none;
+}
+::view-transition-new(header) {
+  animation: none;
+}
+::view-transition-group(.band) {
+  overflow: clip;
+}
+/* What leaves goes quickly; what arrives waits for it, so two titles are never read at once. */
+::view-transition-old(.band),
+::view-transition-old(asked) {
+  animation-duration: var(--quick);
+}
+::view-transition-new(.band),
+::view-transition-new(asked) {
+  animation-duration: var(--settle);
+  animation-delay: 90ms;
+}
+::view-transition-old(.band),
+::view-transition-new(.band) {
+  height: 100%;
+  width: 100%;
+  object-fit: none;
+  object-position: 50% 0;
+}
+::view-transition-old(.page) {
+  animation-duration: var(--quick);
+}
+::view-transition-group(.axis) {
+  background: var(--print);
+}
+::view-transition-new(.axis),
+::view-transition-new(.page) {
+  animation-duration: var(--settle);
+  animation-delay: 60ms;
+}
+
+/* Asking: the words leave the box and become the heading of their own answer. */
+::view-transition-group(asked) {
+  animation-duration: var(--travel);
+  animation-timing-function: var(--ease-travel);
+}
+::view-transition-old(asked),
+::view-transition-new(asked) {
+  height: 100%;
+  object-fit: none;
+  object-position: 0 0;
+}
+
+/* Light to dark: the new stain spreads from the switch. */
+html[data-staining]::view-transition-old(root) {
+  animation: none;
+}
+html[data-staining]::view-transition-new(root) {
+  animation: spread 620ms var(--ease-travel);
+  mix-blend-mode: normal;
+}
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--x) var(--y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--x) var(--y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Opening PHIRE. The coated paper is still the yellow-green of unexposed iron salts; water runs down it and the blue comes up.
+   Opening the record folds the sheet up until only the header is left. */
+.door {
+  transition: clip-path 800ms var(--ease-travel);
+  clip-path: inset(0);
+}
+html[data-opened] .door:not([data-lifting]) {
+  display: none;
+}
+.door[data-lifting] {
+  pointer-events: none;
+  clip-path: inset(0 0 calc(100% - 17rem));
+}
+.door > * {
+  transition: opacity 420ms;
+}
+.door[data-lifting] > .door-words {
+  opacity: 0;
+}
+.unrinsed {
+  background:
+    url("/print/paper.webp") 0 0 / 320px,
+    linear-gradient(100deg, #aab286, #ced1a6 60%, #d9dab6);
+  mask: linear-gradient(transparent 0 38%, #0006 46%, #000 62%) 0 0 / 100% 270% no-repeat;
+  mask-position: 0 0;
+  animation: rinse 1700ms cubic-bezier(0.5, 0.05, 0.3, 1) 250ms backwards;
+}
+@keyframes rinse {
+  from {
+    mask-position: 0 100%;
+  }
+}
+.door-words > * {
+  animation: surface 600ms var(--ease-out) calc(1000ms + var(--i, 0) * 100ms) backwards;
+}
+/* The development is for the first time PHIRE is opened on a computer. After that the print is simply there. */
+html[data-developed] .unrinsed {
+  display: none;
+}
+html[data-developed] :is(.door-words > *, .door .expose) {
+  animation: none;
+}
+@keyframes surface {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* On paper only the summary is left, in the ink and on the sheet the printer has, whatever theme the screen is in. */
+@media print {
+  @page {
+    margin: 13mm 15mm;
+  }
+
+  html,
+  body,
+  .paper-only {
+    background: #fff !important;
+  }
+
+  .paper-only {
+    --ink: #000;
+    --ink-muted: #444;
+    --line: #bbb;
+
+    color: #000;
+    max-width: none;
+    padding: 0 !important;
+    box-shadow: none;
+    font-size: 11pt;
+  }
+
+  #page:has(.paper-only) > :not(main),
+  #page:has(.paper-only) main > :not(:has(.paper-only)),
+  #page:has(.paper-only) .paper-only ~ * {
+    display: none !important;
+  }
+
+  #page:has(.paper-only) :has(> .paper-only) {
+    padding: 0 !important;
+    margin: 0;
+    max-width: none;
+  }
 }
